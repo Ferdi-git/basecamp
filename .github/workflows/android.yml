@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - uses: android-actions/setup-android@v3
+      # the Android SDK is already on GitHub's Ubuntu runners (ANDROID_HOME)
       - name: Build the .apk
         env:
           BUILD_NO: ${{ github.run_number }}
