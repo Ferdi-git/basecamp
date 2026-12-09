@@ -7287,7 +7287,7 @@ function ffCam(anim) {
     };
   SC.anim = requestAnimationFrame(step);
 }
-/* left alone for 20 seconds, the view glides back to the middle of the mountain */
+/* left alone for 10 seconds, the view glides back to the middle of the mountain */
 function ffIdle() {
   clearTimeout(FF.idle);
   FF.idle = setTimeout(() => {
@@ -7300,7 +7300,7 @@ function ffIdle() {
     }
     const t = ffTarget();
     if (Math.abs(cam.k / t.k - 1) > 0.02 || Math.hypot(cam.c[0] - t.c[0], cam.c[1] - t.c[1]) > 4) ffCam(true);
-  }, window.__BC_IDLE || 20000);
+  }, window.__BC_IDLE || 10000);
 }
 
 function ffShow(on) {
@@ -7494,7 +7494,7 @@ if (FF.on) {
   let away = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) away = Date.now();
-    else if (away && Date.now() - away > 20000 && !FF.sheet && !WALL.open && $('modal').hidden) ffCam();
+    else if (away && Date.now() - away > 10000 && !FF.sheet && !WALL.open && $('modal').hidden) ffCam();
     if (!document.hidden) ffIdle();
   });
   ffIdle();
