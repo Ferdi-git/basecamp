@@ -175,7 +175,7 @@ function ffRender() {
     `<nav class="ffdock gl" aria-label="Basecamp">` +
     `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
     `<button data-ffd="route" aria-current="${FF.sheet === 'next' || FF.sheet === 'route'}">${FFI.route}<span>Route</span></button>` +
-    `<button class="ffplus" data-ffd="did" aria-label="I just did something: add it as a cleared camp">+</button>` +
+    `<button class="ffplus" data-ffd="did" aria-label="I just did something: add it as a cleared camp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>` +
     `<button data-ffd="friends" aria-current="${FF.sheet === 'friends'}">${FFI.friends}<span>Friends</span></button>` +
     `<button data-ffd="wall">${SHI.pic}<span>Wall</span></button></nav>` +
     `<button class="ffgear gl" data-ffd="gear" aria-label="Settings" title="Settings">${FFI.gear}</button>`;
