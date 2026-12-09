@@ -1,51 +1,255 @@
-/* ---------- The showcase wall (web app) ----------
-   Only what you made: every piece attached to a milestone, newest first, in a gallery you can filter by skill.
-   Cleared milestones with nothing attached yet are offered underneath; milestones still ahead are not shown.
-   Hooks into ui/showcase.js: SHOWX.media is the lightbox's list (the wall's order, filter included), SHOWX.wall
-   draws the wall, SHOWX.click handles the skill filter. */
-function wallPieces() {
-  const out = [];
-  for (const s of SK)
-    for (const c of s.camps) {
-      if (!c.ms) continue;
-      for (const x of showOf(s.id, c.id)) out.push({ s, c, x });
-    }
-  return out.sort((a, b) => (+b.x.at || 0) - (+a.x.at || 0));
+/* ---------- The wall (web app) ----------
+   A wall of pictures, each linked to a skill. Add pictures from the wall itself (not from milestones), tap one to
+   see it large, give it a caption, change its skill or remove it. Filter by skill with the chips at the top.
+   Stored in the "wall" document: { v: 1, items: [{ id, s, t, at }] }; the files go to Supabase storage like the old
+   showcase uploads (SHOWX.ns). Pictures already attached to milestones before the wall existed come in on their
+   own the first time (from the "showcase" document) and stay where they are in storage. Glass panels, like the
+   full screen layout. */
+const WALL = { open: false, f: '', view: null, busy: 0, armed: '' };
+const WALL_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+function wallDoc() {
+  const d = Store.get('wall');
+  if (d && Array.isArray(d.items)) return d;
+  /* first time: bring the pictures that were attached to milestones */
+  const items = [],
+    old = Store.get('showcase'),
+    by = (old && old.by) || {};
+  for (const k of Object.keys(by)) {
+    const s = k.slice(0, k.indexOf('~'));
+    for (const x of Array.isArray(by[k]) ? by[k] : [])
+      if (x && x.k === 'img' && x.id) items.push({ id: String(x.id), s, t: String(x.t || '').slice(0, 80), at: +x.at || Date.now() });
+  }
+  return { v: 1, items };
 }
-const wallShown = () => wallPieces().filter(m => !SHOWX.wf || m.s.id === SHOWX.wf);
-SHOWX.media = () => wallShown().filter(m => m.x.k !== 'link');
-SHOWX.click = (b, d) => {
-  if ('wf' in d) {
-    SHOWX.wf = d.wf;
-    renderModal();
-  }
-};
-SHOWX.wall = (sh, media) => {
-  const all = wallPieces(),
+function wallPut(items) {
+  Store.put('wall', { v: 1, items });
+}
+/* newest first; a picture whose skill was deleted shows under "Other" */
+function wallItems() {
+  return wallDoc()
+    .items.slice()
+    .sort((a, b) => (+b.at || 0) - (+a.at || 0));
+}
+const wallShown = () => wallItems().filter(x => !WALL.f || x.s === WALL.f);
+const wallSkill = id => sk(id) || { id: '', name: 'Other', col: '#8a809b' };
+const wallSrc = id => (SHOWX.srcOf ? SHOWX.srcOf(id) : '');
+function wallDefaultSkill() {
+  return (WALL.f && sk(WALL.f) && WALL.f) || (sk(UI.sel) && UI.sel) || (SK[0] && SK[0].id) || '';
+}
+
+{
+  const v = document.createElement('div');
+  v.id = 'wv';
+  v.className = 'wv';
+  v.hidden = true;
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-modal', 'true');
+  v.setAttribute('aria-label', 'Wall');
+  document.body.appendChild(v);
+  const f = document.createElement('input');
+  f.type = 'file';
+  f.id = 'wfile';
+  f.accept = WALL_TYPES.join(',');
+  f.multiple = true;
+  f.hidden = true;
+  document.body.appendChild(f);
+}
+
+function wallOpen() {
+  WALL.open = true;
+  WALL.view = null;
+  WALL.armed = '';
+  $('wv').hidden = false;
+  document.body.classList.add('walling');
+  wallRender();
+}
+function wallClose() {
+  WALL.open = false;
+  WALL.view = null;
+  $('wv').hidden = true;
+  document.body.classList.remove('walling');
+}
+
+function wallRender() {
+  if (!WALL.open) return;
+  const all = wallItems(),
     shown = wallShown(),
-    skills = SK.filter(s => all.some(m => m.s.id === s.id)),
-    doneMs = SK.flatMap(s => s.camps.filter(c => c.ms && isDone(s.id, c.id)).map(c => ({ s, c }))),
-    bare = doneMs.filter(m => !showOf(m.s.id, m.c.id).length && (!SHOWX.wf || m.s.id === SHOWX.wf)),
-    first = all.length ? Math.min(...all.map(m => +m.x.at || Date.now())) : 0;
-  const card = m => {
-    const x = m.x,
-      meta = `<span class="wsk" style="--sc:${esc(m.s.col)}"><i></i>${esc(m.s.name)}</span>${x.at ? `<span>${fmtDate(x.at)}</span>` : ''}`;
-    if (x.k === 'link')
-      return `<figure class="wc wcl" style="--sc:${esc(m.s.col)}"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="wli">${isRepo(x.u) ? SHI.code : SHI.link}</span><b>${esc(x.t)}</b><small>${esc(linkHost(x.u))}</small></a><figcaption><b>${esc(m.c.n)}</b><div class="wmeta">${meta}</div></figcaption></figure>`;
-    const i = media.findIndex(q => q.x === x);
-    return `<figure class="wc" style="--sc:${esc(m.s.col)}"><button class="wcm" data-wview="${i}" aria-label="Open ${esc(x.t)}">${mediaTag(x, 'shm')}${x.k === 'video' ? `<i class="shp">${SHI.play}</i>` : ''}</button><figcaption><b>${esc(m.c.n)}</b><div class="wmeta">${meta}</div></figcaption></figure>`;
-  };
-  let body = '';
-  if (!all.length && !doneMs.length)
-    body = `<div class="wnone"><div class="wnone-ic">${SHI.pic}</div><h3>Nothing here yet</h3><p>Clear a milestone, then attach a render, a video or a link to what you made: it shows up here, newest first.</p></div>`;
-  else {
-    if (skills.length > 1)
-      body += `<div class="wfilt" role="group" aria-label="Show a skill">${[{ id: '', name: 'All', col: 'var(--acc)' }, ...skills].map(s => `<button class="wfb" data-wf="${esc(s.id)}" aria-pressed="${(SHOWX.wf || '') === s.id}" style="--sc:${esc(s.col)}">${s.id ? '<i></i>' : ''}${esc(s.name)}<small>${s.id ? all.filter(m => m.s.id === s.id).length : all.length}</small></button>`).join('')}</div>`;
-    body += shown.length ? `<div class="wmas">${shown.map(card).join('')}</div>` : all.length ? `<p class="ck">Nothing for this skill yet.</p>` : '';
-    if (bare.length)
-      body += `<div class="wbare"><p class="ck">Cleared, nothing attached yet</p><div>${bare.map(m => `<button class="wchip d" data-wopen data-s="${esc(m.s.id)}" data-c="${esc(m.c.id)}" style="--sc:${esc(m.s.col)}" title="Add what you made">${esc(m.c.n)} <span aria-hidden="true">+</span></button>`).join('')}</div></div>`;
+    used = SK.filter(s => all.some(x => x.s === s.id));
+  if (WALL.view != null) return wallRenderView(shown);
+  const chips =
+    all.length && (used.length > 1 || WALL.f)
+      ? `<div class="wchips" role="group" aria-label="Show a skill">${[{ id: '', name: 'All', col: '' }]
+          .concat(used)
+          .map(
+            s =>
+              `<button class="wchip2" data-wf="${esc(s.id)}" aria-pressed="${WALL.f === s.id}">${s.col ? `<i style="background:${esc(s.col)}"></i>` : ''}${esc(s.name)}<small>${s.id ? all.filter(x => x.s === s.id).length : all.length}</small></button>`
+          )
+          .join('')}</div>`
+      : '';
+  const grid = shown.length
+    ? `<div class="wgrid">${shown
+        .map((x, i) => {
+          const s = wallSkill(x.s);
+          return `<figure class="wit"><button data-wi="${i}" aria-label="Open ${esc(x.t || 'picture')}"><img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}" loading="lazy"></button><figcaption><span class="wdot" style="background:${esc(s.col)}"></span>${esc(s.name)}${x.t ? ` · <b>${esc(x.t)}</b>` : ''}</figcaption></figure>`;
+        })
+        .join('')}</div>`
+    : `<div class="wempty"><div class="wempty-ic">${SHI.pic}</div><h3>${all.length ? 'Nothing for this skill yet' : 'Your wall is empty'}</h3><p>Add pictures of what you made and link each one to a skill.</p></div>`;
+  $('wv').innerHTML =
+    `<div class="wvhead"><h2>Wall</h2><span class="wcount">${all.length ? plural(all.length, 'picture') : ''}</span>` +
+    `<button class="wvadd" data-wadd ${WALL.busy || !SHOWX.ns || !canWrite() ? 'disabled' : ''}>${WALL.busy ? `Uploading ${WALL.busy}…` : '+ Add pictures'}</button>` +
+    `<button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
+    chips +
+    `<div class="wvbody">${grid}</div>`;
+}
+function wallRenderView(shown) {
+  const n = shown.length;
+  if (!n) {
+    WALL.view = null;
+    return wallRender();
   }
-  sh.innerHTML =
-    `<div class="shead"><h2 id="mtitle">Showcase</h2><button class="mini2" data-x aria-label="Close">&times;</button></div>` +
-    `<div class="sbody wall2"><div class="whero"><div><b>${all.length}</b><span>${all.length === 1 ? 'piece' : 'pieces'}</span></div><div><b>${doneMs.length}</b><span>milestones cleared</span></div><div><b>${skills.length}</b><span>${skills.length === 1 ? 'skill' : 'skills'} shown</span></div>${first ? `<p class="ck">Since ${fmtDate(first)}</p>` : ''}</div>${body}</div>`;
-};
+  const i = clamp(WALL.view, 0, n - 1),
+    x = shown[i],
+    s = wallSkill(x.s);
+  WALL.view = i;
+  $('wv').innerHTML =
+    `<div class="wvhead"><button class="ffx" data-wback aria-label="Back to the wall">&lsaquo;</button><h2>${esc(x.t || s.name)}</h2><span class="wcount">${i + 1} of ${n}</span><button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
+    `<div class="wvbig">${n > 1 ? `<button class="wnav" data-wstep="-1" aria-label="Previous">&lsaquo;</button>` : ''}<img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}">${n > 1 ? `<button class="wnav r" data-wstep="1" aria-label="Next">&rsaquo;</button>` : ''}</div>` +
+    `<div class="wvedit"><input class="wcap" data-wcap="${esc(x.id)}" maxlength="80" placeholder="Add a caption" value="${esc(x.t || '')}" aria-label="Caption">` +
+    `<div class="wchips" role="group" aria-label="Skill of this picture">${SK.map(k => `<button class="wchip2" data-wset="${esc(k.id)}" data-id="${esc(x.id)}" aria-pressed="${x.s === k.id}"><i style="background:${esc(k.col)}"></i>${esc(k.name)}</button>`).join('')}</div>` +
+    `<div class="wvfoot"><span class="ck">${x.at ? 'Added ' + esc(fmtDate(x.at)) : ''}</span><button class="link wdel" data-wdel="${esc(x.id)}">${WALL.armed === x.id ? 'Click again to remove' : 'Remove from the wall'}</button></div></div>`;
+}
+
+function wallSet(id, fn) {
+  wallPut(wallDoc().items.map(x => (x.id === id ? fn(Object.assign({}, x)) : x)));
+}
+async function wallAdd(files) {
+  if (!SHOWX.ns || !canWrite()) return;
+  const list = [...files].slice(0, 12);
+  let first = null;
+  for (const file of list) {
+    if (!WALL_TYPES.includes(file.type)) {
+      toast('Use PNG, JPEG, WebP or GIF pictures.');
+      continue;
+    }
+    if (file.size > 32 * 1024 * 1024) {
+      toast('That picture is over 32 MB. Export a smaller version and try again.');
+      continue;
+    }
+    WALL.busy = list.length > 1 ? `${list.indexOf(file) + 1}/${list.length}` : '1';
+    wallRender();
+    try {
+      const r = await SHOWX.ns.upload(file);
+      if (!r || !r.id) throw { code: 'upstream_error' };
+      const it = { id: String(r.id), s: wallDefaultSkill(), t: cleanTitle(String(file.name || '').replace(/\.[^.]+$/, '')).slice(0, 80), at: Date.now() };
+      wallPut([it].concat(wallDoc().items));
+      first = first || it;
+    } catch (e) {
+      toast((e && SHOW_ERR[e.code]) || 'The upload did not go through. Try again in a moment.');
+    }
+  }
+  WALL.busy = 0;
+  /* open the newest picture, so its skill and caption can be set right away */
+  if (first) {
+    const i = wallShown().findIndex(x => x.id === first.id);
+    WALL.view = i < 0 ? null : i;
+    toast(list.length > 1 ? 'Pictures added. Pick the skill of each one.' : 'Picture added. Pick its skill below.');
+  }
+  wallRender();
+}
+function wallRemove(id) {
+  if (!canWrite()) return;
+  wallPut(wallDoc().items.filter(x => x.id !== id));
+  WALL.armed = '';
+  /* the file goes too, unless a milestone of the old showcase still points at it */
+  const old = JSON.stringify(Store.get('showcase') || {});
+  if (!old.includes(id) && SHOWX.ns && typeof SHOWX.ns.delete === 'function') SHOWX.ns.delete(id).catch(() => {});
+  toast('Removed from the wall.');
+  wallRender();
+}
+
+$('wv').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if ('wclose' in d) return wallClose();
+  if ('wback' in d) {
+    WALL.view = null;
+    WALL.armed = '';
+    return wallRender();
+  }
+  if ('wadd' in d) {
+    const f = $('wfile');
+    f.value = '';
+    return f.click();
+  }
+  if ('wf' in d) {
+    WALL.f = d.wf;
+    return wallRender();
+  }
+  if ('wi' in d) {
+    WALL.view = +d.wi;
+    WALL.armed = '';
+    return wallRender();
+  }
+  if ('wstep' in d) {
+    const n = wallShown().length;
+    WALL.view = (WALL.view + +d.wstep + n) % n;
+    WALL.armed = '';
+    return wallRender();
+  }
+  if ('wset' in d) {
+    if (!canWrite()) return;
+    wallSet(d.id, x => Object.assign(x, { s: d.wset }));
+    /* the picture may leave the filtered list: follow it */
+    if (WALL.f && WALL.f !== d.wset) WALL.f = '';
+    WALL.view = Math.max(0, wallShown().findIndex(x => x.id === d.id));
+    return wallRender();
+  }
+  if ('wdel' in d) {
+    if (WALL.armed === d.wdel) return wallRemove(d.wdel);
+    WALL.armed = d.wdel;
+    return wallRender();
+  }
+});
+$('wv').addEventListener('change', e => {
+  const c = e.target.closest('[data-wcap]');
+  if (c && canWrite()) wallSet(c.dataset.wcap, x => Object.assign(x, { t: cleanTitle(c.value).slice(0, 80) }));
+});
+$('wv').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.closest('[data-wcap]')) e.target.blur();
+});
+$('wfile').addEventListener('change', e => {
+  if (e.target.files && e.target.files.length) wallAdd(e.target.files);
+});
+document.addEventListener(
+  'keydown',
+  e => {
+    if (!WALL.open || !$('modal').hidden) return;
+    if (e.key === 'Escape') {
+      e.stopImmediatePropagation();
+      if (WALL.view != null) {
+        WALL.view = null;
+        wallRender();
+      } else wallClose();
+    } else if (WALL.view != null && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest('input')) {
+      const n = wallShown().length;
+      WALL.view = (WALL.view + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n;
+      wallRender();
+    }
+  },
+  true
+);
+/* the header's picture button and the phone tab open this wall, not the old milestone showcase */
+document.addEventListener(
+  'click',
+  e => {
+    if (e.target.closest('#wall,.tabbar [data-tb=wall]')) {
+      e.stopPropagation();
+      wallOpen();
+    }
+  },
+  true
+);
+/* changes from another device redraw the grid (not a picture being edited) */
+new MutationObserver(() => WALL.open && WALL.view == null && wallRender()).observe($('stats'), { childList: true });

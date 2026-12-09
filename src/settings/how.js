@@ -24,10 +24,12 @@ function renderHow(sh) {
       'Camps and steps',
       `Every camp up to the next big milestone is open at once: clear them in any order. A 42 milestone is its own step: it unlocks once every project of its stage is done. Each camp has steps to tick; add your own${IS_WEB ? '' : ' or let the guide break a camp down'}. Camps further ahead stay hidden until you click them.`
     ) +
-    card(
-      'Showcase',
-      'Each big milestone has a showcase: attach a <b>render, a video or a link</b> to the repo. The wall (the picture button at the top) gathers them into your portfolio.'
-    ) +
+    (IS_WEB
+      ? ''
+      : card(
+          'Showcase',
+          'Each big milestone has a showcase: attach a <b>render, a video or a link</b> to the repo. The wall (the picture button at the top) gathers them into your portfolio.'
+        )) +
     (IS_WEB
       ? card(
           'I just did…',

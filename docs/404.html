@@ -615,19 +615,6 @@ body.visiting #did{display:none!important}
 .wmeta{flex-wrap:wrap;gap:4px 10px}.wmeta span{white-space:nowrap}
 @media(max-width:760px){.didrow .seg{flex:1 1 100%}.didrow .go{flex:1}}
 .frp{opacity:1}
-/* full screen mountain (web/fs.js) */
-.ctl .fsb svg{width:16px;height:16px;display:block;margin:auto}
-#fsbar[hidden]{display:none}
-body.fs{overflow:hidden}
-body.fs #stage{position:fixed;inset:0;z-index:70;margin:0;background:var(--sky2)}
-body.fs .fig{height:100vh;height:100dvh;border-radius:0;box-shadow:none}
-body.fs #ctl,body.fs #card,body.fs #moment,body.fs .tabbar,body.fs .toasts{display:none!important}
-#fsbar{position:absolute;inset:0;pointer-events:none;z-index:3}
-.fsalt{position:absolute;left:18px;bottom:calc(16px + env(safe-area-inset-bottom));font-size:13px;color:var(--ink);opacity:.62;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.35)}
-.fsalt b{font-weight:600}
-.fsx{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));pointer-events:auto;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--panel) 55%,transparent);color:var(--ink);font-size:22px;line-height:1;opacity:.6;transition:opacity .15s}
-.fsx:hover,.fsx:focus-visible{opacity:1}
-.ctl .zb.fsb{display:inline-block}
 
 /* ---------- Lighter screen (Ferdi's picks, 2026-12-09) ----------
    skills column: name, count, bar and days only; no +/- or Atmosphere on the mountain (Atmosphere is in
@@ -646,6 +633,128 @@ body.fs #ctl,body.fs #card,body.fs #moment,body.fs .tabbar,body.fs .toasts{displ
   .did.closed .didplus{width:26px;height:26px}
 }
 @media(max-width:760px){.did.closed{display:none}}
+
+/* ---------- Full screen first (web/ff.js) ----------
+   body.ff: the mountain fills the screen; body.ffon: the glass controls are showing; #ffsheet: the one panel. */
+body.ff{overflow:hidden}
+body.ff header.top,body.ff #stats,body.ff #visitbar,body.ff .ctl,body.ff .tabbar,body.ff #fab,body.ff #chat,body.ff .main>.log10{display:none!important}
+body.ff .app{display:block}
+body.ff #stage{position:fixed;inset:0;z-index:5;margin:0;background:var(--sky2)}
+body.ff .fig{height:100vh;height:100dvh;border-radius:0;box-shadow:none;border:0}
+body.ff .gl{background:color-mix(in srgb,#fff 13%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;border:1px solid color-mix(in srgb,#fff 28%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent),0 8px 30px rgba(10,5,25,.28);color:#fff}
+#ffui,#ffmini{display:none}
+body.ff #ffui{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;color:#fff;opacity:0;transition:opacity .25s}
+body.ff.ffon #ffui{opacity:1}
+body.ff.ffon #ffui button{pointer-events:auto}
+body.ff:not(.ffon) #ffui *{visibility:hidden}
+body.ff #ffmini{display:flex;flex-direction:column;gap:2px;position:fixed;left:18px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;pointer-events:none;font-size:13px;color:#fff;opacity:.62;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.4);transition:opacity .25s}
+body.ff #ffmini em{font-style:normal;opacity:.85}
+body.ff.ffon #ffmini{opacity:0}
+.fftop{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:10px}
+.ffcap{display:flex;align-items:center;gap:9px;border-radius:999px;padding:6px 14px 6px 6px;font:600 15px Inter,sans-serif;max-width:100%}
+.ffcap b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffcap .ic,.ffrail .ic{display:grid;place-items:center;color:#fff;font-family:Unbounded,sans-serif;font-weight:700}
+.ffcap .ic{width:30px;height:30px;border-radius:50%;font-size:11px;flex:none}
+.ffcap .ic svg{width:16px;height:16px}
+.ffcap>svg{width:15px;height:15px;flex:none}
+.ffcap .frdot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#1b1230;flex:none}
+.ffalt{position:absolute;top:calc(72px + env(safe-area-inset-top));left:0;right:0;text-align:center;text-shadow:0 2px 14px rgba(20,8,40,.5)}
+.ffalt b{font:700 40px Unbounded,Inter,sans-serif;letter-spacing:-.02em}.ffalt b small{font-size:18px;font-weight:500;margin-left:3px}
+.ffalt div{font-size:13.5px;opacity:.88;margin-top:2px}
+.ffdock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;border-radius:999px;padding:5px 8px}
+.ffdock button{width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#fff;font:600 10.5px Inter,sans-serif;padding:6px 0;opacity:.72;border-radius:16px}
+.ffdock button[aria-current=true]{opacity:1}
+.ffdock button svg{width:22px;height:22px}
+.ffdock .ffplus{width:62px;height:62px;border-radius:50%;margin:-16px 6px 0;opacity:1;display:grid;place-items:center;padding:0;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 55%,#fff),var(--acc));border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:inset 0 2px 0 color-mix(in srgb,#fff 50%,transparent),0 10px 30px color-mix(in srgb,var(--acc) 45%,transparent);font:300 38px/1 Inter,sans-serif;color:#fff}
+.ffrail{display:none}
+@media(min-width:761px){
+  .ffalt{left:24px;right:auto;top:calc(80px + env(safe-area-inset-top));text-align:left}
+  .ffalt b{font-size:44px}
+  .ffrail{display:flex;gap:8px;position:absolute;right:76px;top:calc(14px + env(safe-area-inset-top));border-radius:30px;padding:6px}
+  .ffrail button{border:0;background:none;padding:0;border-radius:50%;outline-offset:3px}
+  .ffrail .ic{width:38px;height:38px;border-radius:50%;font-size:12px}
+  .ffrail .ic svg{width:20px;height:20px}
+  .ffrail button[aria-pressed=true]{outline:2.5px solid #fff}
+}
+#ffsheet{display:none}
+body.ff #ffsheet:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));max-height:min(70dvh,640px);border-radius:28px;padding:8px 6px 10px;animation:ffup .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes ffup{from{transform:translate(-50%,24px);opacity:0}}
+#ffhead{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px 8px}
+#ffhead h2{margin:0;font-size:18px;color:#fff}
+.ffgrab{position:absolute;left:50%;top:0;transform:translateX(-50%);width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,#fff 50%,transparent)}
+.ffx{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,#fff 16%,transparent);color:#fff;font-size:20px;line-height:1}
+.fftabs{display:flex;gap:6px}
+.fftabs button{border:0;border-radius:999px;padding:7px 14px;font:600 14px Inter,sans-serif;background:color-mix(in srgb,#fff 14%,transparent);color:#fff}
+.fftabs button[aria-selected=true]{background:color-mix(in srgb,#fff 88%,transparent);color:#24152f}
+#ffbody{overflow:auto;padding:0 10px 4px;overscroll-behavior:contain;color:#fff}
+#ffbody>*{display:none!important}
+#ffsheet[data-k=skills] #side,#ffsheet[data-k=next] #card,#ffsheet[data-k=route] #route,#ffsheet[data-k=did] #did{display:block!important}
+/* the moved panels, made transparent so the glass shows through */
+#ffbody .card,#ffbody .side,#ffbody .route,#ffbody .did{position:static;inset:auto;width:auto;max-height:none;margin:0;padding:4px 2px;border:0;background:none!important;box-shadow:none;overflow:visible;--panel:color-mix(in srgb,#fff 12%,transparent);--line:color-mix(in srgb,#fff 22%,transparent);--ink:#fff;--mut:color-mix(in srgb,#fff 72%,transparent)}
+#ffbody .card [data-a=min]{display:none}
+#ffbody .side{display:flex;flex-direction:column;gap:6px}
+#ffbody .side .sk{width:100%;max-width:none;min-width:0;background:color-mix(in srgb,#fff 10%,transparent);border:1px solid color-mix(in srgb,#fff 16%,transparent);border-radius:18px}
+#ffbody .side .sk[aria-pressed=true]{background:color-mix(in srgb,#fff 86%,transparent);color:#24152f;--mut:#5d4b6b;--ink:#24152f}
+#ffbody .side .sk .idle{display:block}
+#ffbody .did .didform{border:0;padding:0;background:none}
+#ffbody .did .didbtn{display:none}
+body.ff .toasts{bottom:calc(104px + env(safe-area-inset-bottom))}
+body.ff .moment{position:fixed;z-index:44}
+@media(max-width:760px){
+  body.ff #ffsheet:not([hidden]){bottom:calc(92px + env(safe-area-inset-bottom));border-radius:26px}
+}
+/* no showcase on milestones in the web app (Ferdi, 2026-12-09): pictures live on the wall (web/wall.js) */
+#card .show{display:none!important}
+body.ff #ffsheet.gl{background:rgba(30,18,46,.58)!important}
+
+.ffgear{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0}
+.ffgear svg{width:21px;height:21px}
+.ffdock button svg{display:block}
+
+/* ---------- The wall (web/wall.js): a glass panel of pictures, each linked to a skill ---------- */
+.wv{position:fixed;inset:12px;z-index:55;display:flex;flex-direction:column;border-radius:28px;padding:8px 8px 10px;color:#fff;background:rgba(30,18,46,.62);-webkit-backdrop-filter:blur(24px) saturate(1.6)!important;backdrop-filter:blur(24px) saturate(1.6)!important;border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 20px 60px rgba(10,5,25,.45);animation:ffup2 .25s cubic-bezier(.2,.9,.3,1)}
+.wv[hidden]{display:none}
+@keyframes ffup2{from{transform:translateY(20px);opacity:0}}
+body.ff .wv{inset:calc(12px + env(safe-area-inset-top)) 12px calc(94px + env(safe-area-inset-bottom))}
+body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.walling .ffrail{visibility:hidden}
+.wvhead{display:flex;align-items:center;gap:10px;padding:8px 8px 10px}
+.wvhead h2{margin:0;font-size:22px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcount{font-size:13px;opacity:.7;white-space:nowrap}
+.wvadd{margin-left:auto;border:0;border-radius:999px;padding:9px 16px;font:700 14px Inter,sans-serif;color:#fff;background:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);white-space:nowrap}
+.wvadd:disabled{opacity:.6}
+.wvhead .ffx{flex:none}
+.wvhead .wvadd+.ffx{margin-left:0}
+.wvhead [data-wback]{margin-left:0;font-size:24px}
+.wchips{display:flex;gap:8px;overflow-x:auto;padding:2px 8px 10px;scrollbar-width:none;flex-wrap:nowrap}
+.wvedit .wchips{flex-wrap:wrap;padding:0}
+.wchip2{flex:none;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 12px;font:600 13.5px Inter,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.wchip2 i{width:10px;height:10px;border-radius:50%}
+.wchip2 small{opacity:.65;font-weight:600}
+.wchip2[aria-pressed=true]{background:rgba(255,255,255,.9);color:#24152f}
+.wvbody{overflow:auto;padding:0 8px 6px;overscroll-behavior:contain;flex:1}
+.wgrid{columns:2 150px;column-gap:10px}
+@media(min-width:900px){.wgrid{columns:4 200px}}
+.wit{break-inside:avoid;margin:0 0 10px}
+.wit button{display:block;width:100%;padding:0;border:0;background:rgba(255,255,255,.08);border-radius:18px;overflow:hidden}
+.wit img{display:block;width:100%;height:auto;min-height:60px}
+.wit figcaption{font-size:12.5px;padding:6px 4px 0;opacity:.88;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wit figcaption b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.wdot{width:8px;height:8px;border-radius:50%;flex:none}
+.wempty{text-align:center;padding:48px 16px;opacity:.92}
+.wempty{display:block!important}.wempty-ic{display:grid;margin:0 auto;place-items:center;width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.12)}
+.wempty-ic svg{width:30px;height:30px}
+.wempty h3{margin:14px 0 6px}.wempty p{margin:0;opacity:.75}
+.wvbig{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px;overflow:hidden}
+.wvbig img{max-width:100%;max-height:100%;object-fit:contain;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.wnav{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(30,18,46,.45);color:#fff;font-size:26px;line-height:1}
+.wnav.r{left:auto;right:14px}
+.wvedit{display:flex;flex-direction:column;gap:10px;padding:12px 8px 2px}
+.wcap{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;padding:11px 14px;font:15px Inter,sans-serif}
+.wcap::placeholder{color:rgba(255,255,255,.55)}
+.wvfoot{display:flex;align-items:center;gap:10px}
+.wvfoot .ck{color:rgba(255,255,255,.65)}
+.wdel{margin-left:auto;color:#ffb3bf}
+.toasts{z-index:58}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2811,14 +2920,7 @@ function marks(v) {
     const bl = !one && b && b.key === ob.key,
       ps = !!p.passed[ob.key],
       rt = x < rightRoom * 0.6;
-    o += `<g data-k="ob:${esc(ob.key)}" tabindex="0" role="button" aria-label="${esc(ob.name)}, an obstacle at ${fmt(ob.h)} m" opacity="${ps ? 0.5 : 1}"><title>${esc(ob.name)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/><polygon class="ring" points="${R(
-      [
-        [x - 11 * ms, y + 6 * ms],
-        [x - 4 * ms, y - 9 * ms],
-        [x + 6 * ms, y - 8 * ms],
-        [x + 12 * ms, y + 6 * ms],
-      ]
-    )}" style="fill:var(--shade);stroke:${bl ? 'var(--acc)' : 'var(--snow)'}" stroke-width="${bl ? 3 : 1.5}"/></g>`;
+    o += `<g data-k="ob:${esc(ob.key)}" tabindex="0" role="button" aria-label="${esc(ob.name)}, an obstacle at ${fmt(ob.h)} m" opacity="${ps ? 0.5 : 1}"><title>${esc(ob.name)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/>${obIcon(ob.name, x, y, ms, bl)}</g>`;
     if (bl)
       o += `<text x="${(rt ? x + 18 : x - 18).toFixed(1)}" y="${(y - 10).toFixed(1)}" text-anchor="${rt ? 'start' : 'end'}" class="lbl">${esc(ob.name)}: needs ${esc(sk(ob.s).name)}</text>`;
   }
@@ -2885,6 +2987,51 @@ function marks(v) {
   const [cx, cy] = C(g.pt(a));
   o += `<g data-k="me" tabindex="0" role="button" aria-label="You, at ${fmt(a)} m"><title>You, ${fmt(a)} m</title>${reduced() ? '' : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" class="pulse" style="fill:var(--acc)"/>`}<circle class="ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(8 * Math.max(ms, 0.7)).toFixed(1)}" style="fill:var(--acc);stroke:var(--bg)" stroke-width="3"/></g>`;
   return o;
+}
+
+/* one drawing per kind of obstacle (its name follows the zone): a fallen tree, a rockfall, a crevasse, an ice
+   wall, a snow cornice. The outline turns to the accent colour, thicker, when it blocks you. */
+function obIcon(name, x, y, ms, bl) {
+  const P = a => R(a.map(([u, w]) => [x + u * ms, y + w * ms])),
+    st = bl ? 'var(--acc)' : 'var(--snow)',
+    sw = bl ? 3 : 1.5,
+    ring = `class="ring" style="fill:var(--shade);stroke:${st}" stroke-width="${sw}" stroke-linejoin="round"`,
+    line = (a, o) => `<polyline points="${P(a)}" fill="none" style="stroke:${st}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="${o || 0.85}"/>`;
+  switch (name) {
+    case 'Fallen tree':
+      return (
+        `<polygon ${ring} points="${P([[-13, 3], [8, -6], [11, -1], [-10, 8]])}"/>` +
+        `<ellipse cx="${(x + 9.5 * ms).toFixed(1)}" cy="${(y - 3.5 * ms).toFixed(1)}" rx="${(2.6 * ms).toFixed(1)}" ry="${(3.4 * ms).toFixed(1)}" transform="rotate(-24 ${(x + 9.5 * ms).toFixed(1)} ${(y - 3.5 * ms).toFixed(1)})" style="fill:var(--snow);stroke:${st}" stroke-width="1.2"/>` +
+        line([[-5, 2], [-8, -5], [-11, -6]]) +
+        line([[0, 0], [1, -6]])
+      );
+    case 'Rockfall':
+      return (
+        `<polygon ${ring} points="${P([[-12, 7], [-9, -3], [-2, -7], [5, -3], [6, 7]])}"/>` +
+        `<polygon ${ring} points="${P([[5, 7], [7, 1], [12, 0], [14, 7]])}"/>` +
+        `<polygon ${ring} points="${P([[6, -9], [9, -12], [12, -9], [9, -6]])}"/>` +
+        line([[-6, -1], [-2, 2], [1, 0]], 0.6)
+      );
+    case 'Crevasse':
+      return (
+        `<polygon ${ring} points="${P([[-13, 6], [-9, -4], [9, -6], [13, 6]])}" />` +
+        `<polygon points="${P([[-3, -5], [0, -1], [-2, 2], [1, 6], [4, 6], [2, 2], [4, -1], [2, -5.5]])}" style="fill:var(--sink,#1b1230);stroke:${st}" stroke-width="1" stroke-linejoin="round"/>`
+      );
+    case 'Ice wall':
+      return (
+        `<polygon ${ring} points="${P([[-12, 7], [-11, -6], [-6, -9], [-1, -7], [4, -10], [10, -7], [12, 7]])}"/>` +
+        line([[-6, -6], [-6, 6]], 0.6) +
+        line([[-1, -4], [-1, 6]], 0.6) +
+        line([[5, -7], [5, 6]], 0.6) +
+        line([[-12, 2], [12, 2]], 0.4)
+      );
+    default:
+      /* Cornice: a lip of snow hanging over the drop */
+      return (
+        `<path ${ring} d="M${(x - 13 * ms).toFixed(1)} ${(y + 7 * ms).toFixed(1)} L${(x - 9 * ms).toFixed(1)} ${(y - 4 * ms).toFixed(1)} Q${(x + 2 * ms).toFixed(1)} ${(y - 14 * ms).toFixed(1)} ${(x + 14 * ms).toFixed(1)} ${(y - 6 * ms).toFixed(1)} Q${(x + 9 * ms).toFixed(1)} ${(y - 2 * ms).toFixed(1)} ${(x + 6 * ms).toFixed(1)} ${(y + 1 * ms).toFixed(1)} L${(x + 7 * ms).toFixed(1)} ${(y + 7 * ms).toFixed(1)} Z"/>` +
+        line([[-6, -4], [2, -9], [10, -7]], 0.6)
+      );
+  }
 }
 
 /* confetti in a skill's colour, from a point on the mountain */
@@ -5024,10 +5171,12 @@ function renderHow(sh) {
       'Camps and steps',
       `Every camp up to the next big milestone is open at once: clear them in any order. A 42 milestone is its own step: it unlocks once every project of its stage is done. Each camp has steps to tick; add your own${IS_WEB ? '' : ' or let the guide break a camp down'}. Camps further ahead stay hidden until you click them.`
     ) +
-    card(
-      'Showcase',
-      'Each big milestone has a showcase: attach a <b>render, a video or a link</b> to the repo. The wall (the picture button at the top) gathers them into your portfolio.'
-    ) +
+    (IS_WEB
+      ? ''
+      : card(
+          'Showcase',
+          'Each big milestone has a showcase: attach a <b>render, a video or a link</b> to the repo. The wall (the picture button at the top) gathers them into your portfolio.'
+        )) +
     (IS_WEB
       ? card(
           'I just did…',
@@ -5061,7 +5210,8 @@ SETTINGS_TABS.push({
     let body = '',
       foot = '';
     const lim = LIMIT();
-    body = `<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
+    body = `${IS_WEB ? `<div class="field"><span>Layout on this device</span><div class="row"><div class="seg"><button data-layout="ff" aria-pressed="${!!UI.ff}">Full screen</button><button data-layout="classic" aria-pressed="${!UI.ff}">Classic</button></div></div><small>Full screen: only the mountain, tap it for the controls. Classic: the page with the skills column.</small></div>
+    ` : ''}<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
     <div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
       .map(([k, v]) => `<option value="${k}" ${S().home === k ? 'selected' : ''}>${v}</option>`)
       .join('')}</select><small>The colours when all skills are shown. Each skill has its own theme in Routes.</small></div>
@@ -5072,6 +5222,14 @@ SETTINGS_TABS.push({
     return { body, foot };
   },
   click(b, d, e) {
+    if (d.layout) {
+      if ((d.layout === 'ff') === !!UI.ff) return;
+      try {
+        localStorage.setItem('basecamp:layout', d.layout === 'ff' ? 'full' : 'classic');
+      } catch (e) {}
+      location.reload();
+      return;
+    }
     if (d.prevz) {
       closeModal();
       SC.preview = +d.prevz;
@@ -6669,7 +6827,7 @@ function quickDone(sid, n, z) {
   return true;
 }
 
-$('main').addEventListener('click', e => {
+document.addEventListener('click', e => {
   const b = e.target.closest('#did button');
   if (!b) return;
   const d = b.dataset;
@@ -6682,17 +6840,17 @@ $('main').addEventListener('click', e => {
     renderDid();
   }
 });
-$('main').addEventListener('change', e => {
+document.addEventListener('change', e => {
   if (e.target.closest('#did select')) {
     DID.s = e.target.value;
     DID.n = $('did').querySelector('input[name=n]').value;
     renderDid();
   }
 });
-$('main').addEventListener('input', e => {
+document.addEventListener('input', e => {
   if (e.target.closest('#did input[name=n]')) DID.n = e.target.value;
 });
-$('main').addEventListener('submit', e => {
+document.addEventListener('submit', e => {
   const f = e.target.closest('[data-didform]');
   if (!f) return;
   e.preventDefault();
@@ -6704,139 +6862,510 @@ $('main').addEventListener('submit', e => {
 renderDid();
 
 /* ===== web/wall.js ===== */
-/* ---------- The showcase wall (web app) ----------
-   Only what you made: every piece attached to a milestone, newest first, in a gallery you can filter by skill.
-   Cleared milestones with nothing attached yet are offered underneath; milestones still ahead are not shown.
-   Hooks into ui/showcase.js: SHOWX.media is the lightbox's list (the wall's order, filter included), SHOWX.wall
-   draws the wall, SHOWX.click handles the skill filter. */
-function wallPieces() {
-  const out = [];
-  for (const s of SK)
-    for (const c of s.camps) {
-      if (!c.ms) continue;
-      for (const x of showOf(s.id, c.id)) out.push({ s, c, x });
-    }
-  return out.sort((a, b) => (+b.x.at || 0) - (+a.x.at || 0));
-}
-const wallShown = () => wallPieces().filter(m => !SHOWX.wf || m.s.id === SHOWX.wf);
-SHOWX.media = () => wallShown().filter(m => m.x.k !== 'link');
-SHOWX.click = (b, d) => {
-  if ('wf' in d) {
-    SHOWX.wf = d.wf;
-    renderModal();
-  }
-};
-SHOWX.wall = (sh, media) => {
-  const all = wallPieces(),
-    shown = wallShown(),
-    skills = SK.filter(s => all.some(m => m.s.id === s.id)),
-    doneMs = SK.flatMap(s => s.camps.filter(c => c.ms && isDone(s.id, c.id)).map(c => ({ s, c }))),
-    bare = doneMs.filter(m => !showOf(m.s.id, m.c.id).length && (!SHOWX.wf || m.s.id === SHOWX.wf)),
-    first = all.length ? Math.min(...all.map(m => +m.x.at || Date.now())) : 0;
-  const card = m => {
-    const x = m.x,
-      meta = `<span class="wsk" style="--sc:${esc(m.s.col)}"><i></i>${esc(m.s.name)}</span>${x.at ? `<span>${fmtDate(x.at)}</span>` : ''}`;
-    if (x.k === 'link')
-      return `<figure class="wc wcl" style="--sc:${esc(m.s.col)}"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="wli">${isRepo(x.u) ? SHI.code : SHI.link}</span><b>${esc(x.t)}</b><small>${esc(linkHost(x.u))}</small></a><figcaption><b>${esc(m.c.n)}</b><div class="wmeta">${meta}</div></figcaption></figure>`;
-    const i = media.findIndex(q => q.x === x);
-    return `<figure class="wc" style="--sc:${esc(m.s.col)}"><button class="wcm" data-wview="${i}" aria-label="Open ${esc(x.t)}">${mediaTag(x, 'shm')}${x.k === 'video' ? `<i class="shp">${SHI.play}</i>` : ''}</button><figcaption><b>${esc(m.c.n)}</b><div class="wmeta">${meta}</div></figcaption></figure>`;
-  };
-  let body = '';
-  if (!all.length && !doneMs.length)
-    body = `<div class="wnone"><div class="wnone-ic">${SHI.pic}</div><h3>Nothing here yet</h3><p>Clear a milestone, then attach a render, a video or a link to what you made: it shows up here, newest first.</p></div>`;
-  else {
-    if (skills.length > 1)
-      body += `<div class="wfilt" role="group" aria-label="Show a skill">${[{ id: '', name: 'All', col: 'var(--acc)' }, ...skills].map(s => `<button class="wfb" data-wf="${esc(s.id)}" aria-pressed="${(SHOWX.wf || '') === s.id}" style="--sc:${esc(s.col)}">${s.id ? '<i></i>' : ''}${esc(s.name)}<small>${s.id ? all.filter(m => m.s.id === s.id).length : all.length}</small></button>`).join('')}</div>`;
-    body += shown.length ? `<div class="wmas">${shown.map(card).join('')}</div>` : all.length ? `<p class="ck">Nothing for this skill yet.</p>` : '';
-    if (bare.length)
-      body += `<div class="wbare"><p class="ck">Cleared, nothing attached yet</p><div>${bare.map(m => `<button class="wchip d" data-wopen data-s="${esc(m.s.id)}" data-c="${esc(m.c.id)}" style="--sc:${esc(m.s.col)}" title="Add what you made">${esc(m.c.n)} <span aria-hidden="true">+</span></button>`).join('')}</div></div>`;
-  }
-  sh.innerHTML =
-    `<div class="shead"><h2 id="mtitle">Showcase</h2><button class="mini2" data-x aria-label="Close">&times;</button></div>` +
-    `<div class="sbody wall2"><div class="whero"><div><b>${all.length}</b><span>${all.length === 1 ? 'piece' : 'pieces'}</span></div><div><b>${doneMs.length}</b><span>milestones cleared</span></div><div><b>${skills.length}</b><span>${skills.length === 1 ? 'skill' : 'skills'} shown</span></div>${first ? `<p class="ck">Since ${fmtDate(first)}</p>` : ''}</div>${body}</div>`;
-};
+/* ---------- The wall (web app) ----------
+   A wall of pictures, each linked to a skill. Add pictures from the wall itself (not from milestones), tap one to
+   see it large, give it a caption, change its skill or remove it. Filter by skill with the chips at the top.
+   Stored in the "wall" document: { v: 1, items: [{ id, s, t, at }] }; the files go to Supabase storage like the old
+   showcase uploads (SHOWX.ns). Pictures already attached to milestones before the wall existed come in on their
+   own the first time (from the "showcase" document) and stay where they are in storage. Glass panels, like the
+   full screen layout. */
+const WALL = { open: false, f: '', view: null, busy: 0, armed: '' };
+const WALL_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
-/* ===== web/fs.js ===== */
-/* ---------- Full screen mountain (web app) ----------
-   Only the mountain: the route, the part you climbed, the summit flag and you (SC.lite in scene/frame.js).
-   No camps, refuges, obstacles, zone labels, friends or panels; your altitude in small type in a corner.
-   The button sits with the view buttons; Esc, the × or leaving the browser's full screen closes it. */
-const FS = { on: false };
-const FS_ICON =
-  '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5V3h4.5M17 7.5V3h-4.5M3 12.5V17h4.5M17 12.5V17h-4.5"/></svg>';
+function wallDoc() {
+  const d = Store.get('wall');
+  if (d && Array.isArray(d.items)) return d;
+  /* first time: bring the pictures that were attached to milestones */
+  const items = [],
+    old = Store.get('showcase'),
+    by = (old && old.by) || {};
+  for (const k of Object.keys(by)) {
+    const s = k.slice(0, k.indexOf('~'));
+    for (const x of Array.isArray(by[k]) ? by[k] : [])
+      if (x && x.k === 'img' && x.id) items.push({ id: String(x.id), s, t: String(x.t || '').slice(0, 80), at: +x.at || Date.now() });
+  }
+  return { v: 1, items };
+}
+function wallPut(items) {
+  Store.put('wall', { v: 1, items });
+}
+/* newest first; a picture whose skill was deleted shows under "Other" */
+function wallItems() {
+  return wallDoc()
+    .items.slice()
+    .sort((a, b) => (+b.at || 0) - (+a.at || 0));
+}
+const wallShown = () => wallItems().filter(x => !WALL.f || x.s === WALL.f);
+const wallSkill = id => sk(id) || { id: '', name: 'Other', col: '#8a809b' };
+const wallSrc = id => (SHOWX.srcOf ? SHOWX.srcOf(id) : '');
+function wallDefaultSkill() {
+  return (WALL.f && sk(WALL.f) && WALL.f) || (sk(UI.sel) && UI.sel) || (SK[0] && SK[0].id) || '';
+}
+
 {
-  const b = document.createElement('button');
-  b.className = 'zb fsb';
-  b.dataset.fs = '';
-  b.setAttribute('aria-label', 'Full screen mountain');
-  b.title = 'Full screen';
-  b.innerHTML = FS_ICON;
-  $('ctl').insertBefore(b, $('atm'));
-  const bar = document.createElement('div');
-  bar.id = 'fsbar';
-  bar.hidden = true;
-  $('stage').appendChild(bar);
+  const v = document.createElement('div');
+  v.id = 'wv';
+  v.className = 'wv';
+  v.hidden = true;
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-modal', 'true');
+  v.setAttribute('aria-label', 'Wall');
+  document.body.appendChild(v);
+  const f = document.createElement('input');
+  f.type = 'file';
+  f.id = 'wfile';
+  f.accept = WALL_TYPES.join(',');
+  f.multiple = true;
+  f.hidden = true;
+  document.body.appendChild(f);
 }
-function fsInfo() {
-  const p = P(),
-    a = vAlt(p),
-    one = vSkill();
-  return `${one ? `<b>${esc(one.name)}</b> · ` : ''}${fmt(a)} m · ${ZN[vZone(a)]}`;
+
+function wallOpen() {
+  WALL.open = true;
+  WALL.view = null;
+  WALL.armed = '';
+  $('wv').hidden = false;
+  document.body.classList.add('walling');
+  wallRender();
 }
-function fsRender() {
-  const bar = $('fsbar');
-  bar.hidden = !FS.on;
-  if (FS.on)
-    bar.innerHTML = `<span class="fsalt">${fsInfo()}</span><button class="fsx" data-fsx aria-label="Leave full screen" title="Leave full screen (Esc)">&times;</button>`;
+function wallClose() {
+  WALL.open = false;
+  WALL.view = null;
+  $('wv').hidden = true;
+  document.body.classList.remove('walling');
 }
-function fsSet(on) {
-  if (FS.on === on) return;
-  FS.on = on;
-  SC.lite = on;
-  document.body.classList.toggle('fs', on);
+
+function wallRender() {
+  if (!WALL.open) return;
+  const all = wallItems(),
+    shown = wallShown(),
+    used = SK.filter(s => all.some(x => x.s === s.id));
+  if (WALL.view != null) return wallRenderView(shown);
+  const chips =
+    all.length && (used.length > 1 || WALL.f)
+      ? `<div class="wchips" role="group" aria-label="Show a skill">${[{ id: '', name: 'All', col: '' }]
+          .concat(used)
+          .map(
+            s =>
+              `<button class="wchip2" data-wf="${esc(s.id)}" aria-pressed="${WALL.f === s.id}">${s.col ? `<i style="background:${esc(s.col)}"></i>` : ''}${esc(s.name)}<small>${s.id ? all.filter(x => x.s === s.id).length : all.length}</small></button>`
+          )
+          .join('')}</div>`
+      : '';
+  const grid = shown.length
+    ? `<div class="wgrid">${shown
+        .map((x, i) => {
+          const s = wallSkill(x.s);
+          return `<figure class="wit"><button data-wi="${i}" aria-label="Open ${esc(x.t || 'picture')}"><img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}" loading="lazy"></button><figcaption><span class="wdot" style="background:${esc(s.col)}"></span>${esc(s.name)}${x.t ? ` · <b>${esc(x.t)}</b>` : ''}</figcaption></figure>`;
+        })
+        .join('')}</div>`
+    : `<div class="wempty"><div class="wempty-ic">${SHI.pic}</div><h3>${all.length ? 'Nothing for this skill yet' : 'Your wall is empty'}</h3><p>Add pictures of what you made and link each one to a skill.</p></div>`;
+  $('wv').innerHTML =
+    `<div class="wvhead"><h2>Wall</h2><span class="wcount">${all.length ? plural(all.length, 'picture') : ''}</span>` +
+    `<button class="wvadd" data-wadd ${WALL.busy || !SHOWX.ns || !canWrite() ? 'disabled' : ''}>${WALL.busy ? `Uploading ${WALL.busy}…` : '+ Add pictures'}</button>` +
+    `<button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
+    chips +
+    `<div class="wvbody">${grid}</div>`;
+}
+function wallRenderView(shown) {
+  const n = shown.length;
+  if (!n) {
+    WALL.view = null;
+    return wallRender();
+  }
+  const i = clamp(WALL.view, 0, n - 1),
+    x = shown[i],
+    s = wallSkill(x.s);
+  WALL.view = i;
+  $('wv').innerHTML =
+    `<div class="wvhead"><button class="ffx" data-wback aria-label="Back to the wall">&lsaquo;</button><h2>${esc(x.t || s.name)}</h2><span class="wcount">${i + 1} of ${n}</span><button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
+    `<div class="wvbig">${n > 1 ? `<button class="wnav" data-wstep="-1" aria-label="Previous">&lsaquo;</button>` : ''}<img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}">${n > 1 ? `<button class="wnav r" data-wstep="1" aria-label="Next">&rsaquo;</button>` : ''}</div>` +
+    `<div class="wvedit"><input class="wcap" data-wcap="${esc(x.id)}" maxlength="80" placeholder="Add a caption" value="${esc(x.t || '')}" aria-label="Caption">` +
+    `<div class="wchips" role="group" aria-label="Skill of this picture">${SK.map(k => `<button class="wchip2" data-wset="${esc(k.id)}" data-id="${esc(x.id)}" aria-pressed="${x.s === k.id}"><i style="background:${esc(k.col)}"></i>${esc(k.name)}</button>`).join('')}</div>` +
+    `<div class="wvfoot"><span class="ck">${x.at ? 'Added ' + esc(fmtDate(x.at)) : ''}</span><button class="link wdel" data-wdel="${esc(x.id)}">${WALL.armed === x.id ? 'Click again to remove' : 'Remove from the wall'}</button></div></div>`;
+}
+
+function wallSet(id, fn) {
+  wallPut(wallDoc().items.map(x => (x.id === id ? fn(Object.assign({}, x)) : x)));
+}
+async function wallAdd(files) {
+  if (!SHOWX.ns || !canWrite()) return;
+  const list = [...files].slice(0, 12);
+  let first = null;
+  for (const file of list) {
+    if (!WALL_TYPES.includes(file.type)) {
+      toast('Use PNG, JPEG, WebP or GIF pictures.');
+      continue;
+    }
+    if (file.size > 32 * 1024 * 1024) {
+      toast('That picture is over 32 MB. Export a smaller version and try again.');
+      continue;
+    }
+    WALL.busy = list.length > 1 ? `${list.indexOf(file) + 1}/${list.length}` : '1';
+    wallRender();
+    try {
+      const r = await SHOWX.ns.upload(file);
+      if (!r || !r.id) throw { code: 'upstream_error' };
+      const it = { id: String(r.id), s: wallDefaultSkill(), t: cleanTitle(String(file.name || '').replace(/\.[^.]+$/, '')).slice(0, 80), at: Date.now() };
+      wallPut([it].concat(wallDoc().items));
+      first = first || it;
+    } catch (e) {
+      toast((e && SHOW_ERR[e.code]) || 'The upload did not go through. Try again in a moment.');
+    }
+  }
+  WALL.busy = 0;
+  /* open the newest picture, so its skill and caption can be set right away */
+  if (first) {
+    const i = wallShown().findIndex(x => x.id === first.id);
+    WALL.view = i < 0 ? null : i;
+    toast(list.length > 1 ? 'Pictures added. Pick the skill of each one.' : 'Picture added. Pick its skill below.');
+  }
+  wallRender();
+}
+function wallRemove(id) {
+  if (!canWrite()) return;
+  wallPut(wallDoc().items.filter(x => x.id !== id));
+  WALL.armed = '';
+  /* the file goes too, unless a milestone of the old showcase still points at it */
+  const old = JSON.stringify(Store.get('showcase') || {});
+  if (!old.includes(id) && SHOWX.ns && typeof SHOWX.ns.delete === 'function') SHOWX.ns.delete(id).catch(() => {});
+  toast('Removed from the wall.');
+  wallRender();
+}
+
+$('wv').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if ('wclose' in d) return wallClose();
+  if ('wback' in d) {
+    WALL.view = null;
+    WALL.armed = '';
+    return wallRender();
+  }
+  if ('wadd' in d) {
+    const f = $('wfile');
+    f.value = '';
+    return f.click();
+  }
+  if ('wf' in d) {
+    WALL.f = d.wf;
+    return wallRender();
+  }
+  if ('wi' in d) {
+    WALL.view = +d.wi;
+    WALL.armed = '';
+    return wallRender();
+  }
+  if ('wstep' in d) {
+    const n = wallShown().length;
+    WALL.view = (WALL.view + +d.wstep + n) % n;
+    WALL.armed = '';
+    return wallRender();
+  }
+  if ('wset' in d) {
+    if (!canWrite()) return;
+    wallSet(d.id, x => Object.assign(x, { s: d.wset }));
+    /* the picture may leave the filtered list: follow it */
+    if (WALL.f && WALL.f !== d.wset) WALL.f = '';
+    WALL.view = Math.max(0, wallShown().findIndex(x => x.id === d.id));
+    return wallRender();
+  }
+  if ('wdel' in d) {
+    if (WALL.armed === d.wdel) return wallRemove(d.wdel);
+    WALL.armed = d.wdel;
+    return wallRender();
+  }
+});
+$('wv').addEventListener('change', e => {
+  const c = e.target.closest('[data-wcap]');
+  if (c && canWrite()) wallSet(c.dataset.wcap, x => Object.assign(x, { t: cleanTitle(c.value).slice(0, 80) }));
+});
+$('wv').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.closest('[data-wcap]')) e.target.blur();
+});
+$('wfile').addEventListener('change', e => {
+  if (e.target.files && e.target.files.length) wallAdd(e.target.files);
+});
+document.addEventListener(
+  'keydown',
+  e => {
+    if (!WALL.open || !$('modal').hidden) return;
+    if (e.key === 'Escape') {
+      e.stopImmediatePropagation();
+      if (WALL.view != null) {
+        WALL.view = null;
+        wallRender();
+      } else wallClose();
+    } else if (WALL.view != null && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest('input')) {
+      const n = wallShown().length;
+      WALL.view = (WALL.view + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n;
+      wallRender();
+    }
+  },
+  true
+);
+/* the header's picture button and the phone tab open this wall, not the old milestone showcase */
+document.addEventListener(
+  'click',
+  e => {
+    if (e.target.closest('#wall,.tabbar [data-tb=wall]')) {
+      e.stopPropagation();
+      wallOpen();
+    }
+  },
+  true
+);
+/* changes from another device redraw the grid (not a picture being edited) */
+new MutationObserver(() => WALL.open && WALL.view == null && wallRender()).observe($('stats'), { childList: true });
+
+/* ===== web/ff.js ===== */
+/* ---------- Full screen first (web app) ----------
+   The mountain fills the screen and shows only the route, you and the summit flag (SC.lite in scene/frame.js).
+   A tap on the mountain brings the glass controls over it: the skill at the top, your altitude, friends'
+   mountains and camps, and a dock at the bottom (Mountain, Route, the round +, Friends, Wall); Settings is the
+   round button at the top right. They fade
+   again after a few quiet seconds. Panels open as one glass sheet from the bottom; the skills list, the camp card,
+   the route and "I just did…" are the page's own elements moved into it, so they keep all their behaviour.
+   Settings > General > Layout can switch this device back to the classic page (stored in localStorage). */
+const FF = {
+  on: (() => {
+    try {
+      return localStorage.getItem('basecamp:layout') !== 'classic';
+    } catch (e) {
+      return true;
+    }
+  })(),
+  show: false,
+  sheet: '',
+  timer: 0,
+  cam: false,
+  key: '',
+};
+const FFI = {
+  route:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6" fill="currentColor"/><circle cx="3.5" cy="10" r=".6" fill="currentColor"/><circle cx="3.5" cy="15" r=".6" fill="currentColor"/></svg>',
+  friends:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7.5" cy="7" r="3"/><path d="M2 17c.6-3 2.8-4.5 5.5-4.5S12.4 14 13 17"/><circle cx="14" cy="6" r="2.3"/><path d="M14 11c2.2 0 3.6 1.4 4 4"/></svg>',
+  gear: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8.6 2h2.8l.5 2.3 1.6.9 2.2-.8 1.4 2.4-1.7 1.6v1.8l1.7 1.6-1.4 2.4-2.2-.8-1.6.9-.5 2.3H8.6l-.5-2.3-1.6-.9-2.2.8-1.4-2.4 1.7-1.6V8.4L2.9 6.8l1.4-2.4 2.2.8 1.6-.9Z"/><circle cx="10" cy="10" r="2.6"/></svg>',
+  down: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>',
+  back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>',
+};
+const FF_TITLES = { skills: 'Mountains', did: 'I just did…' };
+
+/* the camera: the whole mountain; a phone held upright gets closer so the mountain fills the screen, while
+   friends' mountains (shown up to 1.6 times the whole-mountain zoom) stay in view */
+function ffCam() {
+  if (!SC.W || !SC.g) return;
+  if (SC.H > SC.W * 1.15) {
+    const g = SC.g,
+      t = target('whole');
+    cancelAnimationFrame(SC.anim);
+    setMode('whole');
+    cam.k = Math.max(0.45, t.k * 1.47);
+    cam.c = [g.pX, (g.pY + g.bY) / 2 - (g.bY - g.pY) * 0.1];
+    clampCam();
+    frame();
+  } else goTo('whole');
+}
+
+function ffShow(on) {
+  if (on) ffPoke();
+  if (FF.show === on) return;
+  FF.show = on;
+  document.body.classList.toggle('ffon', on);
+  SC.lite = !on;
   if (on) {
-    const r = document.documentElement.requestFullscreen;
-    if (r && !document.fullscreenElement) r.call(document.documentElement).catch(() => {});
-  } else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-  fsRender();
-  /* the picture changed size: lay it out again, then show the whole mountain */
-  requestAnimationFrame(() => {
-    resize();
-    if (on && SC.H > SC.W * 1.15) fsPortrait();
-    else goTo('whole');
-  });
-}
-/* a phone held upright: the whole-mountain fit is limited by the width and leaves the mountain small near the
-   bottom, so fill more of the screen and centre it (the flanks may leave the picture a little) */
-function fsPortrait() {
-  const g = SC.g,
-    t = target('whole');
-  cancelAnimationFrame(SC.anim);
-  setMode('whole');
-  cam.k = Math.max(0.45, t.k * 1.85);
-  cam.c = [g.pX, (g.pY + g.bY) / 2 + (g.bY - g.pY) * -0.08];
-  clampCam();
+    try {
+      localStorage.setItem('basecamp:fftap', '1');
+    } catch (e) {}
+  } else ffSheet('');
+  ffRender();
   frame();
 }
-$('ctl').addEventListener('click', e => {
-  if (e.target.closest('[data-fs]')) fsSet(true);
-});
-$('stage').addEventListener('click', e => {
-  if (e.target.closest('[data-fsx]')) fsSet(false);
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && FS.on && !MODAL.kind) fsSet(false);
-});
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && FS.on) fsSet(false);
-});
-/* keep the corner text current (a camp cleared elsewhere, another device) */
-{
-  const on = Store.onStatus;
-  Store.onStatus = s => {
-    on(s);
-    if (FS.on) fsRender();
+/* the controls fade after 7 quiet seconds, unless a sheet or a window is open */
+function ffPoke() {
+  clearTimeout(FF.timer);
+  FF.timer = setTimeout(() => {
+    if (FF.sheet || WALL.open || !$('modal').hidden || $('moment').hidden === false) return ffPoke();
+    ffShow(false);
+  }, 7000);
+}
+
+function ffSheet(k) {
+  const prev = FF.sheet;
+  if (prev === k) return;
+  if (prev === 'did' && DID.open) didClose();
+  if (prev === 'next' && UI.focus && k !== 'next') {
+    UI.focus = null;
+    renderAll();
+  }
+  FF.sheet = k;
+  const sh = $('ffsheet');
+  sh.dataset.k = k;
+  sh.hidden = !k;
+  document.body.classList.toggle('ffsheet', !!k);
+  if (k) ffShow(true);
+  if (k === 'next') {
+    UI.cardMin = false;
+    renderCard();
+  } else if (k === 'did' && !DID.open) didOpen(false);
+  ffHead();
+  ffRender();
+  if (k) $('ffbody').scrollTop = 0;
+}
+function ffHead() {
+  const k = FF.sheet,
+    tabs =
+      k === 'next' || k === 'route'
+        ? `<div class="fftabs" role="tablist"><button role="tab" data-ffsheet="next" aria-selected="${k === 'next'}">Next camps</button><button role="tab" data-ffsheet="route" aria-selected="${k === 'route'}">Full route</button></div>`
+        : `<h2>${esc(FF_TITLES[k] || '')}</h2>`;
+  $('ffhead').innerHTML = `<span class="ffgrab" aria-hidden="true"></span>${tabs}<button class="ffx" data-ffclose aria-label="Close">&times;</button>`;
+}
+
+function ffRender() {
+  if (!FF.on || !SK.length) return;
+  const p = P(),
+    a = vAlt(p),
+    T = VSUM(),
+    one = vSkill(),
+    vf = FR.visit && frAcc().find(f => f.id === FR.visit.id),
+    sel = UI.sel,
+    key = [a, T, sel, vf ? vf.id + ':' + FR.visit.si : '', FF.show, FF.sheet, SK.map(s => s.id + s.name + s.col).join()].join('|');
+  if (!FF.sheet && DID.open) didClose();
+  if (FF.sheet === 'did' && !DID.open) ffSheet('');
+  if (key === FF.key) return;
+  FF.key = key;
+  const cap = vf
+    ? `<button class="ffcap gl" data-fvexit aria-label="Back to my mountain">${FFI.back}<span class="frdot" style="background:${frCol(vf.id)}">${frLetter(vf.name)}</span><b>${esc(vf.name || 'Friend')}'s mountain</b></button>`
+    : `<button class="ffcap gl" data-ffsheet="skills" aria-label="Choose a mountain">${tile(one || null)}<b>${esc(one ? one.name : 'Basecamp')}</b>${FFI.down}</button>`;
+  const rail = vf
+    ? ''
+    : `<div class="ffrail gl" role="group" aria-label="Mountains">${[null]
+        .concat(SK)
+        .map(s => {
+          const id = s ? s.id : 'all';
+          return `<button data-s="${esc(id)}" aria-pressed="${sel === id}" title="${esc(s ? s.name : 'Basecamp, all skills')}" aria-label="${esc(s ? s.name : 'Basecamp, all skills')}">${tile(s)}</button>`;
+        })
+        .join('')}</div>`;
+  $('ffui').innerHTML =
+    `<div class="fftop">${cap}</div>` +
+    `<div class="ffalt"><b>${fmt(a)}<small>m</small></b><div>of ${fmt(T)} m · ${ZN[vZone(a)]}</div></div>` +
+    rail +
+    `<nav class="ffdock gl" aria-label="Basecamp">` +
+    `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
+    `<button data-ffd="route" aria-current="${FF.sheet === 'next' || FF.sheet === 'route'}">${FFI.route}<span>Route</span></button>` +
+    `<button class="ffplus" data-ffd="did" aria-label="I just did something: add it as a cleared camp">+</button>` +
+    `<button data-ffd="friends">${FFI.friends}<span>Friends</span></button>` +
+    `<button data-ffd="wall">${SHI.pic}<span>Wall</span></button></nav>` +
+    `<button class="ffgear gl" data-ffd="gear" aria-label="Settings" title="Settings">${FFI.gear}</button>`;
+  let seen = '1';
+  try {
+    seen = localStorage.getItem('basecamp:fftap');
+  } catch (e) {}
+  $('ffmini').innerHTML = `<span>${fmt(a)} m</span>${seen ? '' : '<em>Tap the mountain</em>'}`;
+}
+
+UI.ff = FF.on;
+if (FF.on) {
+  document.body.classList.add('ff');
+  SC.lite = true;
+  UI.cardMin = false;
+  /* the overlay, the corner altitude and the sheet */
+  const mk = (id, cls) => {
+    const d = document.createElement('div');
+    d.id = id;
+    if (cls) d.className = cls;
+    document.body.appendChild(d);
+    return d;
   };
+  mk('ffui');
+  mk('ffmini');
+  const sh = mk('ffsheet', 'gl');
+  sh.hidden = true;
+  sh.setAttribute('role', 'dialog');
+  sh.setAttribute('aria-label', 'Panel');
+  sh.innerHTML = '<div id="ffhead"></div><div id="ffbody"></div>';
+  renderDid();
+  for (const id of ['side', 'card', 'route', 'did']) $('ffbody').appendChild($(id));
+
+  /* a tap on the mountain shows or hides the controls; a tap on a camp, an obstacle or you opens its card */
+  $('fig').addEventListener(
+    'click',
+    e => {
+      if (SC.moved) return;
+      const t = e.target.closest('[data-k]');
+      if (!t) return ffShow(!FF.show);
+      const k = t.dataset.k;
+      if (k.startsWith('x:fv:')) return;
+      setTimeout(() => ffSheet('next'));
+    },
+    true
+  );
+  document.addEventListener('pointerdown', () => FF.show && ffPoke(), true);
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-ffsheet]');
+    if (s) {
+      const k = s.dataset.ffsheet;
+      return ffSheet(FF.sheet === k && k === 'skills' ? '' : k);
+    }
+    if (e.target.closest('[data-ffclose]')) return ffSheet('');
+    const d = e.target.closest('[data-ffd]');
+    if (d) {
+      const v = d.dataset.ffd;
+      if (v === 'mtn') {
+        if (FR.visit) frExit();
+        if (UI.sel !== 'all') selectSkill('all');
+        ffSheet('');
+        ffCam();
+      } else if (v === 'route') ffSheet(FF.sheet === 'next' || FF.sheet === 'route' ? '' : 'next');
+      else if (v === 'did') ffSheet(FF.sheet === 'did' ? '' : 'did');
+      else if (v === 'friends') openModal('settings', 'friends');
+      else if (v === 'gear') openModal('settings');
+      else if (v === 'wall') {
+        ffSheet('');
+        wallOpen();
+      }
+      return;
+    }
+    const r = e.target.closest('.ffrail [data-s]');
+    if (r) {
+      selectSkill(r.dataset.s);
+      ffCam();
+    }
+  });
+  /* choosing a mountain in the sheet closes it and frames the new mountain */
+  $('side').addEventListener('click', e => {
+    if (e.target.closest('.sk')) {
+      ffSheet('');
+      setTimeout(ffCam);
+    }
+  });
+  $('ffsheet').addEventListener('click', e => {
+    if (e.target.closest('[data-didx]')) setTimeout(() => ffSheet(''));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('modal').hidden) {
+      if (FF.sheet) ffSheet('');
+      else if (FF.show) ffShow(false);
+    }
+  });
+  /* the page re-renders its numbers after every change: follow it, and frame the mountain once data is there */
+  new MutationObserver(() => {
+    ffRender();
+    if (!FF.cam && SC.W && SK.length) {
+      FF.cam = true;
+      ffCam();
+    }
+  }).observe($('stats'), { childList: true, subtree: true, characterData: true });
+  let rw = innerWidth > innerHeight;
+  addEventListener('resize', () => {
+    const w = innerWidth > innerHeight;
+    if (w !== rw) {
+      rw = w;
+      setTimeout(ffCam, 120);
+    }
+  });
+  ffRender();
 }
 
 /* ===== web/app.js ===== */
@@ -6924,7 +7453,7 @@ SC.extraMarks = frMarks;
 SC.extraCard = frCard;
 SC.extraBack = frBack;
 SC.backKey = frBackKey;
-SC.zoneText = frFar;
+SC.zoneText = () => !UI.ff && frFar();
 SB.ready().then(() => setTimeout(frLoad, 1500));
 setInterval(() => document.visibilityState === 'visible' && frLoad(), 300000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && FR.loaded && frLoad());

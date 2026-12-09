@@ -101,14 +101,7 @@ function marks(v) {
     const bl = !one && b && b.key === ob.key,
       ps = !!p.passed[ob.key],
       rt = x < rightRoom * 0.6;
-    o += `<g data-k="ob:${esc(ob.key)}" tabindex="0" role="button" aria-label="${esc(ob.name)}, an obstacle at ${fmt(ob.h)} m" opacity="${ps ? 0.5 : 1}"><title>${esc(ob.name)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/><polygon class="ring" points="${R(
-      [
-        [x - 11 * ms, y + 6 * ms],
-        [x - 4 * ms, y - 9 * ms],
-        [x + 6 * ms, y - 8 * ms],
-        [x + 12 * ms, y + 6 * ms],
-      ]
-    )}" style="fill:var(--shade);stroke:${bl ? 'var(--acc)' : 'var(--snow)'}" stroke-width="${bl ? 3 : 1.5}"/></g>`;
+    o += `<g data-k="ob:${esc(ob.key)}" tabindex="0" role="button" aria-label="${esc(ob.name)}, an obstacle at ${fmt(ob.h)} m" opacity="${ps ? 0.5 : 1}"><title>${esc(ob.name)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/>${obIcon(ob.name, x, y, ms, bl)}</g>`;
     if (bl)
       o += `<text x="${(rt ? x + 18 : x - 18).toFixed(1)}" y="${(y - 10).toFixed(1)}" text-anchor="${rt ? 'start' : 'end'}" class="lbl">${esc(ob.name)}: needs ${esc(sk(ob.s).name)}</text>`;
   }
@@ -175,6 +168,51 @@ function marks(v) {
   const [cx, cy] = C(g.pt(a));
   o += `<g data-k="me" tabindex="0" role="button" aria-label="You, at ${fmt(a)} m"><title>You, ${fmt(a)} m</title>${reduced() ? '' : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" class="pulse" style="fill:var(--acc)"/>`}<circle class="ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(8 * Math.max(ms, 0.7)).toFixed(1)}" style="fill:var(--acc);stroke:var(--bg)" stroke-width="3"/></g>`;
   return o;
+}
+
+/* one drawing per kind of obstacle (its name follows the zone): a fallen tree, a rockfall, a crevasse, an ice
+   wall, a snow cornice. The outline turns to the accent colour, thicker, when it blocks you. */
+function obIcon(name, x, y, ms, bl) {
+  const P = a => R(a.map(([u, w]) => [x + u * ms, y + w * ms])),
+    st = bl ? 'var(--acc)' : 'var(--snow)',
+    sw = bl ? 3 : 1.5,
+    ring = `class="ring" style="fill:var(--shade);stroke:${st}" stroke-width="${sw}" stroke-linejoin="round"`,
+    line = (a, o) => `<polyline points="${P(a)}" fill="none" style="stroke:${st}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="${o || 0.85}"/>`;
+  switch (name) {
+    case 'Fallen tree':
+      return (
+        `<polygon ${ring} points="${P([[-13, 3], [8, -6], [11, -1], [-10, 8]])}"/>` +
+        `<ellipse cx="${(x + 9.5 * ms).toFixed(1)}" cy="${(y - 3.5 * ms).toFixed(1)}" rx="${(2.6 * ms).toFixed(1)}" ry="${(3.4 * ms).toFixed(1)}" transform="rotate(-24 ${(x + 9.5 * ms).toFixed(1)} ${(y - 3.5 * ms).toFixed(1)})" style="fill:var(--snow);stroke:${st}" stroke-width="1.2"/>` +
+        line([[-5, 2], [-8, -5], [-11, -6]]) +
+        line([[0, 0], [1, -6]])
+      );
+    case 'Rockfall':
+      return (
+        `<polygon ${ring} points="${P([[-12, 7], [-9, -3], [-2, -7], [5, -3], [6, 7]])}"/>` +
+        `<polygon ${ring} points="${P([[5, 7], [7, 1], [12, 0], [14, 7]])}"/>` +
+        `<polygon ${ring} points="${P([[6, -9], [9, -12], [12, -9], [9, -6]])}"/>` +
+        line([[-6, -1], [-2, 2], [1, 0]], 0.6)
+      );
+    case 'Crevasse':
+      return (
+        `<polygon ${ring} points="${P([[-13, 6], [-9, -4], [9, -6], [13, 6]])}" />` +
+        `<polygon points="${P([[-3, -5], [0, -1], [-2, 2], [1, 6], [4, 6], [2, 2], [4, -1], [2, -5.5]])}" style="fill:var(--sink,#1b1230);stroke:${st}" stroke-width="1" stroke-linejoin="round"/>`
+      );
+    case 'Ice wall':
+      return (
+        `<polygon ${ring} points="${P([[-12, 7], [-11, -6], [-6, -9], [-1, -7], [4, -10], [10, -7], [12, 7]])}"/>` +
+        line([[-6, -6], [-6, 6]], 0.6) +
+        line([[-1, -4], [-1, 6]], 0.6) +
+        line([[5, -7], [5, 6]], 0.6) +
+        line([[-12, 2], [12, 2]], 0.4)
+      );
+    default:
+      /* Cornice: a lip of snow hanging over the drop */
+      return (
+        `<path ${ring} d="M${(x - 13 * ms).toFixed(1)} ${(y + 7 * ms).toFixed(1)} L${(x - 9 * ms).toFixed(1)} ${(y - 4 * ms).toFixed(1)} Q${(x + 2 * ms).toFixed(1)} ${(y - 14 * ms).toFixed(1)} ${(x + 14 * ms).toFixed(1)} ${(y - 6 * ms).toFixed(1)} Q${(x + 9 * ms).toFixed(1)} ${(y - 2 * ms).toFixed(1)} ${(x + 6 * ms).toFixed(1)} ${(y + 1 * ms).toFixed(1)} L${(x + 7 * ms).toFixed(1)} ${(y + 7 * ms).toFixed(1)} Z"/>` +
+        line([[-6, -4], [2, -9], [10, -7]], 0.6)
+      );
+  }
 }
 
 /* confetti in a skill's colour, from a point on the mountain */

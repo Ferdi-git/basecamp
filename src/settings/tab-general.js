@@ -6,7 +6,8 @@ SETTINGS_TABS.push({
     let body = '',
       foot = '';
     const lim = LIMIT();
-    body = `<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
+    body = `${IS_WEB ? `<div class="field"><span>Layout on this device</span><div class="row"><div class="seg"><button data-layout="ff" aria-pressed="${!!UI.ff}">Full screen</button><button data-layout="classic" aria-pressed="${!UI.ff}">Classic</button></div></div><small>Full screen: only the mountain, tap it for the controls. Classic: the page with the skills column.</small></div>
+    ` : ''}<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
     <div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
       .map(([k, v]) => `<option value="${k}" ${S().home === k ? 'selected' : ''}>${v}</option>`)
       .join('')}</select><small>The colours when all skills are shown. Each skill has its own theme in Routes.</small></div>
@@ -17,6 +18,14 @@ SETTINGS_TABS.push({
     return { body, foot };
   },
   click(b, d, e) {
+    if (d.layout) {
+      if ((d.layout === 'ff') === !!UI.ff) return;
+      try {
+        localStorage.setItem('basecamp:layout', d.layout === 'ff' ? 'full' : 'classic');
+      } catch (e) {}
+      location.reload();
+      return;
+    }
     if (d.prevz) {
       closeModal();
       SC.preview = +d.prevz;

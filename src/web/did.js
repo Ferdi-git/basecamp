@@ -62,7 +62,7 @@ function quickDone(sid, n, z) {
   return true;
 }
 
-$('main').addEventListener('click', e => {
+document.addEventListener('click', e => {
   const b = e.target.closest('#did button');
   if (!b) return;
   const d = b.dataset;
@@ -75,17 +75,17 @@ $('main').addEventListener('click', e => {
     renderDid();
   }
 });
-$('main').addEventListener('change', e => {
+document.addEventListener('change', e => {
   if (e.target.closest('#did select')) {
     DID.s = e.target.value;
     DID.n = $('did').querySelector('input[name=n]').value;
     renderDid();
   }
 });
-$('main').addEventListener('input', e => {
+document.addEventListener('input', e => {
   if (e.target.closest('#did input[name=n]')) DID.n = e.target.value;
 });
-$('main').addEventListener('submit', e => {
+document.addEventListener('submit', e => {
   const f = e.target.closest('[data-didform]');
   if (!f) return;
   e.preventDefault();

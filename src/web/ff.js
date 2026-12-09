@@ -1,0 +1,248 @@
+/* ---------- Full screen first (web app) ----------
+   The mountain fills the screen and shows only the route, you and the summit flag (SC.lite in scene/frame.js).
+   A tap on the mountain brings the glass controls over it: the skill at the top, your altitude, friends'
+   mountains and camps, and a dock at the bottom (Mountain, Route, the round +, Friends, Wall); Settings is the
+   round button at the top right. They fade
+   again after a few quiet seconds. Panels open as one glass sheet from the bottom; the skills list, the camp card,
+   the route and "I just did…" are the page's own elements moved into it, so they keep all their behaviour.
+   Settings > General > Layout can switch this device back to the classic page (stored in localStorage). */
+const FF = {
+  on: (() => {
+    try {
+      return localStorage.getItem('basecamp:layout') !== 'classic';
+    } catch (e) {
+      return true;
+    }
+  })(),
+  show: false,
+  sheet: '',
+  timer: 0,
+  cam: false,
+  key: '',
+};
+const FFI = {
+  route:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6" fill="currentColor"/><circle cx="3.5" cy="10" r=".6" fill="currentColor"/><circle cx="3.5" cy="15" r=".6" fill="currentColor"/></svg>',
+  friends:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7.5" cy="7" r="3"/><path d="M2 17c.6-3 2.8-4.5 5.5-4.5S12.4 14 13 17"/><circle cx="14" cy="6" r="2.3"/><path d="M14 11c2.2 0 3.6 1.4 4 4"/></svg>',
+  gear: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8.6 2h2.8l.5 2.3 1.6.9 2.2-.8 1.4 2.4-1.7 1.6v1.8l1.7 1.6-1.4 2.4-2.2-.8-1.6.9-.5 2.3H8.6l-.5-2.3-1.6-.9-2.2.8-1.4-2.4 1.7-1.6V8.4L2.9 6.8l1.4-2.4 2.2.8 1.6-.9Z"/><circle cx="10" cy="10" r="2.6"/></svg>',
+  down: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>',
+  back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>',
+};
+const FF_TITLES = { skills: 'Mountains', did: 'I just did…' };
+
+/* the camera: the whole mountain; a phone held upright gets closer so the mountain fills the screen, while
+   friends' mountains (shown up to 1.6 times the whole-mountain zoom) stay in view */
+function ffCam() {
+  if (!SC.W || !SC.g) return;
+  if (SC.H > SC.W * 1.15) {
+    const g = SC.g,
+      t = target('whole');
+    cancelAnimationFrame(SC.anim);
+    setMode('whole');
+    cam.k = Math.max(0.45, t.k * 1.47);
+    cam.c = [g.pX, (g.pY + g.bY) / 2 - (g.bY - g.pY) * 0.1];
+    clampCam();
+    frame();
+  } else goTo('whole');
+}
+
+function ffShow(on) {
+  if (on) ffPoke();
+  if (FF.show === on) return;
+  FF.show = on;
+  document.body.classList.toggle('ffon', on);
+  SC.lite = !on;
+  if (on) {
+    try {
+      localStorage.setItem('basecamp:fftap', '1');
+    } catch (e) {}
+  } else ffSheet('');
+  ffRender();
+  frame();
+}
+/* the controls fade after 7 quiet seconds, unless a sheet or a window is open */
+function ffPoke() {
+  clearTimeout(FF.timer);
+  FF.timer = setTimeout(() => {
+    if (FF.sheet || WALL.open || !$('modal').hidden || $('moment').hidden === false) return ffPoke();
+    ffShow(false);
+  }, 7000);
+}
+
+function ffSheet(k) {
+  const prev = FF.sheet;
+  if (prev === k) return;
+  if (prev === 'did' && DID.open) didClose();
+  if (prev === 'next' && UI.focus && k !== 'next') {
+    UI.focus = null;
+    renderAll();
+  }
+  FF.sheet = k;
+  const sh = $('ffsheet');
+  sh.dataset.k = k;
+  sh.hidden = !k;
+  document.body.classList.toggle('ffsheet', !!k);
+  if (k) ffShow(true);
+  if (k === 'next') {
+    UI.cardMin = false;
+    renderCard();
+  } else if (k === 'did' && !DID.open) didOpen(false);
+  ffHead();
+  ffRender();
+  if (k) $('ffbody').scrollTop = 0;
+}
+function ffHead() {
+  const k = FF.sheet,
+    tabs =
+      k === 'next' || k === 'route'
+        ? `<div class="fftabs" role="tablist"><button role="tab" data-ffsheet="next" aria-selected="${k === 'next'}">Next camps</button><button role="tab" data-ffsheet="route" aria-selected="${k === 'route'}">Full route</button></div>`
+        : `<h2>${esc(FF_TITLES[k] || '')}</h2>`;
+  $('ffhead').innerHTML = `<span class="ffgrab" aria-hidden="true"></span>${tabs}<button class="ffx" data-ffclose aria-label="Close">&times;</button>`;
+}
+
+function ffRender() {
+  if (!FF.on || !SK.length) return;
+  const p = P(),
+    a = vAlt(p),
+    T = VSUM(),
+    one = vSkill(),
+    vf = FR.visit && frAcc().find(f => f.id === FR.visit.id),
+    sel = UI.sel,
+    key = [a, T, sel, vf ? vf.id + ':' + FR.visit.si : '', FF.show, FF.sheet, SK.map(s => s.id + s.name + s.col).join()].join('|');
+  if (!FF.sheet && DID.open) didClose();
+  if (FF.sheet === 'did' && !DID.open) ffSheet('');
+  if (key === FF.key) return;
+  FF.key = key;
+  const cap = vf
+    ? `<button class="ffcap gl" data-fvexit aria-label="Back to my mountain">${FFI.back}<span class="frdot" style="background:${frCol(vf.id)}">${frLetter(vf.name)}</span><b>${esc(vf.name || 'Friend')}'s mountain</b></button>`
+    : `<button class="ffcap gl" data-ffsheet="skills" aria-label="Choose a mountain">${tile(one || null)}<b>${esc(one ? one.name : 'Basecamp')}</b>${FFI.down}</button>`;
+  const rail = vf
+    ? ''
+    : `<div class="ffrail gl" role="group" aria-label="Mountains">${[null]
+        .concat(SK)
+        .map(s => {
+          const id = s ? s.id : 'all';
+          return `<button data-s="${esc(id)}" aria-pressed="${sel === id}" title="${esc(s ? s.name : 'Basecamp, all skills')}" aria-label="${esc(s ? s.name : 'Basecamp, all skills')}">${tile(s)}</button>`;
+        })
+        .join('')}</div>`;
+  $('ffui').innerHTML =
+    `<div class="fftop">${cap}</div>` +
+    `<div class="ffalt"><b>${fmt(a)}<small>m</small></b><div>of ${fmt(T)} m · ${ZN[vZone(a)]}</div></div>` +
+    rail +
+    `<nav class="ffdock gl" aria-label="Basecamp">` +
+    `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
+    `<button data-ffd="route" aria-current="${FF.sheet === 'next' || FF.sheet === 'route'}">${FFI.route}<span>Route</span></button>` +
+    `<button class="ffplus" data-ffd="did" aria-label="I just did something: add it as a cleared camp">+</button>` +
+    `<button data-ffd="friends">${FFI.friends}<span>Friends</span></button>` +
+    `<button data-ffd="wall">${SHI.pic}<span>Wall</span></button></nav>` +
+    `<button class="ffgear gl" data-ffd="gear" aria-label="Settings" title="Settings">${FFI.gear}</button>`;
+  let seen = '1';
+  try {
+    seen = localStorage.getItem('basecamp:fftap');
+  } catch (e) {}
+  $('ffmini').innerHTML = `<span>${fmt(a)} m</span>${seen ? '' : '<em>Tap the mountain</em>'}`;
+}
+
+UI.ff = FF.on;
+if (FF.on) {
+  document.body.classList.add('ff');
+  SC.lite = true;
+  UI.cardMin = false;
+  /* the overlay, the corner altitude and the sheet */
+  const mk = (id, cls) => {
+    const d = document.createElement('div');
+    d.id = id;
+    if (cls) d.className = cls;
+    document.body.appendChild(d);
+    return d;
+  };
+  mk('ffui');
+  mk('ffmini');
+  const sh = mk('ffsheet', 'gl');
+  sh.hidden = true;
+  sh.setAttribute('role', 'dialog');
+  sh.setAttribute('aria-label', 'Panel');
+  sh.innerHTML = '<div id="ffhead"></div><div id="ffbody"></div>';
+  renderDid();
+  for (const id of ['side', 'card', 'route', 'did']) $('ffbody').appendChild($(id));
+
+  /* a tap on the mountain shows or hides the controls; a tap on a camp, an obstacle or you opens its card */
+  $('fig').addEventListener(
+    'click',
+    e => {
+      if (SC.moved) return;
+      const t = e.target.closest('[data-k]');
+      if (!t) return ffShow(!FF.show);
+      const k = t.dataset.k;
+      if (k.startsWith('x:fv:')) return;
+      setTimeout(() => ffSheet('next'));
+    },
+    true
+  );
+  document.addEventListener('pointerdown', () => FF.show && ffPoke(), true);
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-ffsheet]');
+    if (s) {
+      const k = s.dataset.ffsheet;
+      return ffSheet(FF.sheet === k && k === 'skills' ? '' : k);
+    }
+    if (e.target.closest('[data-ffclose]')) return ffSheet('');
+    const d = e.target.closest('[data-ffd]');
+    if (d) {
+      const v = d.dataset.ffd;
+      if (v === 'mtn') {
+        if (FR.visit) frExit();
+        if (UI.sel !== 'all') selectSkill('all');
+        ffSheet('');
+        ffCam();
+      } else if (v === 'route') ffSheet(FF.sheet === 'next' || FF.sheet === 'route' ? '' : 'next');
+      else if (v === 'did') ffSheet(FF.sheet === 'did' ? '' : 'did');
+      else if (v === 'friends') openModal('settings', 'friends');
+      else if (v === 'gear') openModal('settings');
+      else if (v === 'wall') {
+        ffSheet('');
+        wallOpen();
+      }
+      return;
+    }
+    const r = e.target.closest('.ffrail [data-s]');
+    if (r) {
+      selectSkill(r.dataset.s);
+      ffCam();
+    }
+  });
+  /* choosing a mountain in the sheet closes it and frames the new mountain */
+  $('side').addEventListener('click', e => {
+    if (e.target.closest('.sk')) {
+      ffSheet('');
+      setTimeout(ffCam);
+    }
+  });
+  $('ffsheet').addEventListener('click', e => {
+    if (e.target.closest('[data-didx]')) setTimeout(() => ffSheet(''));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('modal').hidden) {
+      if (FF.sheet) ffSheet('');
+      else if (FF.show) ffShow(false);
+    }
+  });
+  /* the page re-renders its numbers after every change: follow it, and frame the mountain once data is there */
+  new MutationObserver(() => {
+    ffRender();
+    if (!FF.cam && SC.W && SK.length) {
+      FF.cam = true;
+      ffCam();
+    }
+  }).observe($('stats'), { childList: true, subtree: true, characterData: true });
+  let rw = innerWidth > innerHeight;
+  addEventListener('resize', () => {
+    const w = innerWidth > innerHeight;
+    if (w !== rw) {
+      rw = w;
+      setTimeout(ffCam, 120);
+    }
+  });
+  ffRender();
+}

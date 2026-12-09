@@ -92,6 +92,8 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await ctx.route(SB + '/**', fake);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   await ctx.addInitScript('window.__BC_TEST=1');
+  /* most checks use the classic page; the full screen layout (the default) has its own section at the end */
+  await ctx.addInitScript("localStorage.setItem('basecamp:layout','classic')");
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   const chip = () => p.$eval('#save', e => e.dataset.s);
@@ -166,32 +168,14 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForFunction(() => window.__bc && window.__bc.Store.ready, null, { timeout: 15000 });
   check(await p.evaluate(([s, c]) => JSON.stringify(window.__bc.P()).includes(s + '~' + c), [sid, cid]), 'opens with data after reload');
 
-  /* 5. showcase upload on a milestone */
+  /* 5. no showcase in the web app: no upload on a milestone, no wall button */
   const [msid, mcid] = await p.evaluate(() => { for (const s of window.__bc.SK()) { const c = s.camps.find(c => c.ms && !c.gate); if (c) return [s.id, c.id]; } });
-  await p.waitForFunction(() => document.querySelector('#shfile'));
-  const tmp = path.join(require('os').tmpdir(), 'render.png');
-  fs.writeFileSync(tmp, PNG);
   await p.evaluate(([s, c]) => { window.__bc.UI.focus = { t: 'camp', s, c }; window.__bc.UI.sel = s; window.__bc.UI.cardMin = false; window.__bc.renderAll(); }, [msid, mcid]);
-  await p.waitForSelector('#card [data-a=shup]', { timeout: 5000 }).catch(() => {});
-  check(!!(await p.$('#card [data-a=shup]')), 'upload button offered');
-  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#card [data-a=shup]')]);
-  await fc.setFiles(tmp);
-  await p.waitForTimeout(1500);
-  const up = Object.keys(files)[0];
-  check(!!up && up.startsWith(UID + '/') && up.endsWith('.png'), 'file stored under the user folder');
-  check(!!db.showcase && JSON.stringify(db.showcase).includes(up), 'showcase document points at it');
-  const src = await p.$eval('#card img.shm', i => i.src).catch(() => '');
-  check(src.startsWith(SB + '/storage/v1/object/public/showcase/'), 'picture shown from storage');
-  check(await p.$eval('#card img.shm', i => i.complete && i.naturalWidth > 0).catch(() => false), 'picture loads');
-  await p.screenshot({ path: shots + '/3-showcase.png' });
+  await p.waitForTimeout(300);
+  check(!(await p.isVisible('#card [data-a=shup]')) && !(await p.isVisible('#card .show')), 'no showcase on milestones');
   await p.click('#wall');
-  await p.waitForSelector('#sheet .wall2');
-  check((await p.$$('#sheet .wc')).length === 1 && (await p.textContent('#sheet .whero')).includes('1piece'), 'wall shows the piece');
-  check(await p.evaluate(() => [...document.querySelectorAll('#sheet [data-wopen]')].every(b => window.__bc.P().done[b.dataset.s + '~' + b.dataset.c])), 'wall offers only cleared milestones');
-  await p.click('#sheet .wc .wcm');
-  await p.waitForSelector('#sheet .wbig');
-  check(true, 'piece opens full size');
-  await p.click('#sheet [data-x]');
+  check(await p.isVisible('#wv') && !(await p.isVisible('#modal')), 'the picture button opens the wall');
+  await p.keyboard.press('Escape');
 
   /* 5b. new accounts start almost empty; import a route from Claude; overview theme */
   check(await p.evaluate(() => window.__bc.SK().map(s => s.id).join()) !== '', 'has a starter skill');
@@ -288,16 +272,6 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForTimeout(700);
   check((await p.evaluate(() => document.getElementById('atm').value)) === '-1', 'Around me ends the preview');
 
-  /* 5c. full screen mountain: only the route and you, small altitude text, Esc leaves */
-  await p.click('#ctl [data-fs]');
-  await p.waitForTimeout(900);
-  check(await p.evaluate(() => document.body.classList.contains('fs')) && (await p.isVisible('#fsbar')) && !(await p.isVisible('#ctl')) && (await p.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return r.top <= 0 && r.left <= 0 && r.width >= innerWidth && r.height >= innerHeight; })), 'full screen shows only the mountain');
-  check(!(await p.$('#marks [data-k^="camp:"]')) && !(await p.$('#marks .frm')) && !(await p.$('#back .frmt')) && !!(await p.$('#marks [data-k=me]')), 'full screen: no camps or friends, you are shown');
-  check(/\d m · /.test(await p.textContent('#fsbar .fsalt')), 'full screen: altitude in the corner');
-  await p.keyboard.press('Escape');
-  await p.waitForTimeout(500);
-  check(!(await p.evaluate(() => document.body.classList.contains('fs'))) && (await p.isVisible('#ctl')) && !!(await p.$('#marks [data-k^="camp:"]')), 'Esc leaves full screen');
-
   /* 6. account tab, sign out */
   await p.click('#gear');
   await p.click('#sheet [data-tab=account]');
@@ -315,6 +289,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
 
   /* 7. phone */
   const ph = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await ph.addInitScript("localStorage.getItem('basecamp:layout') || localStorage.setItem('basecamp:layout','classic')");
   await ph.route(SB + '/**', fake);
   await ph.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   const q = await ph.newPage();
@@ -334,6 +309,76 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await q.waitForTimeout(400);
   check(!!(await q.$('.sk[data-s=all][aria-pressed=true]')), 'Mountain tab shows the global mountain');
   check(!(await q.isVisible('#did')) && (await q.isVisible('.tabbar [data-tb=did]')), 'phone: I just did lives in the tab bar only');
+
+  /* 8. full screen first (the default layout): the mountain alone, glass controls on a tap, one sheet at a time */
+  const fc2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await fc2.route(SB + '/**', fake);
+  await fc2.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
+  const f = await fc2.newPage();
+  f.on('pageerror', e => errs.push('PAGEERROR full screen ' + e.message));
+  await f.goto(URL0);
+  await f.fill('#si-email', 'me@test.dev'); await f.fill('#si-pw', 'newsummit99'); await f.click('#signin .go');
+  await f.waitForSelector('#signin', { state: 'detached' });
+  await f.waitForTimeout(1000);
+  if (await f.isVisible('#modal')) await f.click('#sheet [data-x]');
+  check(await f.evaluate(() => document.body.classList.contains('ff')) && !(await f.isVisible('header.top')) && !(await f.isVisible('.ffdock')) && /\d m/.test(await f.textContent('#ffmini')), 'opens on the mountain alone, altitude in the corner');
+  check(!(await f.$('#marks [data-k^="camp:"]')), 'no camps at rest');
+  await f.mouse.click(195, 230);
+  await f.waitForTimeout(400);
+  check(await f.isVisible('.ffdock') && (await f.textContent('.ffcap')).includes('Basecamp') && !!(await f.$('#marks [data-k^="camp:"]')), 'a tap shows the glass controls and the camps');
+  await f.click('[data-ffd=did]');
+  await f.waitForTimeout(300);
+  check(await f.isVisible('#ffsheet #did input[name=n]'), 'the + opens I just did in a sheet');
+  await f.fill('#ffsheet #did input[name=n]', 'Read the ft_printf man page');
+  await f.click('#ffsheet #did .go');
+  await f.waitForTimeout(600);
+  check(!(await f.isVisible('#ffsheet')) && JSON.stringify(db.roadmap).includes('Read the ft_printf man page'), 'adding it closes the sheet and saves the camp');
+  await f.click('[data-ffd=route]');
+  await f.waitForTimeout(300);
+  check(await f.isVisible('#ffsheet #card') && !(await f.isVisible('#ffsheet #route')), 'Route opens the next camps');
+  await f.click('[data-ffsheet=route]');
+  await f.waitForTimeout(300);
+  check(await f.isVisible('#ffsheet #route') && !(await f.isVisible('#ffsheet #card')), 'Full route tab');
+  await f.click('[data-ffclose]');
+  await f.click('.ffcap');
+  await f.waitForTimeout(300);
+  const other = await f.evaluate(() => { const b = document.querySelector('#ffsheet #side .sk:not([data-s=all])'); return b ? [b.dataset.s, b.querySelector('b').firstChild.textContent] : null; });
+  check(!!other && (await f.isVisible('#ffsheet #side')), 'the skill button lists the mountains');
+  await f.click(`#ffsheet #side .sk[data-s="${other[0]}"]`);
+  await f.waitForTimeout(400);
+  check(!(await f.isVisible('#ffsheet')) && (await f.textContent('.ffcap')).includes(other[1]), 'picking one shows its mountain');
+  await f.click('[data-ffd=mtn]');
+  await f.waitForTimeout(400);
+  check((await f.textContent('.ffcap')).includes('Basecamp'), 'Mountain goes back to the global mountain');
+  /* the wall: pictures linked to a skill */
+  await f.click('[data-ffd=wall]');
+  await f.waitForSelector('#wv:not([hidden])');
+  const tmp = path.join(require('os').tmpdir(), 'render.png');
+  fs.writeFileSync(tmp, PNG);
+  const [wfc] = await Promise.all([f.waitForEvent('filechooser'), f.click('#wv [data-wadd]')]);
+  await wfc.setFiles(tmp);
+  await f.waitForSelector('#wv .wvbig img', { timeout: 8000 }).catch(() => {});
+  await f.waitForTimeout(900);
+  const wid = db.wall && db.wall.items && db.wall.items[0] && db.wall.items[0].id;
+  check(!!wid && !!files[wid] && (await f.$eval('#wv .wvbig img', i => i.complete && i.naturalWidth > 0).catch(() => false)), 'a picture added to the wall is stored and shown');
+  const sk2 = await f.$eval('#wv [data-wset]:not([aria-pressed=true])', b => b.dataset.wset).catch(() => '');
+  if (sk2) await f.click(`#wv [data-wset="${sk2}"]`);
+  await f.fill('#wv .wcap', 'My first render');
+  await f.press('#wv .wcap', 'Enter');
+  await f.waitForTimeout(700);
+  check(!!sk2 && db.wall.items[0].s === sk2 && db.wall.items[0].t === 'My first render', 'its skill and caption are saved');
+  await f.click('#wv [data-wback]');
+  check((await f.$$('#wv .wit')).length === 1 && (await f.textContent('#wv .wit figcaption')).includes('My first render'), 'the wall lists it with its skill');
+  await f.keyboard.press('Escape');
+  check(await f.isHidden('#wv'), 'Esc closes the wall');
+  await f.keyboard.press('Escape');
+  await f.waitForTimeout(400);
+  check(!(await f.isVisible('.ffdock')) && !(await f.$('#marks [data-k^="camp:"]')), 'Esc hides the controls again');
+  await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
+  await f.click('#sheet [data-tab=general]');
+  await Promise.all([f.waitForNavigation(), f.click('#sheet [data-layout=classic]')]);
+  await f.waitForTimeout(1200);
+  check(!(await f.evaluate(() => document.body.classList.contains('ff'))) && (await f.isVisible('.tabbar')), 'Settings can switch back to the classic page');
 
   console.log('ERRORS:', errs.join('\n') || 'none');
   await b.close();
