@@ -319,6 +319,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   const fc2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await fc2.route(SB + '/**', fake);
   await fc2.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
+  await fc2.addInitScript('window.__BC_TEST = 1');
   const f = await fc2.newPage();
   f.on('pageerror', e => errs.push('PAGEERROR full screen ' + e.message));
   await f.goto(URL0);
@@ -380,6 +381,20 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.keyboard.press('Escape');
   await f.waitForTimeout(400);
   check(!(await f.isVisible('.ffdock')) && !(await f.$('#marks [data-k^="camp:"]')), 'Esc hides the controls again');
+  {
+    const k0 = await f.evaluate(() => window.__bc.cam.k);
+    await f.evaluate(() => {
+      window.__BC_IDLE = 1500;
+      const b = window.__bc, svg = document.getElementById('mtn');
+      b.cam.k = 3; b.renderAll();
+      /* a finger that lands on the mountain and is lifted over a panel */
+      svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 77, bubbles: true, clientX: 200, clientY: 400, isPrimary: true }));
+      document.body.dispatchEvent(new PointerEvent('pointerup', { pointerId: 77, bubbles: true }));
+    });
+    await f.waitForTimeout(3000);
+    check(Math.abs((await f.evaluate(() => window.__bc.cam.k)) / k0 - 1) < 0.02, 'left alone, the view glides back to the middle (even after a finger lifted over a panel)');
+    await f.evaluate(() => (window.__BC_IDLE = 0));
+  }
   await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
   await f.click('#sheet [data-tab=general]');
   await f.evaluate(() => (window.__mark = 1));

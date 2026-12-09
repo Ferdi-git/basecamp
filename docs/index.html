@@ -3308,6 +3308,14 @@ function bindScene() {
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);
   svg.addEventListener('lostpointercapture', end);
+  /* a finger lifted over a panel, or a pin redrawn under it, never reaches the mountain: forget it anyway */
+  addEventListener('pointerup', end, true);
+  addEventListener('pointercancel', end, true);
+  addEventListener('blur', () => {
+    SC.ptrs.clear();
+    SC.pinch = SC.drag = null;
+    svg.classList.remove('dragging');
+  });
   svg.addEventListener(
     'wheel',
     e => {
@@ -7230,6 +7238,7 @@ const FF = {
   sheet: '',
   timer: 0,
   idle: 0,
+  moved: 0,
   cam: false,
   key: '',
 };
@@ -7282,10 +7291,16 @@ function ffCam(anim) {
 function ffIdle() {
   clearTimeout(FF.idle);
   FF.idle = setTimeout(() => {
-    if (FF.sheet || WALL.open || !$('modal').hidden || SC.drag || SC.ptrs.size) return ffIdle();
+    if (FF.sheet || WALL.open || !$('modal').hidden) return ffIdle();
+    if (SC.drag || SC.ptrs.size) {
+      /* a finger still down and moving: wait; a pointer the browser forgot to release: drop it */
+      if (performance.now() - FF.moved < 5000) return ffIdle();
+      SC.ptrs.clear();
+      SC.pinch = SC.drag = null;
+    }
     const t = ffTarget();
     if (Math.abs(cam.k / t.k - 1) > 0.02 || Math.hypot(cam.c[0] - t.c[0], cam.c[1] - t.c[1]) > 4) ffCam(true);
-  }, 20000);
+  }, window.__BC_IDLE || 20000);
 }
 
 function ffShow(on) {
@@ -7474,6 +7489,14 @@ if (FF.on) {
   );
   document.addEventListener('pointerdown', () => FF.show && ffPoke(), true);
   for (const ev of ['pointerdown', 'wheel', 'keydown']) document.addEventListener(ev, ffIdle, { capture: true, passive: true });
+  document.addEventListener('pointermove', e => e.buttons && (FF.moved = performance.now()), { capture: true, passive: true });
+  /* back in the app after a while (phone app left in the background): start from the middle again */
+  let away = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) away = Date.now();
+    else if (away && Date.now() - away > 20000 && !FF.sheet && !WALL.open && $('modal').hidden) ffCam();
+    if (!document.hidden) ffIdle();
+  });
   ffIdle();
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-ffsheet]');

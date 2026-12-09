@@ -60,6 +60,14 @@ function bindScene() {
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);
   svg.addEventListener('lostpointercapture', end);
+  /* a finger lifted over a panel, or a pin redrawn under it, never reaches the mountain: forget it anyway */
+  addEventListener('pointerup', end, true);
+  addEventListener('pointercancel', end, true);
+  addEventListener('blur', () => {
+    SC.ptrs.clear();
+    SC.pinch = SC.drag = null;
+    svg.classList.remove('dragging');
+  });
   svg.addEventListener(
     'wheel',
     e => {
