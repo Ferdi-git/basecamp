@@ -1,7 +1,7 @@
 /* Build step of the web app (node build.js --web): turns the artifact's page into the installable site in dist/web/.
    - the page: the Supabase settings (config.json), the app manifest, icons and theme colour in <head>;
      the guide column stays in the page but is hidden (web.css), so the shared code finds every element it expects.
-   - files(): sw.js (offline cache, named after a hash of the page so a new build replaces the old one),
+   - files(): download/ (the download page), sw.js (offline cache, named after a hash of the page so a new build replaces the old one),
      manifest.webmanifest and the icons. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname;
@@ -31,6 +31,9 @@ module.exports.files = (out, html) => {
   fs.copyFileSync(path.join(HERE, 'manifest.webmanifest'), path.join(out, 'manifest.webmanifest'));
   fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
   for (const f of fs.readdirSync(path.join(HERE, 'icons'))) if (f.endsWith('.png')) fs.copyFileSync(path.join(HERE, 'icons', f), path.join(out, 'icons', f));
+  /* the download page (download/): Android, Windows, Linux and browser */
+  fs.mkdirSync(path.join(out, 'download'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(HERE, 'download'))) fs.copyFileSync(path.join(HERE, 'download', f), path.join(out, 'download', f));
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
   fs.writeFileSync(path.join(out, '404.html'), html);
 };

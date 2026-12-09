@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 BUILD_NO="${BUILD_NO:-0}"
 npm install --no-audit --no-fund
 rm -rf www android out && mkdir -p out
-cp -r ../docs www && rm -f www/sw.js www/404.html
+cp -r ../docs www && rm -rf www/sw.js www/404.html www/download
 printf '{"build":%s}\n' "$BUILD_NO" > www/native.json
 npx cap add android
 npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#1e1425' --iconBackgroundColorDark '#1e1425' --splashBackgroundColor '#1e1425' --splashBackgroundColorDark '#1e1425'

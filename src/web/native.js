@@ -1,8 +1,11 @@
-/* ---------- The Android (and later iPhone) app ----------
+/* ---------- The Android, Windows and Linux apps ----------
    The app ships these same files inside it, so it opens without a network (native/build-android.sh, run by GitHub
    on every update). native.json, written at build time, holds its build number. When online, it asks GitHub
    whether a newer build was released and offers to download it. */
-const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const NAT_OS = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? 'android' : window.basecampDesktop ? (window.basecampDesktop.platform === 'linux' ? 'linux' : 'windows') : '';
+const NATIVE = !!NAT_OS;
+/* each app has its own releases on GitHub: android-<build> (.apk), windows-<build> (.exe), linux-<build> (.AppImage) */
+const NAT_REL = { android: [/^android-(\d+)$/, /\.apk$/i], windows: [/^windows-(\d+)$/, /\.exe$/i], linux: [/^linux-(\d+)$/, /\.AppImage$/i] };
 const NAT = { build: 0, latest: 0, url: '', checked: 0, busy: false };
 const NAT_REPO = 'Ferdi-git/basecamp';
 async function natCheck(manual) {
@@ -12,11 +15,12 @@ async function natCheck(manual) {
     if (!NAT.build) NAT.build = +((await (await fetch('native.json', { cache: 'no-store' })).json()).build || 0);
     const r = await fetch(`https://api.github.com/repos/${NAT_REPO}/releases?per_page=10`, { headers: { Accept: 'application/vnd.github+json' } });
     if (r.ok) {
-      const rel = (await r.json()).find(x => /^android-\d+$/.test(x.tag_name || '') && !x.draft),
-        apk = rel && (rel.assets || []).find(a => /\.apk$/i.test(a.name));
-      if (rel && apk) {
-        NAT.latest = +rel.tag_name.slice(8);
-        NAT.url = apk.browser_download_url;
+      const [tag, ext] = NAT_REL[NAT_OS],
+        rel = (await r.json()).find(x => tag.test(x.tag_name || '') && !x.draft),
+        file = rel && (rel.assets || []).find(a => ext.test(a.name));
+      if (rel && file) {
+        NAT.latest = +tag.exec(rel.tag_name)[1];
+        NAT.url = file.browser_download_url;
       }
       NAT.checked = Date.now();
     }
@@ -37,7 +41,7 @@ function natSeen(v) {
     return 0;
   }
 }
-/* the phone's browser downloads the new .apk; opening it installs it over this one (your data stays in your account) */
+/* the browser downloads the new .apk or installer; opening it installs it over this one (your data stays in your account) */
 function natGet() {
   if (NAT.url) location.href = NAT.url;
 }

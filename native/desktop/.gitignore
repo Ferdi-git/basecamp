@@ -1,0 +1,5 @@
+node_modules/
+www/
+out/
+icon.png
+package-lock.json

@@ -1,0 +1,57 @@
+# Builds the computer apps from docs/ on every update and publishes each as a GitHub release:
+#   windows-<build>: Basecamp-Setup.exe (installer)    linux-<build>: Basecamp.AppImage + Basecamp-linux.tar.gz
+# (Linux runs without installing or admin rights, e.g. on the 42 school computers.)
+# The apps check these releases to offer updates. Only the 3 newest releases of each are kept.
+name: Desktop apps
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'native/desktop/**', 'native/assets/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: desktop
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            tag: windows
+            target: --win
+            files: native/desktop/out/Basecamp-Setup.exe
+            notes: "Download Basecamp-Setup.exe and open it to install or update. Windows may say it doesn't know the publisher: More info > Run anyway."
+          - os: ubuntu-latest
+            tag: linux
+            target: --linux
+            files: native/desktop/out/Basecamp.AppImage native/desktop/out/Basecamp-linux.tar.gz
+            notes: "Download Basecamp.AppImage, then run: chmod +x Basecamp.AppImage && ./Basecamp.AppImage (no install, no admin rights). If it won't start, use Basecamp-linux.tar.gz: extract it and run ./basecamp."
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Build
+        env:
+          BUILD_NO: ${{ github.run_number }}
+          TARGET: ${{ matrix.target }}
+        run: bash native/desktop/build-desktop.sh
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+        run: |
+          gh release create "${{ matrix.tag }}-$N" ${{ matrix.files }} \
+            --title "Basecamp for ${{ matrix.tag == 'windows' && 'Windows' || 'Linux' }}, build $N" \
+            --notes "${{ matrix.notes }} Built from ${GITHUB_SHA::7}." \
+            --latest=false
+          for t in $(gh release list --limit 60 --json tagName --jq '.[].tagName' | grep '^${{ matrix.tag }}-' | sort -t- -k2 -n -r | tail -n +4); do
+            gh release delete "$t" --cleanup-tag -y
+          done

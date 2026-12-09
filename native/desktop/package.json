@@ -1,0 +1,56 @@
+{
+  "name": "basecamp",
+  "productName": "Basecamp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Basecamp for Windows and Linux: the web app (../../docs) inside Electron, so it opens without a connection.",
+  "author": "Ferdi",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.ferdigit.basecamp",
+    "productName": "Basecamp",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.png",
+      "artifactName": "Basecamp-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Basecamp"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "icon": "icon.png",
+      "category": "Education",
+      "artifactName": "Basecamp-linux.${ext}",
+      "executableName": "basecamp"
+    },
+    "appImage": {
+      "artifactName": "Basecamp.AppImage"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ferdi-git/basecamp.git"
+  }
+}
