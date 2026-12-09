@@ -50,3 +50,5 @@ const wallMedia = groups =>
   groups.flatMap(g =>
     g.ms.flatMap(m => m.items.filter(x => x.k !== 'link').map(x => ({ s: g.s, c: m.c, x })))
   );
+/* the lightbox's list: the wall's own order, or the web app's (SHOWX.media, with SHOWX.wall drawing the wall) */
+const wallList = () => (SHOWX.media ? SHOWX.media() : wallMedia(wallGroups()));

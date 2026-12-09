@@ -13,6 +13,8 @@
  ],
  "append": [
   "web/friends.js",
+  "web/did.js",
+  "web/wall.js",
   "web/app.js"
  ],
  "css": [

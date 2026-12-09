@@ -11,8 +11,8 @@ SB.onPending = () => webStatus(Store.status);
 window.addEventListener('online', () => SB.flushAll());
 /* showcase uploads are served by Supabase storage */
 SHOWX.srcOf = id => SB.assetUrl(id);
-/* "Log a work session" moves from the guide column to under the stats */
-$('main').insertBefore($('log10'), $('stage'));
+/* no work sessions in the web app: "I just did…" (web/did.js) takes the place of "Log a work session" */
+$('log10').classList.add('gone');
 /* offline: the page, icons and fonts come from the service worker */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -24,7 +24,7 @@ $('sheet').addEventListener('submit', e => {
   const t = currentTab();
   if (t && t.submit) t.submit(f);
 });
-/* phone: a tab bar at the bottom (mountain, route, log a session, showcase, settings) */
+/* phone: a tab bar at the bottom (mountain, route, I just did, showcase, settings) */
 {
   const g = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const bar = document.createElement('nav');
@@ -33,7 +33,7 @@ $('sheet').addEventListener('submit', e => {
   bar.innerHTML =
     `<button data-tb="mtn">${ICONS.peak}<span>Mountain</span></button>` +
     `<button data-tb="route">${g('<path d="M5 3.5h10M5 10h10M5 16.5h10"/><circle cx="2.5" cy="3.5" r=".6" fill="currentColor"/><circle cx="2.5" cy="10" r=".6" fill="currentColor"/><circle cx="2.5" cy="16.5" r=".6" fill="currentColor"/>')}<span>Route</span></button>` +
-    `<button data-tb="log" class="tblog" aria-label="Log a work session, plus ${SESSION_M} metres">+${SESSION_M}<small>m</small></button>` +
+    `<button data-tb="did" class="tblog" aria-label="I just did something: add it as a cleared camp">+<small>Did</small></button>` +
     `<button data-tb="wall">${g('<rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="m4.5 14 4-4.5 3 3 2-2 2.5 3"/>')}<span>Showcase</span></button>` +
     `<button data-tb="gear">${g('<path d="M8.6 2h2.8l.5 2.3 1.6.9 2.2-.8 1.4 2.4-1.7 1.6v1.8l1.7 1.6-1.4 2.4-2.2-.8-1.6.9-.5 2.3H8.6l-.5-2.3-1.6-.9-2.2.8-1.4-2.4 1.7-1.6V8.4L2.9 6.8l1.4-2.4 2.2.8 1.6-.9Z"/><circle cx="10" cy="10" r="2.6"/>')}<span>Settings</span></button>`;
   document.body.appendChild(bar);
@@ -49,12 +49,13 @@ $('sheet').addEventListener('submit', e => {
     else if (t === 'route') top($('route'));
     else if (t === 'wall') openWall();
     else if (t === 'gear') openModal('settings');
-    else if (t === 'log') {
-      if (sk(UI.sel)) logSession(UI.sel);
-      else {
-        top($('side'));
-        toast('Pick a skill first, then log your session.');
-      }
+    else if (t === 'did') {
+      didOpen(false);
+      top($('did'));
+      setTimeout(() => {
+        const i = $('did').querySelector('input[name=n]');
+        if (i) i.focus({ preventScroll: true });
+      }, 350);
     }
   });
 }

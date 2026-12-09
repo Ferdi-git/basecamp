@@ -509,6 +509,7 @@ details.sync textarea{min-height:170px}
   .alt{font-size:34px}
   .sub{font-size:13.5px;margin-top:4px}
   .main>.log10{display:none}
+  .did .didbtn{display:none}
   .fig{height:max(340px,52vh)}
   #atm{display:none}
   .toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -516,7 +517,7 @@ details.sync textarea{min-height:170px}
   .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mut);font-size:11px;font-weight:600;padding:6px 2px;min-height:52px;border-radius:12px}
   .tabbar button svg{width:22px;height:22px}
   .tabbar button[aria-current=true]{color:var(--ink)}
-  .tabbar .tblog{flex:0 0 auto;width:64px;height:64px;margin-top:-22px;border-radius:50%;background:var(--acc);color:var(--on-acc,#111);justify-content:center;box-shadow:var(--shadow);font:700 13px Unbounded,sans-serif;gap:0}
+  .tabbar .tblog{flex:0 0 auto;width:64px;height:64px;margin-top:-22px;border-radius:50%;background:var(--acc);color:var(--on-acc,#111);justify-content:center;box-shadow:var(--shadow);font:700 26px Inter,sans-serif;line-height:1;gap:0}
   .tabbar .tblog small{font:600 10px Inter,sans-serif;opacity:.85}
   .tabbar .tblog:disabled{opacity:.5}
 }
@@ -560,6 +561,59 @@ body.visiting #route,body.visiting #log10,body.visiting .tblog,body.visiting #fa
 .frmt text.frn{font:600 12px Inter,sans-serif;fill:var(--ink);stroke:none}.frmt:hover .frpill,.frmt:focus .frpill{stroke-width:2.5}
 .frm.big text.frn{font-size:13px}
 #back *{pointer-events:none}#back .frmt,#back .frmt *{pointer-events:auto}
+/* "I just did…" (web/did.js) replaces "Log a work session" */
+#log10.gone{display:none!important}
+.did{align-self:stretch}
+.didbtn{display:flex;align-items:center;gap:10px;width:min(100%,460px);padding:10px 16px;border:1.5px dashed var(--line);border-radius:14px;background:none;color:var(--ink);text-align:left;min-height:52px}
+.didbtn:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.didbtn .didplus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc,#111);font:700 18px Inter,sans-serif;flex:none}
+.didbtn span{font-weight:600}.didbtn small{color:var(--mut);margin-left:auto;font-size:12.5px}
+.didform{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-width:640px}
+.didrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.didrow select,.didrow input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 10px;min-height:40px}
+.didrow input{flex:1;min-width:180px}
+.didform .ck{margin:0}
+body.visiting #did{display:none!important}
+@media(max-width:760px){.didbtn small{display:none}.didrow .seg{flex:1}.didrow .seg button{flex:1;padding:7px 6px}}
+/* the showcase wall (web/wall.js) */
+.wall2{display:flex;flex-direction:column;gap:18px}
+.whero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--panel)),var(--panel) 70%);border:1px solid var(--line)}
+.whero>div{display:flex;flex-direction:column}
+.whero b{font:700 30px/1 Unbounded,sans-serif}
+.whero span{color:var(--mut);font-size:13px;margin-top:4px}
+.whero .ck{margin:0 0 0 auto}
+.wfilt{display:flex;flex-wrap:wrap;gap:6px}
+.wfb{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;font-weight:600;font-size:13px}
+.wfb i{width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.wfb small{color:var(--mut);font-weight:500}
+.wfb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wfb[aria-pressed=true] small{color:inherit;opacity:.7}
+.wmas{columns:3 240px;column-gap:14px}
+.wc{break-inside:avoid;margin:0 0 14px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);position:relative;transition:transform .15s,box-shadow .15s}
+.wc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.wcm{display:block;width:100%;border:0;padding:0;background:color-mix(in srgb,var(--sc) 18%,var(--bg));cursor:zoom-in;position:relative}
+.wcm .shm{height:auto;min-height:120px;max-height:520px}
+.wc figcaption{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--sc)}
+.wc figcaption b{font-weight:650;font-size:14px;line-height:1.3}
+.wmeta{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:12.5px}
+.wsk{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:600}
+.wsk i{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+.wcl a{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px 16px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 30%,var(--panel)),color-mix(in srgb,var(--sc) 6%,var(--panel)))}
+.wcl .wli{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 40%,transparent);margin-bottom:6px}
+.wcl .wli svg{width:20px;height:20px}
+.wcl a b{font-size:15px}
+.wcl a small{color:var(--mut)}
+.wcl a:hover b{text-decoration:underline;text-underline-offset:3px}
+.wbare{display:flex;flex-direction:column;gap:8px}.wbare .ck{margin:0}
+.wbare>div{display:flex;flex-wrap:wrap;gap:6px}
+.wnone{text-align:center;padding:40px 20px;color:var(--mut)}
+.wnone h3{color:var(--ink);margin:10px 0 6px}
+.wnone-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--acc) 18%,var(--panel));color:var(--ink)}
+.wnone-ic svg{width:28px;height:28px}
+@media(max-width:560px){.wmas{columns:2 150px;column-gap:10px}.wc{margin-bottom:10px}.whero b{font-size:24px}.whero .ck{margin-left:0;width:100%}}
+.didrow .seg button{white-space:nowrap}
+.wmeta{flex-wrap:wrap;gap:4px 10px}.wmeta span{white-space:nowrap}
+@media(max-width:760px){.didrow .seg{flex:1 1 100%}.didrow .go{flex:1}}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1981,6 +2035,8 @@ const wallMedia = groups =>
   groups.flatMap(g =>
     g.ms.flatMap(m => m.items.filter(x => x.k !== 'link').map(x => ({ s: g.s, c: m.c, x })))
   );
+/* the lightbox's list: the wall's own order, or the web app's (SHOWX.media, with SHOWX.wall drawing the wall) */
+const wallList = () => (SHOWX.media ? SHOWX.media() : wallMedia(wallGroups()));
 
 /* ===== scene/camera.js ===== */
 /* ---------- The mountain scene ----------
@@ -3218,7 +3274,7 @@ function renderSide() {
     }</small>
     <span class="pb"><i style="width:${((m.got / m.tot) * 100).toFixed(1)}%;background:${s.col}"></i></span><span class="idle${warn || blk ? ' warn' : ''}">${blk ? 'Blocking you: climb it' : p.last[s.id] ? dayWord(d) : warn ? `${d} days, no climb yet` : 'No climb yet'}</span>${blk ? '<span class="bdg" aria-hidden="true"></span>' : ''}</button>`;
   }
-  h += `<div class="sidefoot">A skill left ${lim} days without a session or new camp makes its obstacles block you.</div>`;
+  h += `<div class="sidefoot">A skill left ${lim} days without ${IS_WEB ? 'a' : 'a session or'} new camp makes its obstacles block you.</div>`;
   $('side').innerHTML = h;
 }
 
@@ -3237,7 +3293,7 @@ function renderStats() {
     (a >= TOP ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, TOP))} m.`);
   if (b && !one) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
   $('stats').innerHTML =
-    `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with a session or a camp">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
+    `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with ${IS_WEB ? 'a cleared camp' : 'a session or a camp'}">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
 }
 
 /* ===== ui/card.js ===== */
@@ -3272,7 +3328,7 @@ function renderCard() {
       bl = b && b.key === o.key,
       lim = LIMIT();
     const why = (vSkill() ? 'On the Basecamp mountain: ' : '') + (bl
-      ? `It blocks you: ${esc(s.name)} has gone ${plural(l, 'day')} without a climb. A ${esc(s.name)} session or a new ${esc(s.name)} camp gets you through. ${fmt(totalOf(p) - o.h)} m are banked behind it.`
+      ? `It blocks you: ${esc(s.name)} has gone ${plural(l, 'day')} without a climb. ${IS_WEB ? `A new ${esc(s.name)} camp` : `A ${esc(s.name)} session or a new ${esc(s.name)} camp`} gets you through. ${fmt(totalOf(p) - o.h)} m are banked behind it.`
       : p.passed[o.key]
         ? 'Passed.'
         : `It lets you through if its milestone is done or you've climbed ${esc(s.name)} in the last ${lim} days. Right now: ${p.last[o.s] ? ago(p.last[o.s]) : 'no climb yet'}, so it would ${!md && l >= lim ? 'block you' : 'let you through'}.`);
@@ -3284,7 +3340,7 @@ function renderCard() {
       one = vSkill(),
       np = Object.keys(p.passed).filter(k => OBM[k]).length,
       ns = SK.reduce((t, s) => t + (+p.ses[s.id] || 0), 0);
-    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[vZone(a)]}</h3>${one ? `<p>${Math.round((a / VSUM()) * 100)}% of the ${esc(one.name)} mountain: the metres of its cleared camps.</p>` : ''}<p>${fmt(totalOf(p))} m climbed in total, ${plural(ns, 'session')} logged, ${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
+    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[vZone(a)]}</h3>${one ? `<p>${Math.round((a / VSUM()) * 100)}% of the ${esc(one.name)} mountain: the metres of its cleared camps.</p>` : ''}<p>${fmt(totalOf(p))} m climbed in total, ${IS_WEB ? '' : `${plural(ns, 'session')} logged, `}${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
   } else if (!f && UI.sel === 'all') {
     const b = blockOf(p);
     h =
@@ -3447,6 +3503,11 @@ function renderWall(sh) {
     all = groups.reduce((t, g) => t + g.ms.length, 0),
     full = groups.reduce((t, g) => t + g.ms.filter(m => m.items.length).length, 0),
     pieces = groups.reduce((t, g) => t + g.ms.reduce((a, m) => a + m.items.length, 0), 0);
+  if (SHOWX.media) {
+    const list = wallList();
+    if (SHOWX.view != null && !list[SHOWX.view]) SHOWX.view = null;
+    return SHOWX.view != null ? renderWallView(sh, list, SHOWX.view) : SHOWX.wall(sh, list);
+  }
   if (SHOWX.view != null && !media[SHOWX.view]) SHOWX.view = null;
   if (SHOWX.view != null) return renderWallView(sh, media, SHOWX.view);
   const body = groups
@@ -3495,7 +3556,7 @@ function renderWallView(sh, media, i) {
     `<div class="sfoot">${n > 1 ? `<button class="ghost" data-wnav="-1" aria-label="Previous piece">&lsaquo; Previous</button><button class="ghost" data-wnav="1" aria-label="Next piece">Next &rsaquo;</button>` : ''}<a class="ghost" href="${esc(assetSrc(m.x.id))}" target="_blank" rel="noopener">Full size</a><button class="go" data-wopen data-s="${esc(m.s.id)}" data-c="${esc(m.c.id)}">Open the camp</button></div>`;
 }
 function wallNav(step) {
-  const n = wallMedia(wallGroups()).length;
+  const n = wallList().length;
   if (SHOWX.view == null || !n) return;
   SHOWX.view = (SHOWX.view + step + n) % n;
   renderModal();
@@ -3509,6 +3570,7 @@ function wallClick(b, d) {
     renderModal();
   } else if ('wnav' in d) wallNav(+d.wnav);
   else if ('wopen' in d) openCampFromWall(d.s, d.c);
+  else if (SHOWX.click) SHOWX.click(b, d);
 }
 
 /* ===== ui/route.js ===== */
@@ -3879,7 +3941,7 @@ function toggleStep(sid, cid, j) {
       left
         ? `Step done, ${left} to go. Worked on it today?`
         : 'All steps done. Clear the camp once its done-when is met.',
-      { label: `Log session +${SESSION_M} m`, fn: () => logSession(sid, arr[j].t) }
+      IS_WEB ? undefined : { label: `Log session +${SESSION_M} m`, fn: () => logSession(sid, arr[j].t) }
     );
   }
 }
@@ -4051,12 +4113,13 @@ function dropAsset(id) {
 }
 function openWall(view) {
   SHOWX.view = view == null ? null : view;
+  SHOWX.wf = '';
   openModal('wall');
 }
 /* the wall's lightbox: index of a piece of a camp, in the wall's media order */
 function wallIndexOf(sid, cid, i) {
   const x = showOf(sid, cid)[i];
-  return wallMedia(wallGroups()).findIndex(m => m.s.id === sid && m.c.id === cid && m.x.id === x.id && m.x.at === x.at);
+  return wallList().findIndex(m => m.s.id === sid && m.c.id === cid && m.x.id === x.id && m.x.at === x.at);
 }
 function openCampFromWall(sid, cid) {
   closeModal();
@@ -4109,7 +4172,7 @@ const EVENTS = {
         warn: true,
         kick: 'Obstacle',
         title: `${e.o.name} at ${fmt(e.o.h)} m`,
-        text: `${esc(s.name)} has gone ${plural(n, 'day')} without a climb, so it blocks the way. Log a ${esc(s.name)} session or clear a new ${esc(s.name)} camp to get through. Metres you climb meanwhile are banked.`,
+        text: `${esc(s.name)} has gone ${plural(n, 'day')} without a climb, so it blocks the way. ${IS_WEB ? `Clear a new ${esc(s.name)} camp (or add one you just did)` : `Log a ${esc(s.name)} session or clear a new ${esc(s.name)} camp`} to get through. Metres you climb meanwhile are banked.`,
         btn: momentBtn('open', `Open ${esc(s.name)}`, ` data-s="${esc(s.id)}"`),
       };
     },
@@ -4909,11 +4972,11 @@ function renderHow(sh) {
     `<div class="shead"><h2 id="mtitle">How Basecamp works</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="sbody"><div class="howgrid">` +
     card(
       'One mountain',
-      'On the Basecamp view, every skill climbs the <b>same mountain</b>: clearing camps and logging sessions raises your altitude, whatever the skill. Open a skill to see <b>its own mountain</b>: half its route done is half the way up.'
+      `On the Basecamp view, every skill climbs the <b>same mountain</b>: clearing camps${IS_WEB ? '' : ' and logging sessions'} raises your altitude, whatever the skill. Open a skill to see <b>its own mountain</b>: half its route done is half the way up.`
     ) +
     card(
       'Metres',
-      `A camp is worth <b>S ${SIZE_M.S} m, M ${SIZE_M.M} m or L ${SIZE_M.L} m</b>, plus ${MS_BONUS} m for a big milestone. A logged work session adds <b>${SESSION_M} m</b>.`
+      `A camp is worth <b>S ${SIZE_M.S} m, M ${SIZE_M.M} m or L ${SIZE_M.L} m</b>, plus ${MS_BONUS} m for a big milestone.${IS_WEB ? '' : ` A logged work session adds <b>${SESSION_M} m</b>.`}`
     ) +
     card(
       'Zones and refuges',
@@ -4921,7 +4984,7 @@ function renderHow(sh) {
     ) +
     card(
       'Obstacles',
-      `Each big milestone puts an obstacle on the mountain. It only blocks you if its skill went <b>${lim} days</b> without a session or new camp. A session or new camp in that skill clears it, and the metres you banked meanwhile are released.`
+      `Each big milestone puts an obstacle on the mountain. It only blocks you if its skill went <b>${lim} days</b> without ${IS_WEB ? 'a' : 'a session or'} new camp. A ${IS_WEB ? '' : 'session or '}new camp in that skill clears it, and the metres you banked meanwhile are released.`
     ) +
     card(
       'Camps and steps',
@@ -4933,8 +4996,8 @@ function renderHow(sh) {
     ) +
     (IS_WEB
       ? card(
-          'Sessions',
-          `Worked on a skill today? Open it and press <b>Log a work session</b> under the altitude: +${SESSION_M} m, once a day per skill is plenty.`
+          'I just did…',
+          'Did something that is not on your route yet? Press <b>I just did…</b> under the altitude (the <b>+</b> on a phone): name it, pick its size, and it goes on the route as a cleared camp.'
         ) +
         card(
           'Saving',
@@ -6415,6 +6478,157 @@ $('sheet').addEventListener('submit', e => {
     });
 });
 
+/* ===== web/did.js ===== */
+/* ---------- "I just did…" (web app) ----------
+   Replaces "Log a work session": something you just did goes on a skill's route as a cleared camp (never a
+   milestone), placed where you are on that route (before its next open camp), so it raises your altitude like any
+   camp. The form sits under the altitude; on a phone the round + of the tab bar opens it. */
+const DID = { open: false, s: '', z: 'S', n: '' };
+
+function didSkill() {
+  return (sk(UI.sel) && UI.sel) || (sk(DID.s) && DID.s) || (SK[0] && SK[0].id) || '';
+}
+function renderDid() {
+  let box = $('did');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'did';
+    box.className = 'did';
+    $('stage').before(box);
+  }
+  if (!DID.open) {
+    box.innerHTML = `<button class="didbtn" data-didopen><span class="didplus" aria-hidden="true">+</span><span>I just did…</span><small>add it as a cleared camp</small></button>`;
+    return;
+  }
+  const sid = DID.s && sk(DID.s) ? DID.s : didSkill();
+  DID.s = sid;
+  box.innerHTML =
+    `<form class="didform" data-didform><div class="didrow"><select name="s" aria-label="Skill">${SK.map(s => `<option value="${esc(s.id)}" ${s.id === sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` +
+    `<input name="n" maxlength="80" placeholder="What did you just do?" aria-label="What you did" value="${esc(DID.n)}" required></div>` +
+    `<div class="didrow"><div class="seg" role="group" aria-label="Size">${['S', 'M', 'L'].map(z => `<button type="button" data-didz="${z}" aria-pressed="${DID.z === z}">${z} · ${SIZE_M[z]} m</button>`).join('')}</div>` +
+    `<button class="go">Add +${SIZE_M[DID.z]} m</button><button type="button" class="ghost" data-didx>Cancel</button></div>` +
+    `<small class="ck">It goes on the ${esc(sk(sid) ? sk(sid).name : '')} route as a cleared camp, not a milestone.</small></form>`;
+}
+function didOpen(focus) {
+  DID.open = true;
+  DID.s = didSkill();
+  renderDid();
+  if (focus) {
+    const i = $('did').querySelector('input[name=n]');
+    if (i) i.focus({ preventScroll: true });
+  }
+}
+function didClose() {
+  DID.open = false;
+  DID.n = '';
+  renderDid();
+}
+/* add the camp to the route (just before the skill's next open camp) and clear it */
+function quickDone(sid, n, z) {
+  if (!canWrite()) return false;
+  const s = sk(sid);
+  n = String(n || '').trim().slice(0, 80);
+  if (!s || !n || !SIZE_M[z]) return false;
+  const skills = clone(roadmapSkills()),
+    raw = skills.find(x => x && x.id === sid);
+  if (!raw || !Array.isArray(raw.camps)) return false;
+  const nx = nextCamp(sid),
+    at = nx ? raw.camps.findIndex(c => c && c.id === nx.id) : -1,
+    c = { id: uid(), n, w: 'Done: added with "I just did…"', z, ms: 0 };
+  raw.camps.splice(at < 0 ? raw.camps.length : at, 0, c);
+  Store.put('roadmap', { skills, seed: SEED });
+  derive();
+  clearCamp(sid, c.id);
+  return true;
+}
+
+$('main').addEventListener('click', e => {
+  const b = e.target.closest('#did button');
+  if (!b) return;
+  const d = b.dataset;
+  if ('didopen' in d) didOpen(true);
+  else if ('didx' in d) didClose();
+  else if (d.didz) {
+    DID.z = d.didz;
+    const f = $('did').querySelector('form');
+    if (f) DID.n = f.elements.n.value;
+    renderDid();
+  }
+});
+$('main').addEventListener('change', e => {
+  if (e.target.closest('#did select')) {
+    DID.s = e.target.value;
+    DID.n = $('did').querySelector('input[name=n]').value;
+    renderDid();
+  }
+});
+$('main').addEventListener('input', e => {
+  if (e.target.closest('#did input[name=n]')) DID.n = e.target.value;
+});
+$('main').addEventListener('submit', e => {
+  const f = e.target.closest('[data-didform]');
+  if (!f) return;
+  e.preventDefault();
+  if (quickDone(f.elements.s.value, f.elements.n.value, DID.z)) {
+    DID.s = f.elements.s.value;
+    didClose();
+  }
+});
+renderDid();
+
+/* ===== web/wall.js ===== */
+/* ---------- The showcase wall (web app) ----------
+   Only what you made: every piece attached to a milestone, newest first, in a gallery you can filter by skill.
+   Cleared milestones with nothing attached yet are offered underneath; milestones still ahead are not shown.
+   Hooks into ui/showcase.js: SHOWX.media is the lightbox's list (the wall's order, filter included), SHOWX.wall
+   draws the wall, SHOWX.click handles the skill filter. */
+function wallPieces() {
+  const out = [];
+  for (const s of SK)
+    for (const c of s.camps) {
+      if (!c.ms) continue;
+      for (const x of showOf(s.id, c.id)) out.push({ s, c, x });
+    }
+  return out.sort((a, b) => (+b.x.at || 0) - (+a.x.at || 0));
+}
+const wallShown = () => wallPieces().filter(m => !SHOWX.wf || m.s.id === SHOWX.wf);
+SHOWX.media = () => wallShown().filter(m => m.x.k !== 'link');
+SHOWX.click = (b, d) => {
+  if ('wf' in d) {
+    SHOWX.wf = d.wf;
+    renderModal();
+  }
+};
+SHOWX.wall = (sh, media) => {
+  const all = wallPieces(),
+    shown = wallShown(),
+    skills = SK.filter(s => all.some(m => m.s.id === s.id)),
+    doneMs = SK.flatMap(s => s.camps.filter(c => c.ms && isDone(s.id, c.id)).map(c => ({ s, c }))),
+    bare = doneMs.filter(m => !showOf(m.s.id, m.c.id).length && (!SHOWX.wf || m.s.id === SHOWX.wf)),
+    first = all.length ? Math.min(...all.map(m => +m.x.at || Date.now())) : 0;
+  const card = m => {
+    const x = m.x,
+      meta = `<span class="wsk" style="--sc:${esc(m.s.col)}"><i></i>${esc(m.s.name)}</span>${x.at ? `<span>${fmtDate(x.at)}</span>` : ''}`;
+    if (x.k === 'link')
+      return `<figure class="wc wcl" style="--sc:${esc(m.s.col)}"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="wli">${isRepo(x.u) ? SHI.code : SHI.link}</span><b>${esc(x.t)}</b><small>${esc(linkHost(x.u))}</small></a><figcaption><b>${esc(m.c.n)}</b><div class="wmeta">${meta}</div></figcaption></figure>`;
+    const i = media.findIndex(q => q.x === x);
+    return `<figure class="wc" style="--sc:${esc(m.s.col)}"><button class="wcm" data-wview="${i}" aria-label="Open ${esc(x.t)}">${mediaTag(x, 'shm')}${x.k === 'video' ? `<i class="shp">${SHI.play}</i>` : ''}</button><figcaption><b>${esc(m.c.n)}</b><div class="wmeta">${meta}</div></figcaption></figure>`;
+  };
+  let body = '';
+  if (!all.length && !doneMs.length)
+    body = `<div class="wnone"><div class="wnone-ic">${SHI.pic}</div><h3>Nothing here yet</h3><p>Clear a milestone, then attach a render, a video or a link to what you made: it shows up here, newest first.</p></div>`;
+  else {
+    if (skills.length > 1)
+      body += `<div class="wfilt" role="group" aria-label="Show a skill">${[{ id: '', name: 'All', col: 'var(--acc)' }, ...skills].map(s => `<button class="wfb" data-wf="${esc(s.id)}" aria-pressed="${(SHOWX.wf || '') === s.id}" style="--sc:${esc(s.col)}">${s.id ? '<i></i>' : ''}${esc(s.name)}<small>${s.id ? all.filter(m => m.s.id === s.id).length : all.length}</small></button>`).join('')}</div>`;
+    body += shown.length ? `<div class="wmas">${shown.map(card).join('')}</div>` : all.length ? `<p class="ck">Nothing for this skill yet.</p>` : '';
+    if (bare.length)
+      body += `<div class="wbare"><p class="ck">Cleared, nothing attached yet</p><div>${bare.map(m => `<button class="wchip d" data-wopen data-s="${esc(m.s.id)}" data-c="${esc(m.c.id)}" style="--sc:${esc(m.s.col)}" title="Add what you made">${esc(m.c.n)} <span aria-hidden="true">+</span></button>`).join('')}</div></div>`;
+  }
+  sh.innerHTML =
+    `<div class="shead"><h2 id="mtitle">Showcase</h2><button class="mini2" data-x aria-label="Close">&times;</button></div>` +
+    `<div class="sbody wall2"><div class="whero"><div><b>${all.length}</b><span>${all.length === 1 ? 'piece' : 'pieces'}</span></div><div><b>${doneMs.length}</b><span>milestones cleared</span></div><div><b>${skills.length}</b><span>${skills.length === 1 ? 'skill' : 'skills'} shown</span></div>${first ? `<p class="ck">Since ${fmtDate(first)}</p>` : ''}</div>${body}</div>`;
+};
+
 /* ===== web/app.js ===== */
 /* ---------- Web app: what changes once the shared code has started (runs after boot) ---------- */
 Object.assign(SAVE_TXT, {
@@ -6429,8 +6643,8 @@ SB.onPending = () => webStatus(Store.status);
 window.addEventListener('online', () => SB.flushAll());
 /* showcase uploads are served by Supabase storage */
 SHOWX.srcOf = id => SB.assetUrl(id);
-/* "Log a work session" moves from the guide column to under the stats */
-$('main').insertBefore($('log10'), $('stage'));
+/* no work sessions in the web app: "I just did…" (web/did.js) takes the place of "Log a work session" */
+$('log10').classList.add('gone');
 /* offline: the page, icons and fonts come from the service worker */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -6442,7 +6656,7 @@ $('sheet').addEventListener('submit', e => {
   const t = currentTab();
   if (t && t.submit) t.submit(f);
 });
-/* phone: a tab bar at the bottom (mountain, route, log a session, showcase, settings) */
+/* phone: a tab bar at the bottom (mountain, route, I just did, showcase, settings) */
 {
   const g = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const bar = document.createElement('nav');
@@ -6451,7 +6665,7 @@ $('sheet').addEventListener('submit', e => {
   bar.innerHTML =
     `<button data-tb="mtn">${ICONS.peak}<span>Mountain</span></button>` +
     `<button data-tb="route">${g('<path d="M5 3.5h10M5 10h10M5 16.5h10"/><circle cx="2.5" cy="3.5" r=".6" fill="currentColor"/><circle cx="2.5" cy="10" r=".6" fill="currentColor"/><circle cx="2.5" cy="16.5" r=".6" fill="currentColor"/>')}<span>Route</span></button>` +
-    `<button data-tb="log" class="tblog" aria-label="Log a work session, plus ${SESSION_M} metres">+${SESSION_M}<small>m</small></button>` +
+    `<button data-tb="did" class="tblog" aria-label="I just did something: add it as a cleared camp">+<small>Did</small></button>` +
     `<button data-tb="wall">${g('<rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="m4.5 14 4-4.5 3 3 2-2 2.5 3"/>')}<span>Showcase</span></button>` +
     `<button data-tb="gear">${g('<path d="M8.6 2h2.8l.5 2.3 1.6.9 2.2-.8 1.4 2.4-1.7 1.6v1.8l1.7 1.6-1.4 2.4-2.2-.8-1.6.9-.5 2.3H8.6l-.5-2.3-1.6-.9-2.2.8-1.4-2.4 1.7-1.6V8.4L2.9 6.8l1.4-2.4 2.2.8 1.6-.9Z"/><circle cx="10" cy="10" r="2.6"/>')}<span>Settings</span></button>`;
   document.body.appendChild(bar);
@@ -6467,12 +6681,13 @@ $('sheet').addEventListener('submit', e => {
     else if (t === 'route') top($('route'));
     else if (t === 'wall') openWall();
     else if (t === 'gear') openModal('settings');
-    else if (t === 'log') {
-      if (sk(UI.sel)) logSession(UI.sel);
-      else {
-        top($('side'));
-        toast('Pick a skill first, then log your session.');
-      }
+    else if (t === 'did') {
+      didOpen(false);
+      top($('did'));
+      setTimeout(() => {
+        const i = $('did').querySelector('input[name=n]');
+        if (i) i.focus({ preventScroll: true });
+      }, 350);
     }
   });
 }

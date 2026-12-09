@@ -38,7 +38,7 @@ const EVENTS = {
         warn: true,
         kick: 'Obstacle',
         title: `${e.o.name} at ${fmt(e.o.h)} m`,
-        text: `${esc(s.name)} has gone ${plural(n, 'day')} without a climb, so it blocks the way. Log a ${esc(s.name)} session or clear a new ${esc(s.name)} camp to get through. Metres you climb meanwhile are banked.`,
+        text: `${esc(s.name)} has gone ${plural(n, 'day')} without a climb, so it blocks the way. ${IS_WEB ? `Clear a new ${esc(s.name)} camp (or add one you just did)` : `Log a ${esc(s.name)} session or clear a new ${esc(s.name)} camp`} to get through. Metres you climb meanwhile are banked.`,
         btn: momentBtn('open', `Open ${esc(s.name)}`, ` data-s="${esc(s.id)}"`),
       };
     },

@@ -136,12 +136,13 @@ function dropAsset(id) {
 }
 function openWall(view) {
   SHOWX.view = view == null ? null : view;
+  SHOWX.wf = '';
   openModal('wall');
 }
 /* the wall's lightbox: index of a piece of a camp, in the wall's media order */
 function wallIndexOf(sid, cid, i) {
   const x = showOf(sid, cid)[i];
-  return wallMedia(wallGroups()).findIndex(m => m.s.id === sid && m.c.id === cid && m.x.id === x.id && m.x.at === x.at);
+  return wallList().findIndex(m => m.s.id === sid && m.c.id === cid && m.x.id === x.id && m.x.at === x.at);
 }
 function openCampFromWall(sid, cid) {
   closeModal();

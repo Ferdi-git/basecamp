@@ -24,7 +24,7 @@ function renderSide() {
     }</small>
     <span class="pb"><i style="width:${((m.got / m.tot) * 100).toFixed(1)}%;background:${s.col}"></i></span><span class="idle${warn || blk ? ' warn' : ''}">${blk ? 'Blocking you: climb it' : p.last[s.id] ? dayWord(d) : warn ? `${d} days, no climb yet` : 'No climb yet'}</span>${blk ? '<span class="bdg" aria-hidden="true"></span>' : ''}</button>`;
   }
-  h += `<div class="sidefoot">A skill left ${lim} days without a session or new camp makes its obstacles block you.</div>`;
+  h += `<div class="sidefoot">A skill left ${lim} days without ${IS_WEB ? 'a' : 'a session or'} new camp makes its obstacles block you.</div>`;
   $('side').innerHTML = h;
 }
 
@@ -43,5 +43,5 @@ function renderStats() {
     (a >= TOP ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, TOP))} m.`);
   if (b && !one) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
   $('stats').innerHTML =
-    `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with a session or a camp">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
+    `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with ${IS_WEB ? 'a cleared camp' : 'a session or a camp'}">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
 }

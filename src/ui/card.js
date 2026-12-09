@@ -29,7 +29,7 @@ function renderCard() {
       bl = b && b.key === o.key,
       lim = LIMIT();
     const why = (vSkill() ? 'On the Basecamp mountain: ' : '') + (bl
-      ? `It blocks you: ${esc(s.name)} has gone ${plural(l, 'day')} without a climb. A ${esc(s.name)} session or a new ${esc(s.name)} camp gets you through. ${fmt(totalOf(p) - o.h)} m are banked behind it.`
+      ? `It blocks you: ${esc(s.name)} has gone ${plural(l, 'day')} without a climb. ${IS_WEB ? `A new ${esc(s.name)} camp` : `A ${esc(s.name)} session or a new ${esc(s.name)} camp`} gets you through. ${fmt(totalOf(p) - o.h)} m are banked behind it.`
       : p.passed[o.key]
         ? 'Passed.'
         : `It lets you through if its milestone is done or you've climbed ${esc(s.name)} in the last ${lim} days. Right now: ${p.last[o.s] ? ago(p.last[o.s]) : 'no climb yet'}, so it would ${!md && l >= lim ? 'block you' : 'let you through'}.`);
@@ -41,7 +41,7 @@ function renderCard() {
       one = vSkill(),
       np = Object.keys(p.passed).filter(k => OBM[k]).length,
       ns = SK.reduce((t, s) => t + (+p.ses[s.id] || 0), 0);
-    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[vZone(a)]}</h3>${one ? `<p>${Math.round((a / VSUM()) * 100)}% of the ${esc(one.name)} mountain: the metres of its cleared camps.</p>` : ''}<p>${fmt(totalOf(p))} m climbed in total, ${plural(ns, 'session')} logged, ${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
+    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[vZone(a)]}</h3>${one ? `<p>${Math.round((a / VSUM()) * 100)}% of the ${esc(one.name)} mountain: the metres of its cleared camps.</p>` : ''}<p>${fmt(totalOf(p))} m climbed in total, ${IS_WEB ? '' : `${plural(ns, 'session')} logged, `}${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
   } else if (!f && UI.sel === 'all') {
     const b = blockOf(p);
     h =

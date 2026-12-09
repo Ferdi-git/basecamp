@@ -47,6 +47,11 @@ function renderWall(sh) {
     all = groups.reduce((t, g) => t + g.ms.length, 0),
     full = groups.reduce((t, g) => t + g.ms.filter(m => m.items.length).length, 0),
     pieces = groups.reduce((t, g) => t + g.ms.reduce((a, m) => a + m.items.length, 0), 0);
+  if (SHOWX.media) {
+    const list = wallList();
+    if (SHOWX.view != null && !list[SHOWX.view]) SHOWX.view = null;
+    return SHOWX.view != null ? renderWallView(sh, list, SHOWX.view) : SHOWX.wall(sh, list);
+  }
   if (SHOWX.view != null && !media[SHOWX.view]) SHOWX.view = null;
   if (SHOWX.view != null) return renderWallView(sh, media, SHOWX.view);
   const body = groups
@@ -95,7 +100,7 @@ function renderWallView(sh, media, i) {
     `<div class="sfoot">${n > 1 ? `<button class="ghost" data-wnav="-1" aria-label="Previous piece">&lsaquo; Previous</button><button class="ghost" data-wnav="1" aria-label="Next piece">Next &rsaquo;</button>` : ''}<a class="ghost" href="${esc(assetSrc(m.x.id))}" target="_blank" rel="noopener">Full size</a><button class="go" data-wopen data-s="${esc(m.s.id)}" data-c="${esc(m.c.id)}">Open the camp</button></div>`;
 }
 function wallNav(step) {
-  const n = wallMedia(wallGroups()).length;
+  const n = wallList().length;
   if (SHOWX.view == null || !n) return;
   SHOWX.view = (SHOWX.view + step + n) % n;
   renderModal();
@@ -109,4 +114,5 @@ function wallClick(b, d) {
     renderModal();
   } else if ('wnav' in d) wallNav(+d.wnav);
   else if ('wopen' in d) openCampFromWall(d.s, d.c);
+  else if (SHOWX.click) SHOWX.click(b, d);
 }

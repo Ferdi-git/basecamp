@@ -13,7 +13,7 @@ function toggleStep(sid, cid, j) {
       left
         ? `Step done, ${left} to go. Worked on it today?`
         : 'All steps done. Clear the camp once its done-when is met.',
-      { label: `Log session +${SESSION_M} m`, fn: () => logSession(sid, arr[j].t) }
+      IS_WEB ? undefined : { label: `Log session +${SESSION_M} m`, fn: () => logSession(sid, arr[j].t) }
     );
   }
 }

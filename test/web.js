@@ -122,7 +122,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   /* 2. a change is saved */
   const [sid, cid] = await p.evaluate(() => { const s = window.__bc.SK()[0]; return [s.id, s.camps.find(x => !x.d0 && !x.ms && !x.gate).id]; });
   await p.click(`.sk[data-s=${sid}]`);
-  check(await p.isVisible('#main > #log10'), '"Log a work session" sits in the main column');
+  check(!(await p.isVisible('#log10')) && await p.isVisible('#did [data-didopen]'), 'no work sessions: "I just did…" instead');
   await p.evaluate(([s, c]) => window.__bc.clearCamp(s, c), [sid, cid]);
   await p.waitForTimeout(1200);
   check(!!db.progress && JSON.stringify(db.progress).includes(sid + '~' + cid), 'cleared camp reaches the database');
@@ -145,8 +145,13 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
 
   /* 4. offline: kept in the outbox, sent when back */
   down = true;
-  await p.click('#log10');
+  const nCamps = await p.evaluate(s => window.__bc.SK().find(x => x.id === s).camps.length, sid);
+  await p.click('#did [data-didopen]');
+  await p.fill('#did input[name=n]', 'Fixed a bug');
+  await p.click('#did [data-didz=M]');
+  await p.click('#did .go');
   await p.waitForTimeout(800);
+  check(await p.evaluate(([s, n]) => { const k = window.__bc.SK().find(x => x.id === s), c = k.camps.find(c => c.n === 'Fixed a bug'); return k.camps.length === n + 1 && !!c && !c.ms && c.z === 'M' && JSON.stringify(window.__bc.P().done).includes(s + '~' + c.id); }, [sid, nCamps]), '"I just did…" adds a cleared camp (not a milestone)');
   check(await chip() === 'offline', 'offline chip while the change waits');
   const before = JSON.stringify(db.progress);
   down = false;
@@ -179,6 +184,14 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(src.startsWith(SB + '/storage/v1/object/public/showcase/'), 'picture shown from storage');
   check(await p.$eval('#card img.shm', i => i.complete && i.naturalWidth > 0).catch(() => false), 'picture loads');
   await p.screenshot({ path: shots + '/3-showcase.png' });
+  await p.click('#wall');
+  await p.waitForSelector('#sheet .wall2');
+  check((await p.$$('#sheet .wc')).length === 1 && (await p.textContent('#sheet .whero')).includes('1piece'), 'wall shows the piece');
+  check(await p.evaluate(() => [...document.querySelectorAll('#sheet [data-wopen]')].every(b => window.__bc.P().done[b.dataset.s + '~' + b.dataset.c])), 'wall offers only cleared milestones');
+  await p.click('#sheet .wc .wcm');
+  await p.waitForSelector('#sheet .wbig');
+  check(true, 'piece opens full size');
+  await p.click('#sheet [data-x]');
 
   /* 5b. new accounts start almost empty; import a route from Claude; overview theme */
   check(await p.evaluate(() => window.__bc.SK().map(s => s.id).join()) !== '', 'has a starter skill');
