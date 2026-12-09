@@ -376,8 +376,9 @@ function buildBack() {
     rnd = seeded(7);
   let o = `<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
   /* the low sun (or moon in the dark themes) and the glow it leaves on the horizon */
-  const sunX = W * 0.27,
-    sunY = H * 0.17;
+  const sp = (SC.sunAt && SC.sunAt(W, H)) || [W * 0.27, H * 0.17],
+    sunX = sp[0],
+    sunY = sp[1];
   o += `<ellipse cx="${(W * 0.32).toFixed(0)}" cy="${(H * 0.7).toFixed(0)}" rx="${(W * 0.75).toFixed(0)}" ry="${(H * 0.45).toFixed(0)}" fill="url(#hglow)"/>`;
   o += `<circle cx="${sunX.toFixed(0)}" cy="${sunY.toFixed(0)}" r="${(H * 0.3).toFixed(0)}" fill="url(#halo)"/><circle cx="${sunX.toFixed(0)}" cy="${sunY.toFixed(0)}" r="${(H * 0.042).toFixed(1)}" style="fill:var(--sun,var(--snow))" opacity=".92"/>`;
   /* stars: fade out toward the horizon; a few twinkle */

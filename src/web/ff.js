@@ -223,6 +223,9 @@ function ffZones(C, g, W, H, TOP) {
 
 if (FF.on) {
   SC.zoneDraw = ffZones;
+  /* on a phone held upright the height sits top centre: the sun (or moon) moves right and lower, clear of it */
+  SC.sunAt = (W, H) => (H > W * 1.15 ? [W * 0.76, H * 0.255] : null);
+  if (SC.W) buildBack();
   document.body.classList.add('ff');
   SC.lite = true;
   UI.cardMin = false;
