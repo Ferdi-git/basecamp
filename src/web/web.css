@@ -176,8 +176,12 @@ body.ff #ffui{display:block;position:fixed;inset:0;z-index:40;pointer-events:non
 body.ff.ffon #ffui{opacity:1}
 body.ff.ffon #ffui button{pointer-events:auto}
 body.ff:not(.ffon) #ffui *{visibility:hidden}
-body.ff #ffmini{display:flex;flex-direction:column;gap:2px;position:fixed;left:18px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;pointer-events:none;font-size:13px;color:#fff;opacity:.62;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.4);transition:opacity .25s}
-body.ff #ffmini em{font-style:normal;opacity:.85}
+body.ff #ffmini{display:flex;flex-direction:column;gap:3px;position:fixed;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;pointer-events:none;color:#fff;text-shadow:0 2px 18px rgba(20,8,40,.55),0 1px 3px rgba(20,8,40,.35);transition:opacity .25s}
+body.ff #ffmini b{font:700 38px/1 Unbounded,Inter,sans-serif;letter-spacing:-.02em}
+body.ff #ffmini b small{font-size:17px;font-weight:500;margin-left:4px;opacity:.9}
+body.ff #ffmini span{font-size:13.5px;font-weight:600;opacity:.88;letter-spacing:.01em}
+@media(min-width:761px){body.ff #ffmini{left:32px;bottom:30px}body.ff #ffmini b{font-size:48px}body.ff #ffmini span{font-size:15px}}
+body.ff #ffmini em{font-style:normal;font-size:12.5px;opacity:.6;margin-top:4px}
 body.ff.ffon #ffmini{opacity:0}
 .fftop{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:10px}
 .ffcap{display:flex;align-items:center;gap:9px;border-radius:999px;padding:6px 14px 6px 6px;font:600 15px Inter,sans-serif;max-width:100%}
@@ -288,3 +292,7 @@ body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.wa
 .wit.up button::after{content:'';position:absolute;right:10px;top:10px;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:wspin .8s linear infinite}
 .wspin{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:wspin .8s linear infinite}
 @keyframes wspin{to{transform:rotate(360deg)}}
+/* zones in the full screen layout (ffZones in web/ff.js) */
+.ffzl rect{fill:rgba(30,18,46,.5);stroke:rgba(255,255,255,.28);stroke-width:1}
+.ffzl text{fill:#fff;font:600 10.5px Inter,sans-serif;stroke:none;letter-spacing:.01em}
+.ffzl.on rect{fill:rgba(30,18,46,.7);stroke:var(--acc);stroke-width:1.6}

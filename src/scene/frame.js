@@ -24,7 +24,12 @@ function frame() {
   if (r1) r1.setAttribute('transform', `translate(${(-px * 0.06).toFixed(1)},${(-py * 0.06 * 0.4).toFixed(1)})`);
   if (r2) r2.setAttribute('transform', `translate(${(-px * 0.14).toFixed(1)},${(-py * 0.14 * 0.4).toFixed(1)})`);
   $('marks').innerHTML = marks(v);
-  const zn = SC.preview >= 0 ? SC.preview : vZone(vAlt(P()));
+  /* the weather of the zone you are looking at (the middle of the view), not the one you stand in */
+  let zn = SC.preview;
+  if (zn < 0) {
+    zn = 0;
+    for (let i = 1; i < 5; i++) if (cam.c[1] <= SC.g.y(i / 5)) zn = i;
+  }
   weather(W, H, zn, cam.k);
 }
 
@@ -49,7 +54,9 @@ function marks(v) {
   /* SC.lite (web app full screen): only the route, the summit flag and you */
   const lite = !!SC.lite;
   const gap = (g.sp * v.k) / 5;
-  for (let i = 0; i <= 5 && !lite; i++) {
+  /* SC.zoneDraw (web app full screen) draws the zones its own way, on the mountain itself */
+  if (!lite && SC.zoneDraw) o += SC.zoneDraw(C, g, W, H, TOP);
+  for (let i = 0; i <= 5 && !lite && !SC.zoneDraw; i++) {
     const f = i / 5,
       yy = C([0, g.y(f)])[1];
     if (i > 0 && i < 5 && yy > -2 && yy < H + 2)

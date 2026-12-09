@@ -17,6 +17,7 @@ const FF = {
   show: false,
   sheet: '',
   timer: 0,
+  idle: 0,
   cam: false,
   key: '',
 };
@@ -33,18 +34,46 @@ const FF_TITLES = { skills: 'Mountains', did: 'I just did…' };
 
 /* the camera: the whole mountain; a phone held upright gets closer so the mountain fills the screen, while
    friends' mountains (shown up to 1.6 times the whole-mountain zoom) stay in view */
-function ffCam() {
-  if (!SC.W || !SC.g) return;
+function ffTarget() {
   if (SC.H > SC.W * 1.15) {
     const g = SC.g,
       t = target('whole');
-    cancelAnimationFrame(SC.anim);
-    setMode('whole');
-    cam.k = Math.max(0.45, t.k * 1.47);
-    cam.c = [g.pX, (g.pY + g.bY) / 2 - (g.bY - g.pY) * 0.1];
+    return { k: Math.max(0.45, t.k * 1.47), c: [g.pX, (g.pY + g.bY) / 2 - (g.bY - g.pY) * 0.1] };
+  }
+  return target('whole');
+}
+function ffCam(anim) {
+  if (!SC.W || !SC.g) return;
+  const t = ffTarget();
+  cancelAnimationFrame(SC.anim);
+  setMode('whole');
+  if (!anim || reduced()) {
+    cam.k = t.k;
+    cam.c = t.c;
     clampCam();
-    frame();
-  } else goTo('whole');
+    return frame();
+  }
+  const k0 = cam.k,
+    c0 = cam.c.slice(),
+    t0 = performance.now(),
+    step = now => {
+      const p = Math.min(1, (now - t0) / 900),
+        e = p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+      cam.k = k0 * Math.pow(t.k / k0, e);
+      cam.c = [c0[0] + (t.c[0] - c0[0]) * e, c0[1] + (t.c[1] - c0[1]) * e];
+      frame();
+      if (p < 1) SC.anim = requestAnimationFrame(step);
+    };
+  SC.anim = requestAnimationFrame(step);
+}
+/* left alone for 20 seconds, the view glides back to the middle of the mountain */
+function ffIdle() {
+  clearTimeout(FF.idle);
+  FF.idle = setTimeout(() => {
+    if (FF.sheet || WALL.open || !$('modal').hidden || SC.drag || SC.ptrs.size) return ffIdle();
+    const t = ffTarget();
+    if (Math.abs(cam.k / t.k - 1) > 0.02 || Math.hypot(cam.c[0] - t.c[0], cam.c[1] - t.c[1]) > 4) ffCam(true);
+  }, 20000);
 }
 
 function ffShow(on) {
@@ -141,11 +170,59 @@ function ffRender() {
   try {
     seen = localStorage.getItem('basecamp:fftap');
   } catch (e) {}
-  $('ffmini').innerHTML = `<span>${fmt(a)} m</span>${seen ? '' : '<em>Tap the mountain</em>'}`;
+  /* at rest: the height, big enough for a screenshot, with the zone and how far up the climb is */
+  const nm = vf ? `${esc(vf.name || 'Friend')}'s mountain` : one ? esc(one.name) : '';
+  $('ffmini').innerHTML =
+    `<b>${fmt(a)}<small>m</small></b><span>${nm ? nm + ' · ' : ''}${ZN[vZone(a)]} · ${Math.round((a / T) * 100)}% of ${fmt(T)} m</span>` +
+    (seen ? '' : '<em>Tap the mountain</em>');
 }
 
 UI.ff = FF.on;
+/* the zones on the mountain itself (scene/frame.js calls this instead of its full-width lines): every other zone a
+   little lighter, a thin line where one ends, and its name and starting height in a pill by the left flank; the
+   pill of the zone you are in is outlined */
+function ffZones(C, g, W, H, TOP) {
+  const P2 = q => q[0].toFixed(1) + ',' + q[1].toFixed(1),
+    here = vZone(vAlt(P()));
+  let o = '<g class="ffz" pointer-events="none">';
+  for (let i = 0; i < 5; i++) {
+    const f1 = Math.max(0, i / 5),
+      f2 = (i + 1) / 5,
+      fs = [];
+    for (let j = 0; j <= 10; j++) fs.push(f1 + ((f2 - f1) * j) / 10);
+    if (i % 2)
+      o += `<polygon points="${fs.map(f => P2(C([g.lx(f), g.y(f)]))).join(' ')} ${fs
+        .slice()
+        .reverse()
+        .map(f => P2(C([g.rx(f), g.y(f)])))
+        .join(' ')}" fill="#fff" opacity=".07"/>`;
+    if (i > 0) {
+      const a = C([g.lx(f1), g.y(f1)]),
+        b = C([g.rx(f1), g.y(f1)]);
+      o += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#fff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+    }
+    /* the pill, against the left flank (outside it when there is room), halfway up the zone */
+    const fm = (f1 + f2) / 2,
+      [lx, ly] = C([g.lx(fm), g.y(fm)]),
+      lab = `${(W < 520 ? ZS : ZN)[i]} · ${fmt((TOP * i) / 5)} m`,
+      w = lab.length * 5.9 + 16;
+    let x = clamp(lx - w - 6, 8, W - w - 8);
+    if (ly < 60 || ly > H - 30) continue;
+    /* step aside from a friend's name pill (same parallax as in friends.js) */
+    const tx = -((cam.c[0] / GW - 0.5) * W) * 0.14,
+      ty = -((cam.c[1] / GH - 0.5) * H) * 0.14 * 0.4;
+    for (const q of FR.pills || []) {
+      const px = q.x - q.lw / 2 + tx,
+        py = q.y + ty;
+      if (x < px + q.lw + 4 && x + w > px - 4 && ly - 10 < py + 28 && ly + 10 > py - 4) x = px + q.lw + 6;
+    }
+    o += `<g class="ffzl${i === here ? ' on' : ''}"><rect x="${x.toFixed(0)}" y="${(ly - 10).toFixed(0)}" width="${w.toFixed(0)}" height="20" rx="10"/><text x="${(x + w / 2).toFixed(0)}" y="${(ly + 4).toFixed(0)}" text-anchor="middle">${esc(lab)}</text></g>`;
+  }
+  return o + '</g>';
+}
+
 if (FF.on) {
+  SC.zoneDraw = ffZones;
   document.body.classList.add('ff');
   SC.lite = true;
   UI.cardMin = false;
@@ -181,6 +258,8 @@ if (FF.on) {
     true
   );
   document.addEventListener('pointerdown', () => FF.show && ffPoke(), true);
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) document.addEventListener(ev, ffIdle, { capture: true, passive: true });
+  ffIdle();
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-ffsheet]');
     if (s) {

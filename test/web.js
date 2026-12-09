@@ -326,11 +326,12 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.waitForSelector('#signin', { state: 'detached' });
   await f.waitForTimeout(1000);
   if (await f.isVisible('#modal')) await f.click('#sheet [data-x]');
-  check(await f.evaluate(() => document.body.classList.contains('ff')) && !(await f.isVisible('header.top')) && !(await f.isVisible('.ffdock')) && /\d m/.test(await f.textContent('#ffmini')), 'opens on the mountain alone, altitude in the corner');
+  check(await f.evaluate(() => document.body.classList.contains('ff')) && !(await f.isVisible('header.top')) && !(await f.isVisible('.ffdock')) && /\d+m/.test(await f.textContent('#ffmini b')), 'opens on the mountain alone, altitude in the corner');
   check(!(await f.$('#marks [data-k^="camp:"]')), 'no camps at rest');
   await f.mouse.click(195, 230);
   await f.waitForTimeout(400);
   check(await f.isVisible('.ffdock') && (await f.textContent('.ffcap')).includes('Basecamp') && !!(await f.$('#marks [data-k^="camp:"]')), 'a tap shows the glass controls and the camps');
+  check((await f.$$('#marks .ffz .ffzl')).length >= 3, 'the zones are named on the mountain');
   await f.click('[data-ffd=did]');
   await f.waitForTimeout(300);
   check(await f.isVisible('#ffsheet #did input[name=n]'), 'the + opens I just did in a sheet');
