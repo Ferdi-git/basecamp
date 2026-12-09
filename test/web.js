@@ -330,6 +330,9 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await q.screenshot({ path: shots + '/6-phone.png', fullPage: true });
   check(!(await q.isVisible('#fab')), 'no guide button on phone');
   check(await q.evaluate(() => document.getElementById('card').classList.contains('min')), 'next-climb card starts minimised');
+  await q.click('.tabbar [data-tb=mtn]');
+  await q.waitForTimeout(400);
+  check(!!(await q.$('.sk[data-s=all][aria-pressed=true]')), 'Mountain tab shows the global mountain');
   check(!(await q.isVisible('#did')) && (await q.isVisible('.tabbar [data-tb=did]')), 'phone: I just did lives in the tab bar only');
 
   console.log('ERRORS:', errs.join('\n') || 'none');

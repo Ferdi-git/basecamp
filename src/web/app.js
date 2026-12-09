@@ -58,7 +58,12 @@ $('sheet').addEventListener('submit', e => {
     const b = e.target.closest('[data-tb]');
     if (!b) return;
     const t = b.dataset.tb;
-    if (t === 'mtn') top($('side'));
+    if (t === 'mtn') {
+      /* Mountain = the global mountain with every skill (also leaves a friend's mountain) */
+      if (FR.visit) frExit();
+      if (UI.sel !== 'all') selectSkill('all');
+      top($('side'));
+    }
     else if (t === 'route') top($('route'));
     else if (t === 'wall') openWall();
     else if (t === 'gear') openModal('settings');
