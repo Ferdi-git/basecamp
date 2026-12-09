@@ -190,7 +190,8 @@ UI.ff = FF.on;
    pill of the zone you are in is outlined */
 function ffZones(C, g, W, H, TOP) {
   const P2 = q => q[0].toFixed(1) + ',' + q[1].toFixed(1),
-    here = vZone(vAlt(P()));
+    here = vZone(vAlt(P())),
+    far = frFar();
   let o = '<g class="ffz" pointer-events="none">';
   for (let i = 0; i < 5; i++) {
     const f1 = Math.max(0, i / 5),
@@ -208,7 +209,9 @@ function ffZones(C, g, W, H, TOP) {
         b = C([g.rx(f1), g.y(f1)]);
       o += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#fff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="5 4"/>`;
     }
-    /* a small tag pinned on the mountain, just above the line where the zone starts, inside the left flank */
+    /* a small tag pinned on the mountain, just above the line where the zone starts, inside the left flank;
+       zoomed out (where friends' mountains show) only the lines stay, the tags would crowd the view */
+    if (far) continue;
     const fb = i ? f1 : 0.03,
       [lx, ly0] = C([g.lx(fb), g.y(fb)]),
       lab = `${(W < 520 ? ZS : ZN)[i]} · ${fmt((TOP * i) / 5)} m`,

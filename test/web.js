@@ -332,7 +332,12 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.mouse.click(195, 230);
   await f.waitForTimeout(400);
   check(await f.isVisible('.ffdock') && (await f.textContent('.ffcap')).includes('Basecamp') && !!(await f.$('#marks [data-k^="camp:"]')), 'a tap shows the glass controls and the camps');
-  check((await f.$$('#marks .ffz .ffzl')).length >= 3, 'the zones are named on the mountain');
+  check((await f.$$('#marks .ffz line')).length >= 3 && !(await f.$('#marks .ffz .ffzl')), 'zoomed out, the zones show as lines only');
+  await f.evaluate(() => { const b = window.__bc; b.cam.k *= 2.2; b.renderAll(); });
+  await f.waitForTimeout(200);
+  check((await f.$$('#marks .ffz .ffzl')).length >= 2, 'zoomed in, the zones are named on the mountain');
+  await f.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
+  await f.waitForTimeout(200);
   await f.click('[data-ffd=did]');
   await f.waitForTimeout(300);
   check(await f.isVisible('#ffsheet #did input[name=n]'), 'the + opens I just did in a sheet');
