@@ -7,6 +7,14 @@
    your own mountain (setting "frc", off by default). */
 const FR = { pills: [], list: [], me: null, busy: false, msg: '', code: '', loaded: false, timer: 0, sent: '', armed: '', visit: null };
 const frOn = () => !!(Store.get('settings') || {}).frc;
+/* friends (and the altitude labels, web/app.js) show only when zoomed out: up to 1.6x the "Whole mountain" zoom */
+function frFar() {
+  if (!SC.W || !SC.g) return true;
+  const g = SC.g,
+    s0 = SC.H / GH,
+    whole = Math.min((SC.W - 40) / (2.2 * g.hb * s0), (SC.H - 40) / (g.sp * 1.14 * s0)); // as target('whole'), without the card
+  return cam.k <= whole * 1.6;
+}
 const frAcc = () => FR.list.filter(f => f.status === 'accepted' && f.summary);
 const frSame = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 /* the friend's skill that matches the mountain you're on (or null on the overview) */
@@ -104,7 +112,7 @@ function frMarks(C, g, ms, off) {
     for (const q of FR.pills)
       o += `<g class="frmt frp" data-k="x:fv:${esc(q.id)}" tabindex="0" role="button" aria-label="Visit ${q.nm}'s mountain"><title>Visit ${q.nm}'s mountain</title><rect class="frpill" x="${(q.x - q.lw / 2 + tx).toFixed(0)}" y="${(q.y + ty).toFixed(0)}" width="${q.lw.toFixed(0)}" height="24" rx="12" style="fill:var(--panel)" stroke="${q.col}" stroke-width="1.5"/><text x="${(q.x + tx).toFixed(0)}" y="${(q.y + 16 + ty).toFixed(0)}" text-anchor="middle" class="frn">${q.lab}</text></g>`;
   }
-  if (!frOn()) return o;
+  if (!frOn() || !frFar()) return o;
   for (const f of frAcc()) {
     const k = frSkillOf(f);
     if (vSkill() && !k) continue;
@@ -124,7 +132,7 @@ const FR_SLOTS = [
   [0.04, 0.17]];
 function frBack(W, H) {
   FR.pills = [];
-  if (FR.visit) return '';
+  if (FR.visit || !frFar()) return '';
   const fs = frAcc().filter(f => !vSkill() || frSkillOf(f)).slice(0, FR_SLOTS.length);
   let o = '';
   fs.forEach((f, i) => {
@@ -156,7 +164,7 @@ function frBack(W, H) {
   return o;
 }
 const frBackKey = () =>
-  FR.visit ? 'v' : [vSkill() ? vSkill().name : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
+  FR.visit ? 'v' : [frFar() ? 1 : 0, vSkill() ? vSkill().name : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
 
 /* visiting a friend's mountain */
 function frEnter(id) {

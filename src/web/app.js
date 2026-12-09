@@ -64,6 +64,7 @@ SC.extraMarks = frMarks;
 SC.extraCard = frCard;
 SC.extraBack = frBack;
 SC.backKey = frBackKey;
+SC.zoneText = frFar;
 SB.ready().then(() => setTimeout(frLoad, 1500));
 setInterval(() => document.visibilityState === 'visible' && frLoad(), 300000);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && FR.loaded && frLoad());

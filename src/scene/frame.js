@@ -52,7 +52,7 @@ function marks(v) {
       yy = C([0, g.y(f)])[1];
     if (i > 0 && i < 5 && yy > -2 && yy < H + 2)
       o += `<line x1="0" x2="${W}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" style="stroke:var(--sink,var(--ink))" stroke-dasharray="2 5" opacity=".28"/>`;
-    if (yy < 70 || yy > H - 4) continue;
+    if (yy < 70 || yy > H - 4 || (SC.zoneText && !SC.zoneText())) continue;
     const nm = i < 5 ? (W < 520 ? ZS : ZN)[i] : 'Summit',
       al = i === 0 ? '0 m' : fmt(TOP * f) + ' m';
     if (gap < 40)

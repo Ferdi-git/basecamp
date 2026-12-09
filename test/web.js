@@ -269,8 +269,12 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.click('#sheet [data-tab=friends]');
   await p.click('#sheet [data-frc]');
   await p.click('#sheet [data-x]');
-  await p.waitForTimeout(300);
+  await p.click('#ctl [data-v=whole]');
+  await p.waitForTimeout(900);
   check(!!(await p.$('#marks .frm[data-k="x:fr:f1"]')) && db.settings.frc === true, 'setting shows their climbers on your mountain');
+  await p.click('#ctl [data-v=near]');
+  await p.waitForTimeout(900);
+  check(!(await p.$('#marks .frm')) && !(await p.$('#back .frmt')) && !(await p.$('#marks .frp')), 'friends hidden when zoomed in');
 
   /* 6. account tab, sign out */
   await p.click('#gear');
