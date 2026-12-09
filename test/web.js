@@ -382,6 +382,12 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!(await f.isVisible('.ffdock')) && !(await f.$('#marks [data-k^="camp:"]')), 'Esc hides the controls again');
   await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
   await f.click('#sheet [data-tab=general]');
+  await f.evaluate(() => (window.__mark = 1));
+  await Promise.all([f.waitForNavigation(), f.click('#sheet [data-reload]')]);
+  await f.waitForTimeout(1200);
+  check((await f.evaluate(() => !window.__mark)) && (await f.evaluate(() => document.body.classList.contains('ff'))), 'Settings > General > Refresh reloads the page');
+  await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
+  await f.click('#sheet [data-tab=general]');
   await Promise.all([f.waitForNavigation(), f.click('#sheet [data-layout=classic]')]);
   await f.waitForTimeout(1200);
   check(!(await f.evaluate(() => document.body.classList.contains('ff'))) && (await f.isVisible('.tabbar')), 'Settings can switch back to the classic page');
