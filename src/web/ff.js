@@ -27,11 +27,12 @@ const FFI = {
     '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6" fill="currentColor"/><circle cx="3.5" cy="10" r=".6" fill="currentColor"/><circle cx="3.5" cy="15" r=".6" fill="currentColor"/></svg>',
   friends:
     '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7.5" cy="7" r="3"/><path d="M2 17c.6-3 2.8-4.5 5.5-4.5S12.4 14 13 17"/><circle cx="14" cy="6" r="2.3"/><path d="M14 11c2.2 0 3.6 1.4 4 4"/></svg>',
-  gear: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8.6 2h2.8l.5 2.3 1.6.9 2.2-.8 1.4 2.4-1.7 1.6v1.8l1.7 1.6-1.4 2.4-2.2-.8-1.6.9-.5 2.3H8.6l-.5-2.3-1.6-.9-2.2.8-1.4-2.4 1.7-1.6V8.4L2.9 6.8l1.4-2.4 2.2.8 1.6-.9Z"/><circle cx="10" cy="10" r="2.6"/></svg>',
+  /* symmetric around the centre (the old one sat 0.7 px high in its circle) */
+  gear: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8.72 2.31L11.28 2.31L11.45 4.18L13.09 4.86L14.54 3.65L16.35 5.46L15.14 6.91L15.82 8.55L17.69 8.72L17.69 11.28L15.82 11.45L15.14 13.09L16.35 14.54L14.54 16.35L13.09 15.14L11.45 15.82L11.28 17.69L8.72 17.69L8.55 15.82L6.91 15.14L5.46 16.35L3.65 14.54L4.86 13.09L4.18 11.45L2.31 11.28L2.31 8.72L4.18 8.55L4.86 6.91L3.65 5.46L5.46 3.65L6.91 4.86L8.55 4.18Z"/><circle cx="10" cy="10" r="2.6"/></svg>',
   down: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>',
   back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>',
 };
-const FF_TITLES = { skills: 'Mountains', did: 'I just did…' };
+const FF_TITLES = { skills: 'Mountains', did: 'I just did…', friends: 'Friends' };
 
 /* the camera: the whole mountain; a phone held upright gets closer so the mountain fills the screen, while
    friends' mountains (shown up to 1.6 times the whole-mountain zoom) stay in view */
@@ -124,6 +125,11 @@ function ffSheet(k) {
     UI.cardMin = false;
     renderCard();
   } else if (k === 'did' && !DID.open) didOpen(false);
+  else if (k === 'friends') {
+    FR.msg = '';
+    frWinRender();
+    frLoad();
+  }
   ffHead();
   ffRender();
   if (k) $('ffbody').scrollTop = 0;
@@ -170,7 +176,7 @@ function ffRender() {
     `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
     `<button data-ffd="route" aria-current="${FF.sheet === 'next' || FF.sheet === 'route'}">${FFI.route}<span>Route</span></button>` +
     `<button class="ffplus" data-ffd="did" aria-label="I just did something: add it as a cleared camp">+</button>` +
-    `<button data-ffd="friends">${FFI.friends}<span>Friends</span></button>` +
+    `<button data-ffd="friends" aria-current="${FF.sheet === 'friends'}">${FFI.friends}<span>Friends</span></button>` +
     `<button data-ffd="wall">${SHI.pic}<span>Wall</span></button></nav>` +
     `<button class="ffgear gl" data-ffd="gear" aria-label="Settings" title="Settings">${FFI.gear}</button>`;
   let seen = '1';
@@ -257,6 +263,7 @@ if (FF.on) {
   sh.innerHTML = '<div id="ffhead"></div><div id="ffbody"></div>';
   renderDid();
   for (const id of ['side', 'card', 'route', 'did']) $('ffbody').appendChild($(id));
+  frWinInit();
 
   /* a tap on the mountain shows or hides the controls; a tap on a camp, an obstacle or you opens its card */
   $('fig').addEventListener(
@@ -299,7 +306,7 @@ if (FF.on) {
         ffCam();
       } else if (v === 'route') ffSheet(FF.sheet === 'next' || FF.sheet === 'route' ? '' : 'next');
       else if (v === 'did') ffSheet(FF.sheet === 'did' ? '' : 'did');
-      else if (v === 'friends') openModal('settings', 'friends');
+      else if (v === 'friends') ffSheet(FF.sheet === 'friends' ? '' : 'friends');
       else if (v === 'gear') openModal('settings');
       else if (v === 'wall') {
         ffSheet('');

@@ -386,6 +386,19 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.keyboard.press('Escape');
   await f.waitForTimeout(400);
   check(!(await f.isVisible('.ffdock')) && !(await f.$('#marks [data-k^="camp:"]')), 'Esc hides the controls again');
+  await f.mouse.click(195, 230);
+  await f.waitForTimeout(300);
+  await f.click('[data-ffd=friends]');
+  await f.waitForTimeout(700);
+  check(await f.isVisible('#ffsheet #frwin') && /[A-Z0-9]{6}/.test(await f.textContent('#frwin .frcode')) && !!(await f.$('#frwin [data-frvisit=f1]')) && !!(await f.$('#frwin [data-fradd]')), 'Friends opens its own window: code, add, friends with Visit');
+  await f.click('#frwin [data-frvisit=f1]');
+  await f.waitForTimeout(600);
+  check(await f.evaluate(() => document.body.classList.contains('visiting')) && (await f.isHidden('#ffsheet')), 'Visit in the Friends window goes to their mountain');
+  await f.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
+  await f.waitForTimeout(400);
+  check(!(await f.evaluate(() => document.body.classList.contains('visiting'))), 'Mountain brings you home');
+  await f.keyboard.press('Escape');
+  await f.waitForTimeout(300);
   {
     const k0 = await f.evaluate(() => window.__bc.cam.k);
     await f.evaluate(() => {

@@ -712,7 +712,7 @@ body.ff .moment{position:fixed;z-index:44}
 body.ff #ffsheet.gl{background:rgba(30,18,46,.58)!important}
 
 .ffgear{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding:0}
-.ffgear svg{width:21px;height:21px}
+.ffgear svg{width:22px;height:22px;display:block}
 .ffdock button svg{display:block}
 
 /* ---------- The wall (web/wall.js): a glass panel of pictures, each linked to a skill ---------- */
@@ -768,6 +768,36 @@ body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.wa
 .ffzl text{fill:#fff;font:600 8.5px Inter,sans-serif;stroke:none;letter-spacing:.02em;opacity:.92}
 .ffzl.on rect{fill:rgba(30,18,46,.62);stroke:var(--acc);stroke-width:1.2}
 
+/* the Friends window (glass sheet from the dock) */
+#ffsheet[data-k=friends] #frwin{display:flex!important}
+.frwin{flex-direction:column;gap:12px;padding:4px 2px 6px}
+.frw-sec{display:flex;flex-direction:column;gap:8px}
+.frw-sec h3{margin:2px 4px 0;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,#fff 66%,transparent)}
+.frw-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:color-mix(in srgb,#fff 9%,transparent);border:1px solid color-mix(in srgb,var(--fc,#fff) 38%,transparent)}
+.frw-card .frinfo{min-width:0}
+.frw-card .frinfo b{font:700 15px Inter,sans-serif}
+.frw-card .frinfo small{color:color-mix(in srgb,#fff 72%,transparent)}
+.frw-card .frsk{font-size:12px;color:color-mix(in srgb,#fff 85%,transparent)}
+.frmini{width:52px;height:42px;flex:none}
+.frw-acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.frw-acts .link{font-size:12px;color:color-mix(in srgb,#fff 62%,transparent);background:none;border:0;padding:2px 4px}
+.frw-me{flex-direction:row;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:20px;background:color-mix(in srgb,#fff 7%,transparent);border:1px dashed color-mix(in srgb,#fff 28%,transparent)}
+.frw-me .frw-acts{flex-direction:row}
+.frw-code{display:flex;flex-direction:column;gap:2px}
+.frw-code small{font-size:11.5px;color:color-mix(in srgb,#fff 66%,transparent)}
+.frw-add{display:flex;gap:8px}
+.frw-add input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.18em;font-weight:700;background:color-mix(in srgb,#fff 10%,transparent);border:1px solid color-mix(in srgb,#fff 24%,transparent);color:#fff;border-radius:14px;padding:10px 12px}
+.frw-add input::placeholder{letter-spacing:.02em;text-transform:none;font-weight:500;color:color-mix(in srgb,#fff 55%,transparent)}
+.frw-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:18px 12px 8px}
+.frw-empty svg{width:38px;height:38px;opacity:.85}
+.frw-empty b{font:700 16px Inter,sans-serif}
+.frw-empty small{max-width:280px;color:color-mix(in srgb,#fff 72%,transparent)}
+.frw-note{margin:4px;color:color-mix(in srgb,#fff 72%,transparent)}
+.frw-more{padding:4px 4px 0}
+.frw-more summary{cursor:pointer;font-size:13px;color:color-mix(in srgb,#fff 75%,transparent)}
+.frw-more .row{display:flex;gap:8px;margin:10px 0}
+.frw-more input:not([type]){flex:1;min-width:0;background:color-mix(in srgb,#fff 10%,transparent);border:1px solid color-mix(in srgb,#fff 24%,transparent);color:#fff;border-radius:14px;padding:9px 12px}
+.frw-more small{display:block;color:color-mix(in srgb,#fff 66%,transparent);font-size:12px}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -6438,7 +6468,7 @@ async function frLoad() {
   frPublish();
   if (FR.visit) renderAll();
   else frame();
-  if (MODAL.kind === 'settings' && MODAL.tab === 'friends') renderModal();
+  frRedraw();
 }
 /* keep your summary up to date (only when it changed, at most every few seconds) */
 async function frPublish(name) {
@@ -6767,45 +6797,7 @@ SETTINGS_TABS.push({
     return { body, foot: '' };
   },
   click(b, d) {
-    if (d.frvisit) {
-      closeModal();
-      frEnter(d.frvisit);
-      return;
-    }
-    if ('frcopy' in d && FR.me) {
-      (navigator.clipboard ? navigator.clipboard.writeText(FR.me.code) : Promise.reject()).then(
-        () => (b.textContent = 'Copied'),
-        () => {}
-      );
-      return;
-    }
-    if ('frsavename' in d) {
-      const v = ($('sheet').querySelector('[data-frname]').value || '').trim().slice(0, 24);
-      frPublish(v).then(ok => {
-        FR.msg = ok ? 'Name saved.' : '!It did not go through. Try again in a moment.';
-        renderModal();
-      });
-      return;
-    }
-    if (d.fracc) {
-      SB.api(`/rest/v1/friends?a=eq.${encodeURIComponent(d.fracc)}&b=eq.${encodeURIComponent(SB.sess.uid)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ status: 'accepted' }),
-      })
-        .then(() => frLoad())
-        .catch(() => {});
-      return;
-    }
-    if (d.frdel) {
-      if (!arm('frdel' + d.frdel)) return;
-      const u = encodeURIComponent(d.frdel),
-        me = encodeURIComponent(SB.sess.uid);
-      SB.api(`/rest/v1/friends?or=(and(a.eq.${me},b.eq.${u}),and(a.eq.${u},b.eq.${me}))`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
-        .then(() => frLoad())
-        .catch(() => {});
-      return;
-    }
+    frAct(b, d);
   },
   input(t, d) {
     if ('frc' in d) {
@@ -6817,19 +6809,19 @@ SETTINGS_TABS.push({
     return true;
   },
 });
-/* the add form */
-$('sheet').addEventListener('submit', e => {
+/* the add form (in Settings > Friends and in the Friends window) */
+document.addEventListener('submit', e => {
   const f = e.target.closest('[data-fradd]');
   if (!f) return;
   e.preventDefault();
   const code = FR.code.trim().toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(code) || FR.busy) {
     FR.msg = '!A friend code has 6 letters or digits.';
-    renderModal();
+    frRedraw();
     return;
   }
   FR.busy = true;
-  renderModal();
+  frRedraw();
   SB.api('/rest/v1/rpc/add_friend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ friend_code: code }) })
     .then(r => (r.ok ? r.json() : Promise.reject()))
     .then(
@@ -6844,6 +6836,137 @@ $('sheet').addEventListener('submit', e => {
       return frLoad();
     });
 });
+
+/* ---------- actions shared by Settings > Friends and the Friends window ---------- */
+function frRedraw() {
+  if (MODAL.kind === 'settings' && MODAL.tab === 'friends' && !$('modal').hidden) renderModal();
+  frWinRender();
+}
+function frAct(b, d) {
+  if (d.frvisit) {
+    if (!$('modal').hidden) closeModal();
+    if (FF.sheet) ffSheet('');
+    frEnter(d.frvisit);
+    return;
+  }
+  if (('frcopy' in d || 'frshare' in d) && FR.me) {
+    const code = FR.me.code,
+      text = `Climb with me on Basecamp: my friend code is ${code}`;
+    if ('frshare' in d && navigator.share) {
+      navigator.share({ title: 'Basecamp', text, url: location.origin + location.pathname }).catch(() => {});
+      return;
+    }
+    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(
+      () => (b.textContent = 'Copied'),
+      () => {}
+    );
+    return;
+  }
+  if ('frsavename' in d) {
+    const v = ((b.closest('.row') || document).querySelector('[data-frname]').value || '').trim().slice(0, 24);
+    frPublish(v).then(ok => {
+      FR.msg = ok ? 'Name saved.' : '!It did not go through. Try again in a moment.';
+      frRedraw();
+    });
+    return;
+  }
+  if (d.fracc) {
+    SB.api(`/rest/v1/friends?a=eq.${encodeURIComponent(d.fracc)}&b=eq.${encodeURIComponent(SB.sess.uid)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ status: 'accepted' }),
+    })
+      .then(() => frLoad())
+      .catch(() => {});
+    return;
+  }
+  if (d.frdel) {
+    if (!arm('frdel' + d.frdel)) {
+      frWinRender();
+      setTimeout(frWinRender, 4600);
+      return;
+    }
+    const u = encodeURIComponent(d.frdel),
+      me = encodeURIComponent(SB.sess.uid);
+    SB.api(`/rest/v1/friends?or=(and(a.eq.${me},b.eq.${u}),and(a.eq.${u},b.eq.${me}))`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+      .then(() => frLoad())
+      .catch(() => {});
+  }
+}
+
+/* ---------- the Friends window: a glass sheet from the dock (full-screen layout) ---------- */
+/* a little mountain filled up to how far they climbed, outlined in their colour */
+function frMini(f, i) {
+  const col = frCol(f.id),
+    p = frFrac(f.summary || {}, null),
+    id = 'frmg' + i,
+    shape = 'M3 40 L15 22 L20 26 L28 6 L36 20 L41 17 L53 40 Z';
+  return `<svg class="frmini" viewBox="0 0 56 44" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="${p.toFixed(3)}" stop-color="${col}" stop-opacity=".85"/><stop offset="${p.toFixed(3)}" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs><path d="${shape}" fill="url(#${id})" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/><path d="M24.6 13.5 L28 6 L31.6 13" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg>`;
+}
+function frWinHtml() {
+  const me = FR.me,
+    inc = FR.list.filter(f => f.status === 'pending' && f.dir === 'in'),
+    out = FR.list.filter(f => f.status === 'pending' && f.dir === 'out'),
+    acc = FR.list.filter(f => f.status === 'accepted').sort((a, b) => ((b.summary || {}).last || 0) - ((a.summary || {}).last || 0));
+  const chips = s =>
+    (s.skills || [])
+      .slice(0, 6)
+      .map(k => `<span class="frsk"><i style="background:${/^#[0-9a-f]{6}$/i.test(k.c) ? k.c : '#888'}"></i>${esc(k.n)} ${clamp(+k.p || 0, 0, 100)}%</span>`)
+      .join('');
+  let o = '';
+  if (!FR.loaded) o += `<p class="frw-note">Loading your friends…</p>`;
+  if (inc.length)
+    o += `<section class="frw-sec"><h3>Asking to be your friend</h3>${inc
+      .map(f => `<div class="frw-card"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b></div><div class="frw-acts"><button class="go" data-fracc="${esc(f.id)}">Accept</button><button class="ghost" data-frdel="${esc(f.id)}">Decline</button></div></div>`)
+      .join('')}</section>`;
+  if (acc.length)
+    o += `<section class="frw-sec">${acc
+      .map((f, i) => {
+        const s = f.summary || {},
+          pc = Math.round(frFrac(s, null) * 100);
+        return `<div class="frw-card" style="--fc:${frCol(f.id)}">${frMini(f, i)}<div class="frinfo"><b>${esc(f.name || 'Friend')}</b><small>${fmt(+s.alt || 0)} m · ${pc}% of their climb · ${s.last ? 'climbed ' + ago(+s.last) : 'no climb yet'}</small><div class="frsks">${chips(s)}</div></div><div class="frw-acts"><button class="go" data-frvisit="${esc(f.id)}">Visit</button><button class="link" data-frdel="${esc(f.id)}" aria-label="Remove ${esc(f.name || 'friend')}">${MODAL.armed['frdel' + f.id] ? 'Tap again to remove' : 'Remove'}</button></div></div>`;
+      })
+      .join('')}</section>`;
+  else if (FR.loaded) o += `<div class="frw-empty">${ICONS.peak}<b>Climb with friends</b><small>Share your code. When they add you, their mountain appears next to yours.</small></div>`;
+  o += `<section class="frw-sec frw-me"><div class="frw-code"><small>Your friend code</small><b class="frcode">${me ? esc(me.code) : '…'}</b></div><div class="frw-acts"><button class="ghost" data-frcopy ${me ? '' : 'disabled'}>Copy</button>${navigator.share ? `<button class="go" data-frshare ${me ? '' : 'disabled'}>Share</button>` : ''}</div></section>`;
+  o += `<section class="frw-sec"><form class="frw-add" data-fradd><input data-frcode value="${esc(FR.code)}" maxlength="6" placeholder="Friend's code" autocapitalize="characters" aria-label="Your friend's code"><button class="go" ${FR.busy ? 'disabled' : ''}>Add</button></form>${FR.msg ? `<p class="${FR.msg[0] === '!' ? 'errmsg' : 'okmsg'}">${esc(FR.msg.replace(/^!/, ''))}</p>` : ''}</section>`;
+  if (out.length) o += `<section class="frw-sec"><h3>Waiting for them to accept</h3>${out.map(f => `<div class="frw-card"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b></div><div class="frw-acts"><button class="link" data-frdel="${esc(f.id)}">Cancel</button></div></div>`).join('')}</section>`;
+  o += `<details class="frw-sec frw-more"><summary>Your name and what friends see</summary><div class="row"><input data-frname value="${esc(me ? me.name : '')}" maxlength="24" placeholder="Your name" aria-label="Your name for friends"><button class="ghost" data-frsavename>Save</button></div><label class="frchk"><input type="checkbox" data-frc ${frOn() ? 'checked' : ''}> <span>Show their climbers when zoomed out</span></label><small>Friends see your name, your altitude, each skill's name and %, and when you last climbed. Never your camps, steps or pictures.</small></details>`;
+  return o;
+}
+function frWinRender() {
+  const w = $('frwin');
+  if (!w || FF.sheet !== 'friends') return;
+  const open = !!w.querySelector('.frw-more[open]'),
+    f = document.activeElement && w.contains(document.activeElement) ? document.activeElement.dataset : null;
+  w.innerHTML = frWinHtml();
+  if (open) w.querySelector('.frw-more').open = true;
+  if (f && 'frcode' in f) {
+    const i = w.querySelector('[data-frcode]');
+    i.focus();
+    i.setSelectionRange(i.value.length, i.value.length);
+  }
+}
+function frWinInit() {
+  const w = document.createElement('div');
+  w.id = 'frwin';
+  w.className = 'frwin';
+  $('ffbody').appendChild(w);
+  w.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && !b.disabled && !b.closest('form')) frAct(b, b.dataset);
+  });
+  w.addEventListener('input', e => {
+    const d = e.target.dataset;
+    if ('frcode' in d) FR.code = e.target.value.toUpperCase();
+  });
+  w.addEventListener('change', e => {
+    if ('frc' in e.target.dataset) {
+      putSettings({ frc: e.target.checked });
+      frame();
+    }
+  });
+}
 
 /* ===== web/did.js ===== */
 /* ---------- "I just did…" (web app) ----------
@@ -7283,11 +7406,12 @@ const FFI = {
     '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".6" fill="currentColor"/><circle cx="3.5" cy="10" r=".6" fill="currentColor"/><circle cx="3.5" cy="15" r=".6" fill="currentColor"/></svg>',
   friends:
     '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7.5" cy="7" r="3"/><path d="M2 17c.6-3 2.8-4.5 5.5-4.5S12.4 14 13 17"/><circle cx="14" cy="6" r="2.3"/><path d="M14 11c2.2 0 3.6 1.4 4 4"/></svg>',
-  gear: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8.6 2h2.8l.5 2.3 1.6.9 2.2-.8 1.4 2.4-1.7 1.6v1.8l1.7 1.6-1.4 2.4-2.2-.8-1.6.9-.5 2.3H8.6l-.5-2.3-1.6-.9-2.2.8-1.4-2.4 1.7-1.6V8.4L2.9 6.8l1.4-2.4 2.2.8 1.6-.9Z"/><circle cx="10" cy="10" r="2.6"/></svg>',
+  /* symmetric around the centre (the old one sat 0.7 px high in its circle) */
+  gear: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8.72 2.31L11.28 2.31L11.45 4.18L13.09 4.86L14.54 3.65L16.35 5.46L15.14 6.91L15.82 8.55L17.69 8.72L17.69 11.28L15.82 11.45L15.14 13.09L16.35 14.54L14.54 16.35L13.09 15.14L11.45 15.82L11.28 17.69L8.72 17.69L8.55 15.82L6.91 15.14L5.46 16.35L3.65 14.54L4.86 13.09L4.18 11.45L2.31 11.28L2.31 8.72L4.18 8.55L4.86 6.91L3.65 5.46L5.46 3.65L6.91 4.86L8.55 4.18Z"/><circle cx="10" cy="10" r="2.6"/></svg>',
   down: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>',
   back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>',
 };
-const FF_TITLES = { skills: 'Mountains', did: 'I just did…' };
+const FF_TITLES = { skills: 'Mountains', did: 'I just did…', friends: 'Friends' };
 
 /* the camera: the whole mountain; a phone held upright gets closer so the mountain fills the screen, while
    friends' mountains (shown up to 1.6 times the whole-mountain zoom) stay in view */
@@ -7380,6 +7504,11 @@ function ffSheet(k) {
     UI.cardMin = false;
     renderCard();
   } else if (k === 'did' && !DID.open) didOpen(false);
+  else if (k === 'friends') {
+    FR.msg = '';
+    frWinRender();
+    frLoad();
+  }
   ffHead();
   ffRender();
   if (k) $('ffbody').scrollTop = 0;
@@ -7426,7 +7555,7 @@ function ffRender() {
     `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
     `<button data-ffd="route" aria-current="${FF.sheet === 'next' || FF.sheet === 'route'}">${FFI.route}<span>Route</span></button>` +
     `<button class="ffplus" data-ffd="did" aria-label="I just did something: add it as a cleared camp">+</button>` +
-    `<button data-ffd="friends">${FFI.friends}<span>Friends</span></button>` +
+    `<button data-ffd="friends" aria-current="${FF.sheet === 'friends'}">${FFI.friends}<span>Friends</span></button>` +
     `<button data-ffd="wall">${SHI.pic}<span>Wall</span></button></nav>` +
     `<button class="ffgear gl" data-ffd="gear" aria-label="Settings" title="Settings">${FFI.gear}</button>`;
   let seen = '1';
@@ -7513,6 +7642,7 @@ if (FF.on) {
   sh.innerHTML = '<div id="ffhead"></div><div id="ffbody"></div>';
   renderDid();
   for (const id of ['side', 'card', 'route', 'did']) $('ffbody').appendChild($(id));
+  frWinInit();
 
   /* a tap on the mountain shows or hides the controls; a tap on a camp, an obstacle or you opens its card */
   $('fig').addEventListener(
@@ -7555,7 +7685,7 @@ if (FF.on) {
         ffCam();
       } else if (v === 'route') ffSheet(FF.sheet === 'next' || FF.sheet === 'route' ? '' : 'next');
       else if (v === 'did') ffSheet(FF.sheet === 'did' ? '' : 'did');
-      else if (v === 'friends') openModal('settings', 'friends');
+      else if (v === 'friends') ffSheet(FF.sheet === 'friends' ? '' : 'friends');
       else if (v === 'gear') openModal('settings');
       else if (v === 'wall') {
         ffSheet('');
