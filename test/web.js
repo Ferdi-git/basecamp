@@ -276,6 +276,16 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForTimeout(900);
   check(!(await p.$('#marks .frm')) && !(await p.$('#back .frmt')) && !(await p.$('#marks .frp')), 'friends hidden when zoomed in');
 
+  /* 5c. full screen mountain: only the route and you, small altitude text, Esc leaves */
+  await p.click('#ctl [data-fs]');
+  await p.waitForTimeout(900);
+  check(await p.evaluate(() => document.body.classList.contains('fs')) && (await p.isVisible('#fsbar')) && !(await p.isVisible('#ctl')) && (await p.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return r.top <= 0 && r.left <= 0 && r.width >= innerWidth && r.height >= innerHeight; })), 'full screen shows only the mountain');
+  check(!(await p.$('#marks [data-k^="camp:"]')) && !(await p.$('#marks .frm')) && !(await p.$('#back .frmt')) && !!(await p.$('#marks [data-k=me]')), 'full screen: no camps or friends, you are shown');
+  check(/\d m · /.test(await p.textContent('#fsbar .fsalt')), 'full screen: altitude in the corner');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(500);
+  check(!(await p.evaluate(() => document.body.classList.contains('fs'))) && (await p.isVisible('#ctl')) && !!(await p.$('#marks [data-k^="camp:"]')), 'Esc leaves full screen');
+
   /* 6. account tab, sign out */
   await p.click('#gear');
   await p.click('#sheet [data-tab=account]');

@@ -46,8 +46,10 @@ function marks(v) {
     ms = clamp(cam.k / 1.4, 0.55, 1);
   let o = '';
   /* zone lines and labels (one line when zoomed far out) */
+  /* SC.lite (web app full screen): only the route, the summit flag and you */
+  const lite = !!SC.lite;
   const gap = (g.sp * v.k) / 5;
-  for (let i = 0; i <= 5; i++) {
+  for (let i = 0; i <= 5 && !lite; i++) {
     const f = i / 5,
       yy = C([0, g.y(f)])[1];
     if (i > 0 && i < 5 && yy > -2 && yy < H + 2)
@@ -77,7 +79,7 @@ function marks(v) {
       ]
     )}" style="fill:var(--acc)"/>`;
   /* refuges between zones */
-  for (let i = 1; i < 5; i++) {
+  for (let i = 1; i < 5 && !lite; i++) {
     const [x, y] = C(g.pt((TOP * i) / 5));
     if (off(x, y)) continue;
     o += `<g data-k="ref:${i}" tabindex="0" role="button" aria-label="Refuge ${i}, end of the ${ZN[i - 1]}"><title>Refuge ${i}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/><polygon class="ring" points="${R(
@@ -93,7 +95,7 @@ function marks(v) {
   /* obstacles */
   const b = blockOf(p),
     rightRoom = W - sideW();
-  for (const ob of VOBS()) {
+  for (const ob of lite ? [] : VOBS()) {
     const [x, y] = C(g.pt(ob.h));
     if (off(x, y)) continue;
     const bl = !one && b && b.key === ob.key,
@@ -112,7 +114,7 @@ function marks(v) {
   }
   /* cleared camps, where you cleared them */
   const fsel = foc && foc.t === 'camp' ? foc : null;
-  for (const s of VIEWX.on ? [] : one ? [one] : SK) {
+  for (const s of VIEWX.on || lite ? [] : one ? [one] : SK) {
     const pos = one ? vDonePos(p, s) : null;
     for (const c of s.camps) {
       const d = p.done[ckey(s.id, c.id)];
@@ -149,8 +151,8 @@ function marks(v) {
       o += `<text x="${(rt ? x + r + 8 : x - r - 8).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${rt ? 'start' : 'end'}" class="lbl">${esc(c.n)}</text>`;
     }
   };
-  if (VIEWX.on) {
-    /* a friend's mountain: no camps */
+  if (VIEWX.on || lite) {
+    /* a friend's mountain, or full screen: no camps */
   } else if (sel === 'all') {
     for (const s of SK) {
       const i = nextIdx(s.id, p);
