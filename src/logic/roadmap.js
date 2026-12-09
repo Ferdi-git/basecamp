@@ -29,7 +29,7 @@ function normSkill(s, i) {
     name: String(s.name || d.name || 'Skill').slice(0, 24),
     col: /^#[0-9a-f]{6}$/i.test(s.col) ? s.col : d.col || SKILL_COLS[i % SKILL_COLS.length],
     theme: THEMES[s.theme] ? s.theme : d.theme || 'dawn',
-    icon: s.icon || d.icon || '',
+    icon: String(s.icon || d.icon || '').slice(0, 12),
     summit: String(s.summit || d.summit || '').slice(0, 160),
     about: String(s.about == null ? d.about || '' : s.about).slice(0, 1500),
     notes: String(s.notes == null ? d.notes || '' : s.notes).slice(0, 1500),

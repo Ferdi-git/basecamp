@@ -19,6 +19,7 @@ SETTINGS_TABS.push({
     <div class="field" style="margin:0"><span>Window theme</span><select data-sf="theme">${Object.entries(THEMES)
       .map(([k, v]) => `<option value="${k}" ${s.theme === k ? 'selected' : ''}>${v}</option>`)
       .join('')}</select></div></div>
+    <div class="field"><span>Icon</span><div class="icpick">${['none'].concat(s.icon === '42' ? ['42'] : [], SKILL_ICONS).map(k => `<button data-icon="${k}" aria-pressed="${k === 'none' ? !s.icon : s.icon === k}" aria-label="${k === 'none' ? 'First letter' : 'Icon ' + k}" title="${k === 'none' ? 'First letter' : k}">${k === 'none' ? esc((s.name || '?').trim().charAt(0).toUpperCase() || '?') : k === '42' ? '42' : ICONS[k]}</button>`).join('')}<input data-emo value="${esc(/^e:/.test(s.icon || '') ? s.icon.slice(2) : '')}" maxlength="4" placeholder="Emoji" aria-label="Or an emoji or 1 to 2 letters" title="Or an emoji, or 1 to 2 letters"></div></div>
     <div class="field" style="margin-bottom:4px"><span>Camps, in order</span><small>Size sets the metres: S ${SIZE_M.S}, M ${SIZE_M.M}, L ${SIZE_M.L}. A big milestone adds ${MS_BONUS} m and puts an obstacle on the mountain. Deleting a camp deletes its progress.</small></div>
     <div class="edl">${s.camps.map((c, i) => `<div class="ed${isDone(s.id, c.id) ? ' isdone' : ''}" data-ci="${i}"><span class="num">${i + 1}</span><input class="en" data-cf="n" value="${esc(c.n)}" maxlength="80" aria-label="Camp ${i + 1} name" placeholder="Camp name"><input class="ew" data-cf="w" value="${esc(c.w)}" maxlength="240" aria-label="Camp ${i + 1} done when" placeholder="Done when…"><select data-cf="z" aria-label="Camp ${i + 1} size">${['S', 'M', 'L'].map(z => `<option ${c.z === z ? 'selected' : ''}>${z}</option>`).join('')}</select><button class="msb" data-ms aria-pressed="${!!c.ms}" title="Big milestone">Milestone</button><span class="tools"><button data-mv="-1" aria-label="Move camp ${i + 1} up" ${i ? '' : 'disabled'}>&uarr;</button><button data-mv="1" aria-label="Move camp ${i + 1} down" ${i < s.camps.length - 1 ? '' : 'disabled'}>&darr;</button><button data-delc aria-label="Delete camp ${i + 1}" ${s.camps.length > 1 ? '' : 'disabled'}>&times;</button></span></div>`).join('')}</div>
     <div class="row"><button class="ghost" data-addcamp>+ Add camp</button><span style="margin-left:auto"></span>${d.length > 1 ? `<button class="danger${MODAL.armed.delskill ? ' armed' : ''}" data-delskill>${MODAL.armed.delskill ? 'Click again to remove ' + esc(s.name) : 'Remove this skill'}</button>` : ''}</div>`;
@@ -57,6 +58,11 @@ SETTINGS_TABS.push({
         i.focus();
         i.select();
       }
+      return;
+    }
+    if (d.icon && s) {
+      s.icon = d.icon === 'none' ? '' : d.icon;
+      renderModal();
       return;
     }
     if (d.col && s) {
@@ -108,7 +114,12 @@ SETTINGS_TABS.push({
   input(t, d, e) {
     if (importInput(t, d)) return true;
     const s = MODAL.draft && MODAL.draft.find(x => x.id === MODAL.rsel);
-    if (d.sf && s) {
+    if ('emo' in d && s) {
+      const v = t.value.trim();
+      s.icon = v ? 'e:' + v : '';
+      const on = $('sheet').querySelectorAll('.icpick [data-icon]');
+      on.forEach(b => b.setAttribute('aria-pressed', String(!v && b.dataset.icon === 'none')));
+    } else if (d.sf && s) {
       s[d.sf] = t.value;
       if (d.sf === 'name') {
         const seg = $('sheet').querySelector(`[data-rsel="${CSS.escape(s.id)}"]`);

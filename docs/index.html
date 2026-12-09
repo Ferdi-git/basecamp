@@ -379,6 +379,12 @@ details.sync textarea{min-height:170px}
 .backup{width:100%;min-height:160px;font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px}
 .okmsg{color:#2fae74;font-size:13px}
 .errmsg{color:#e0484d;font-size:13px}
+.icpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.icpick button{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;padding:0;font:700 12px Unbounded,sans-serif}
+.icpick button svg{width:19px;height:19px}
+.icpick button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);color:var(--acc)}
+.icpick input{width:84px;height:38px;border-radius:11px;text-align:center;font-size:18px}
+.ic .emo{font:400 18px/1 system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif}
 
 /* animations */
 .pulse{animation:p 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -486,6 +492,43 @@ details.sync textarea{min-height:170px}
 .sibox .links{display:flex;justify-content:space-between;gap:10px;margin:0}
 .sibox p.errmsg,.sibox p.okmsg{margin:0}
 
+/* ---------- Phone: compact skills row, bottom tab bar (web app only) ---------- */
+.tabbar{display:none}
+@media(max-width:760px){
+  .top #wall,.top #help,.top #gear{display:none}
+  .chip span{display:inline}
+  .side{padding:8px 12px;gap:8px}
+  .sk{width:auto;min-width:132px;max-width:200px;padding:8px 10px;grid-template-columns:28px minmax(0,1fr);gap:0 8px;border-radius:12px}
+  .sk .ic{width:28px;height:28px;border-radius:9px;font-size:11px}
+  .sk .ic svg{width:16px;height:16px}
+  .sk b{font-size:14px}
+  .sk small{font-size:11.5px}
+  .sk .idle{display:none}
+  .sk .pb{margin-top:4px;height:3px}
+  .main{padding:10px 12px calc(84px + env(safe-area-inset-bottom));gap:12px}
+  .alt{font-size:34px}
+  .sub{font-size:13.5px;margin-top:4px}
+  .main>.log10{display:none}
+  .fig{height:max(340px,52vh)}
+  #atm{display:none}
+  .toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;justify-content:space-around;align-items:flex-end;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mut);font-size:11px;font-weight:600;padding:6px 2px;min-height:52px;border-radius:12px}
+  .tabbar button svg{width:22px;height:22px}
+  .tabbar button[aria-current=true]{color:var(--ink)}
+  .tabbar .tblog{flex:0 0 auto;width:64px;height:64px;margin-top:-22px;border-radius:50%;background:var(--acc);color:var(--on-acc,#111);justify-content:center;box-shadow:var(--shadow);font:700 13px Unbounded,sans-serif;gap:0}
+  .tabbar .tblog small{font:600 10px Inter,sans-serif;opacity:.85}
+  .tabbar .tblog:disabled{opacity:.5}
+}
+
+/* ---------- Lighter on battery and school computers (web app) ----------
+   The scenery stays still (clouds, mist, light rays, stars, wind, birds, lightning); only falling leaves, snow or
+   rain and your own marker move. No blur behind panels. */
+.drift,.wdrift,.slow2,.shimmer,.gust,.frost,.twinkle,.sway,.fly{animation:none!important}
+.flash{display:none}
+:root{--glass:color-mix(in srgb,var(--panel) 96%,transparent)}
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e1425">
@@ -549,8 +592,8 @@ details.sync textarea{min-height:170px}
    The artifact gets window.claude.use('db' | 'user' | 'assets') from Claude. The web app gives the page the same
    three things, backed by the Supabase project in BC_CFG (src/web/config.json), so the rest of the code is unchanged:
    - user:   sign-in with email and password (SB.showSignIn); the session renews itself.
-   - db:     one row per document in public.docs (user_id, name, data). onSnapshot reads them all, then again when the
-             page comes back into view, when the network returns and every minute.
+   - db:     one row per document in public.docs (user_id, name, data). onSnapshot reads them all, then, when the page comes
+             back into view, the network returns or every 90 s, checks dates and fetches only what changed.
    - assets: uploads go to the public "showcase" bucket under <user id>/<random name>; SB.assetUrl shows them.
    Offline: the last documents are kept in this browser, and changes wait in an outbox (also kept) until they are sent. */
 window.BC_WEB = true;
@@ -841,7 +884,7 @@ const SB = {
     this.onPending && this.onPending(this.pending());
   },
   cache(docs) {
-    if (this.sess) this.keep(this.CK + this.sess.uid, { docs, at: Date.now() });
+    if (this.sess) this.keep(this.CK + this.sess.uid, { docs, at: Date.now(), ver: this.ver || {} });
   },
   async send(name) {
     if (!(name in this.box)) return;
@@ -909,13 +952,32 @@ const SB = {
           await this.flushAll();
           const seq = this.wseq;
           try {
-            const r = await this.api('/rest/v1/docs?select=name,data');
-            if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error', status: r.status };
-            const rows = await r.json();
+            /* cheap check first (names and dates only); then fetch only the documents that changed */
+            const r0 = await this.api('/rest/v1/docs?select=name,updated_at');
+            if (!r0.ok) throw { code: r0.status >= 500 ? 'unavailable' : 'error', status: r0.status };
+            const heads = await r0.json();
+            const prev = this.load(this.CK + this.sess.uid) || { docs: {}, at: 0, ver: {} };
+            const ver = {},
+              want = [];
+            for (const h of heads) {
+              if (!h || !h.name) continue;
+              ver[h.name] = h.updated_at;
+              if (!loaded || !(prev.ver && prev.ver[h.name] === h.updated_at && h.name in prev.docs)) want.push(h.name);
+            }
+            let rows = [];
+            if (want.length) {
+              const q = want.length === heads.length ? '' : '&name=in.(' + want.map(n => '"' + n.replace(/"/g, '') + '"').join(',') + ')';
+              const r = await this.api('/rest/v1/docs?select=name,data' + q);
+              if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error', status: r.status };
+              rows = await r.json();
+            }
             if (seq !== this.wseq) return void (retry = setTimeout(pull, 400)); // a change went out meanwhile
+            if (loaded && !want.length && Object.keys(prev.docs).every(n => n in ver)) return; // nothing new
             const docs = {};
+            for (const n of Object.keys(ver)) if (n in prev.docs && !want.includes(n)) docs[n] = prev.docs[n];
             for (const x of rows) if (x && x.name && x.data && typeof x.data === 'object') docs[x.name] = x.data;
             for (const [n, v] of Object.entries(this.box)) v === null ? delete docs[n] : (docs[n] = v);
+            this.ver = ver;
             this.cache(docs);
             loaded = true;
             alive && cb(snap(docs, false));
@@ -934,7 +996,7 @@ const SB = {
         const onVis = () => document.visibilityState === 'visible' && pull();
         document.addEventListener('visibilitychange', onVis);
         window.addEventListener('online', pull);
-        const tick = setInterval(() => document.visibilityState === 'visible' && pull(), 60000);
+        const tick = setInterval(() => document.visibilityState === 'visible' && pull(), 90000);
         pull();
         return () => {
           alive = false;
@@ -1443,7 +1505,7 @@ function normSkill(s, i) {
     name: String(s.name || d.name || 'Skill').slice(0, 24),
     col: /^#[0-9a-f]{6}$/i.test(s.col) ? s.col : d.col || SKILL_COLS[i % SKILL_COLS.length],
     theme: THEMES[s.theme] ? s.theme : d.theme || 'dawn',
-    icon: s.icon || d.icon || '',
+    icon: String(s.icon || d.icon || '').slice(0, 12),
     summit: String(s.summit || d.summit || '').slice(0, 160),
     about: String(s.about == null ? d.about || '' : s.about).slice(0, 1500),
     notes: String(s.notes == null ? d.notes || '' : s.notes).slice(0, 1500),
@@ -2954,9 +3016,39 @@ const ICONS = {
   up: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6-6 6 6"/></svg>',
   flag: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 21V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M7 4h11l-2.5 4L18 12H7z" fill="currentColor"/></svg>',
 };
+/* icons a skill can pick in Settings, Routes (plus cube, orbit, egg, peak above, an emoji or a few letters) */
+const SKILL_ICONS = ['peak', 'cube', 'orbit', 'egg', 'code', 'terminal', 'chip', 'book', 'pen', 'music', 'mic', 'palette', 'camera', 'film', 'gamepad', 'globe', 'flask', 'chart', 'dumbbell', 'heart', 'leaf', 'rocket', 'star', 'trophy'];
+{
+  const g = d =>
+    `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1" fill="currentColor" stroke="none"/>`;
+  Object.assign(ICONS, {
+    code: g('<path d="M7 6 3 10l4 4M13 6l4 4-4 4M11 4.5 9 15.5"/>'),
+    terminal: g('<rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M6 8.5 8.5 10.5 6 12.5M10 13h4"/>'),
+    chip: g('<rect x="5.5" y="5.5" width="9" height="9" rx="1.5"/><path d="M8 2.5v3M12 2.5v3M8 14.5v3M12 14.5v3M2.5 8h3M2.5 12h3M14.5 8h3M14.5 12h3"/>'),
+    book: g('<path d="M3 4.5c2.5-1 5-1 7 .5v11c-2-1.5-4.5-1.5-7-.5ZM17 4.5c-2.5-1-5-1-7 .5v11c2-1.5 4.5-1.5 7-.5Z"/>'),
+    pen: g('<path d="M13.5 3.5 16.5 6.5 7 16H4v-3ZM11.5 5.5l3 3"/>'),
+    music: g('<path d="M8 15V4.5l9-2V13"/><circle cx="5.8" cy="15" r="2.2"/><circle cx="14.8" cy="13" r="2.2"/>'),
+    mic: g('<rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/>'),
+    palette: g('<path d="M10 2.5a7.5 7.5 0 0 0 0 15c1.2 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2h1.6a3.3 3.3 0 0 0 3.3-3.3C17.5 5.6 14.1 2.5 10 2.5Z"/>' + dot(6.5, 9) + dot(9.5, 6) + dot(13.2, 7.3)),
+    camera: g('<path d="M3 6.5h3l1.5-2h5l1.5 2h3v9.5H3Z"/><circle cx="10" cy="11" r="3"/>'),
+    film: g('<rect x="3" y="3.5" width="14" height="13" rx="2"/><path d="M7 3.5v13M13 3.5v13M3 7.5h4M3 12.5h4M13 7.5h4M13 12.5h4"/>'),
+    gamepad: g('<path d="M5.5 6.5h9a3.5 3.5 0 0 1 3.4 4.3l-.7 3a2 2 0 0 1-3.4.9L12 13H8l-1.8 1.7a2 2 0 0 1-3.4-.9l-.7-3A3.5 3.5 0 0 1 5.5 6.5Z"/><path d="M6.5 9v2.5M5.25 10.25h2.5"/>' + dot(13.5, 10)),
+    globe: g('<circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.2 3 4.7 3 7.5s-.8 5.3-3 7.5c-2.2-2.2-3-4.7-3-7.5s.8-5.3 3-7.5Z"/>'),
+    flask: g('<path d="M8 2.5h4M8.5 2.5v5L4 15.5a1.4 1.4 0 0 0 1.2 2h9.6a1.4 1.4 0 0 0 1.2-2L11.5 7.5v-5M6 12h8"/>'),
+    chart: g('<path d="M3 17h14M5.5 14v-4M10 14V6M14.5 14V9"/>'),
+    dumbbell: g('<path d="M2.5 10h15M5 6.5v7M7.5 5v10M12.5 5v10M15 6.5v7"/>'),
+    heart: g('<path d="M10 16.5S3 12.4 3 7.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 7 1.6c0 4.8-7 8.9-7 8.9Z"/>'),
+    leaf: g('<path d="M4 16c0-7 4.5-11.5 12.5-12-.5 8-5 12.5-12 12ZM4 16l6-6"/>'),
+    rocket: g('<path d="M10 2.5c3 2 4.5 5 4.5 8.5l-2 2.5h-5l-2-2.5C5.5 7.5 7 4.5 10 2.5Z"/><circle cx="10" cy="8" r="1.5"/><path d="M7.5 13.5 6 17l2.5-1.2M12.5 13.5 14 17l-2.5-1.2"/>'),
+    star: g('<path d="m10 2.8 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7Z"/>'),
+    trophy: g('<path d="M6 3.5h8v4a4 4 0 0 1-8 0ZM6 5H3.5a2.5 2.5 0 0 0 2.7 3M14 5h2.5a2.5 2.5 0 0 1-2.7 3M10 11.5V15M7 17h6"/>'),
+  });
+}
 function iconHtml(s) {
   if (!s) return ICONS.peak;
   if (s.icon === '42') return '42';
+  if (/^e:./.test(s.icon || '')) return `<span class="emo">${esc(s.icon.slice(2))}</span>`;
   if (ICONS[s.icon] && s.icon !== 'flame' && s.icon !== 'up') return ICONS[s.icon];
   return esc((s.name || '?').trim().charAt(0).toUpperCase() || '?');
 }
@@ -4811,7 +4903,7 @@ Skill or project: ${skill}
 ${goal ? `My big goal (the summit): ${goal}\n` : ''}${now ? `Where I am now: ${now}\n` : ''}
 If something important is unclear, ask me up to 3 short questions first. Otherwise, or once I have answered, reply with ONLY one JSON code block in exactly this shape, in my language:
 
-{"basecamp":1,"skill":"short name, max 24 characters","summit":"the big goal, one sentence",
+{"basecamp":1,"skill":"short name, max 24 characters","summit":"the big goal, one sentence","icon":"one of: ${SKILL_ICONS.join(', ')}",
  "stages":[{"name":"stage name, max 40 characters",
    "camps":[{"n":"camp name, max 60 characters","w":"done when: one concrete, checkable sentence","z":"S","steps":["first small action","second small action"]}],
    "milestone":{"n":"a concrete project that proves the stage","w":"done when …","z":"L","steps":["…"]}}]}
@@ -4866,7 +4958,7 @@ function parseRoute(text) {
       if (x) camps.push(x);
     }
   if (!camps.length) return null;
-  return { skill: str(j.skill || j.name, 24), summit: str(j.summit || j.goal, 160), camps };
+  return { skill: str(j.skill || j.name, 24), summit: str(j.summit || j.goal, 160), icon: SKILL_ICONS.includes(j.icon) ? j.icon : '', camps };
 }
 /* put a parsed route into the draft; returns the skill it went to */
 function applyImport(r, to) {
@@ -4886,6 +4978,7 @@ function applyImport(r, to) {
     s.camps = camps;
     if (r.summit) s.summit = r.summit;
     if (r.skill) s.name = r.skill;
+    if (r.icon) s.icon = r.icon;
     target = s;
   } else {
     const used = new Set(draft.map(x => x.col));
@@ -4894,7 +4987,7 @@ function applyImport(r, to) {
       name: r.skill || (MODAL.imp.skill || '').trim().slice(0, 24) || 'New skill',
       col: SKILL_COLS.find(c => !used.has(c)) || SKILL_COLS[draft.length % SKILL_COLS.length],
       theme: Object.keys(THEMES).find(k => !draft.some(x => x.theme === k)) || 'dawndark',
-      icon: '',
+      icon: r.icon,
       summit: r.summit || (MODAL.imp.goal || '').trim().slice(0, 160),
       about: '',
       notes: '',
@@ -5034,6 +5127,7 @@ SETTINGS_TABS.push({
     <div class="field" style="margin:0"><span>Window theme</span><select data-sf="theme">${Object.entries(THEMES)
       .map(([k, v]) => `<option value="${k}" ${s.theme === k ? 'selected' : ''}>${v}</option>`)
       .join('')}</select></div></div>
+    <div class="field"><span>Icon</span><div class="icpick">${['none'].concat(s.icon === '42' ? ['42'] : [], SKILL_ICONS).map(k => `<button data-icon="${k}" aria-pressed="${k === 'none' ? !s.icon : s.icon === k}" aria-label="${k === 'none' ? 'First letter' : 'Icon ' + k}" title="${k === 'none' ? 'First letter' : k}">${k === 'none' ? esc((s.name || '?').trim().charAt(0).toUpperCase() || '?') : k === '42' ? '42' : ICONS[k]}</button>`).join('')}<input data-emo value="${esc(/^e:/.test(s.icon || '') ? s.icon.slice(2) : '')}" maxlength="4" placeholder="Emoji" aria-label="Or an emoji or 1 to 2 letters" title="Or an emoji, or 1 to 2 letters"></div></div>
     <div class="field" style="margin-bottom:4px"><span>Camps, in order</span><small>Size sets the metres: S ${SIZE_M.S}, M ${SIZE_M.M}, L ${SIZE_M.L}. A big milestone adds ${MS_BONUS} m and puts an obstacle on the mountain. Deleting a camp deletes its progress.</small></div>
     <div class="edl">${s.camps.map((c, i) => `<div class="ed${isDone(s.id, c.id) ? ' isdone' : ''}" data-ci="${i}"><span class="num">${i + 1}</span><input class="en" data-cf="n" value="${esc(c.n)}" maxlength="80" aria-label="Camp ${i + 1} name" placeholder="Camp name"><input class="ew" data-cf="w" value="${esc(c.w)}" maxlength="240" aria-label="Camp ${i + 1} done when" placeholder="Done when…"><select data-cf="z" aria-label="Camp ${i + 1} size">${['S', 'M', 'L'].map(z => `<option ${c.z === z ? 'selected' : ''}>${z}</option>`).join('')}</select><button class="msb" data-ms aria-pressed="${!!c.ms}" title="Big milestone">Milestone</button><span class="tools"><button data-mv="-1" aria-label="Move camp ${i + 1} up" ${i ? '' : 'disabled'}>&uarr;</button><button data-mv="1" aria-label="Move camp ${i + 1} down" ${i < s.camps.length - 1 ? '' : 'disabled'}>&darr;</button><button data-delc aria-label="Delete camp ${i + 1}" ${s.camps.length > 1 ? '' : 'disabled'}>&times;</button></span></div>`).join('')}</div>
     <div class="row"><button class="ghost" data-addcamp>+ Add camp</button><span style="margin-left:auto"></span>${d.length > 1 ? `<button class="danger${MODAL.armed.delskill ? ' armed' : ''}" data-delskill>${MODAL.armed.delskill ? 'Click again to remove ' + esc(s.name) : 'Remove this skill'}</button>` : ''}</div>`;
@@ -5072,6 +5166,11 @@ SETTINGS_TABS.push({
         i.focus();
         i.select();
       }
+      return;
+    }
+    if (d.icon && s) {
+      s.icon = d.icon === 'none' ? '' : d.icon;
+      renderModal();
       return;
     }
     if (d.col && s) {
@@ -5123,7 +5222,12 @@ SETTINGS_TABS.push({
   input(t, d, e) {
     if (importInput(t, d)) return true;
     const s = MODAL.draft && MODAL.draft.find(x => x.id === MODAL.rsel);
-    if (d.sf && s) {
+    if ('emo' in d && s) {
+      const v = t.value.trim();
+      s.icon = v ? 'e:' + v : '';
+      const on = $('sheet').querySelectorAll('.icpick [data-icon]');
+      on.forEach(b => b.setAttribute('aria-pressed', String(!v && b.dataset.icon === 'none')));
+    } else if (d.sf && s) {
       s[d.sf] = t.value;
       if (d.sf === 'name') {
         const seg = $('sheet').querySelector(`[data-rsel="${CSS.escape(s.id)}"]`);
@@ -5802,6 +5906,40 @@ $('sheet').addEventListener('submit', e => {
   const t = currentTab();
   if (t && t.submit) t.submit(f);
 });
+/* phone: a tab bar at the bottom (mountain, route, log a session, showcase, settings) */
+{
+  const g = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const bar = document.createElement('nav');
+  bar.className = 'tabbar';
+  bar.setAttribute('aria-label', 'Sections');
+  bar.innerHTML =
+    `<button data-tb="mtn">${ICONS.peak}<span>Mountain</span></button>` +
+    `<button data-tb="route">${g('<path d="M5 3.5h10M5 10h10M5 16.5h10"/><circle cx="2.5" cy="3.5" r=".6" fill="currentColor"/><circle cx="2.5" cy="10" r=".6" fill="currentColor"/><circle cx="2.5" cy="16.5" r=".6" fill="currentColor"/>')}<span>Route</span></button>` +
+    `<button data-tb="log" class="tblog" aria-label="Log a work session, plus ${SESSION_M} metres">+${SESSION_M}<small>m</small></button>` +
+    `<button data-tb="wall">${g('<rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="m4.5 14 4-4.5 3 3 2-2 2.5 3"/>')}<span>Showcase</span></button>` +
+    `<button data-tb="gear">${g('<path d="M8.6 2h2.8l.5 2.3 1.6.9 2.2-.8 1.4 2.4-1.7 1.6v1.8l1.7 1.6-1.4 2.4-2.2-.8-1.6.9-.5 2.3H8.6l-.5-2.3-1.6-.9-2.2.8-1.4-2.4 1.7-1.6V8.4L2.9 6.8l1.4-2.4 2.2.8 1.6-.9Z"/><circle cx="10" cy="10" r="2.6"/>')}<span>Settings</span></button>`;
+  document.body.appendChild(bar);
+  const top = el => {
+    const y = el.getBoundingClientRect().top + window.scrollY - 8;
+    scrollTo({ top: Math.max(0, y), behavior: reduced() ? 'auto' : 'smooth' });
+  };
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-tb]');
+    if (!b) return;
+    const t = b.dataset.tb;
+    if (t === 'mtn') top($('side'));
+    else if (t === 'route') top($('route'));
+    else if (t === 'wall') openWall();
+    else if (t === 'gear') openModal('settings');
+    else if (t === 'log') {
+      if (sk(UI.sel)) logSession(UI.sel);
+      else {
+        top($('side'));
+        toast('Pick a skill first, then log your session.');
+      }
+    }
+  });
+}
 
 })();
 </script>

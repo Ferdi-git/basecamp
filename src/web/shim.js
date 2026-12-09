@@ -2,8 +2,8 @@
    The artifact gets window.claude.use('db' | 'user' | 'assets') from Claude. The web app gives the page the same
    three things, backed by the Supabase project in BC_CFG (src/web/config.json), so the rest of the code is unchanged:
    - user:   sign-in with email and password (SB.showSignIn); the session renews itself.
-   - db:     one row per document in public.docs (user_id, name, data). onSnapshot reads them all, then again when the
-             page comes back into view, when the network returns and every minute.
+   - db:     one row per document in public.docs (user_id, name, data). onSnapshot reads them all, then, when the page comes
+             back into view, the network returns or every 90 s, checks dates and fetches only what changed.
    - assets: uploads go to the public "showcase" bucket under <user id>/<random name>; SB.assetUrl shows them.
    Offline: the last documents are kept in this browser, and changes wait in an outbox (also kept) until they are sent. */
 window.BC_WEB = true;
@@ -294,7 +294,7 @@ const SB = {
     this.onPending && this.onPending(this.pending());
   },
   cache(docs) {
-    if (this.sess) this.keep(this.CK + this.sess.uid, { docs, at: Date.now() });
+    if (this.sess) this.keep(this.CK + this.sess.uid, { docs, at: Date.now(), ver: this.ver || {} });
   },
   async send(name) {
     if (!(name in this.box)) return;
@@ -362,13 +362,32 @@ const SB = {
           await this.flushAll();
           const seq = this.wseq;
           try {
-            const r = await this.api('/rest/v1/docs?select=name,data');
-            if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error', status: r.status };
-            const rows = await r.json();
+            /* cheap check first (names and dates only); then fetch only the documents that changed */
+            const r0 = await this.api('/rest/v1/docs?select=name,updated_at');
+            if (!r0.ok) throw { code: r0.status >= 500 ? 'unavailable' : 'error', status: r0.status };
+            const heads = await r0.json();
+            const prev = this.load(this.CK + this.sess.uid) || { docs: {}, at: 0, ver: {} };
+            const ver = {},
+              want = [];
+            for (const h of heads) {
+              if (!h || !h.name) continue;
+              ver[h.name] = h.updated_at;
+              if (!loaded || !(prev.ver && prev.ver[h.name] === h.updated_at && h.name in prev.docs)) want.push(h.name);
+            }
+            let rows = [];
+            if (want.length) {
+              const q = want.length === heads.length ? '' : '&name=in.(' + want.map(n => '"' + n.replace(/"/g, '') + '"').join(',') + ')';
+              const r = await this.api('/rest/v1/docs?select=name,data' + q);
+              if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error', status: r.status };
+              rows = await r.json();
+            }
             if (seq !== this.wseq) return void (retry = setTimeout(pull, 400)); // a change went out meanwhile
+            if (loaded && !want.length && Object.keys(prev.docs).every(n => n in ver)) return; // nothing new
             const docs = {};
+            for (const n of Object.keys(ver)) if (n in prev.docs && !want.includes(n)) docs[n] = prev.docs[n];
             for (const x of rows) if (x && x.name && x.data && typeof x.data === 'object') docs[x.name] = x.data;
             for (const [n, v] of Object.entries(this.box)) v === null ? delete docs[n] : (docs[n] = v);
+            this.ver = ver;
             this.cache(docs);
             loaded = true;
             alive && cb(snap(docs, false));
@@ -387,7 +406,7 @@ const SB = {
         const onVis = () => document.visibilityState === 'visible' && pull();
         document.addEventListener('visibilitychange', onVis);
         window.addEventListener('online', pull);
-        const tick = setInterval(() => document.visibilityState === 'visible' && pull(), 60000);
+        const tick = setInterval(() => document.visibilityState === 'visible' && pull(), 90000);
         pull();
         return () => {
           alive = false;

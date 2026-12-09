@@ -11,7 +11,7 @@ fs.mkdirSync(shots, { recursive: true });
 
 /* ---- fake Supabase ---- */
 const UID = '11111111-2222-3333-4444-555555555555';
-const db = {}, files = {}, calls = [];
+const db = {}, dbAt = {}, files = {}, calls = [];
 let down = false, tokenN = 0;
 const users = {};
 const jwt = () => 'h.' + Buffer.from(JSON.stringify({ sub: UID, email: 'me@test.dev' })).toString('base64url') + '.s' + ++tokenN;
@@ -31,8 +31,14 @@ async function fake(route) {
   if (p === '/auth/v1/logout') return route.fulfill({ status: 204 });
   if (p === '/rest/v1/docs') {
     if (!authed()) return json(401, {});
-    if (m === 'GET') return json(200, Object.entries(db).map(([name, data]) => ({ name, data })));
-    if (m === 'POST') { for (const row of JSON.parse(r.postData())) { if (row.user_id !== UID) return json(403, {}); db[row.name] = row.data; } return route.fulfill({ status: 201 }); }
+    if (m === 'GET') {
+      const sel = u.searchParams.get('select'), inn = u.searchParams.get('name');
+      calls.push('GET ' + sel + (inn ? ' ' + inn : ''));
+      if (sel === 'name,updated_at') return json(200, Object.keys(db).map(name => ({ name, updated_at: dbAt[name] })));
+      const only = inn ? JSON.parse('[' + inn.replace(/^in\.\(|\)$/g, '') + ']') : null;
+      return json(200, Object.entries(db).filter(([n]) => !only || only.includes(n)).map(([name, data]) => ({ name, data })));
+    }
+    if (m === 'POST') { for (const row of JSON.parse(r.postData())) { if (row.user_id !== UID) return json(403, {}); db[row.name] = row.data; dbAt[row.name] = row.updated_at; } return route.fulfill({ status: 201 }); }
     if (m === 'DELETE') { delete db[u.searchParams.get('name').replace(/^eq\./, '')]; return route.fulfill({ status: 204 }); }
   }
   if (p.startsWith('/storage/v1/object/public/showcase/')) {
@@ -114,6 +120,14 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!(await p.$('#signin')), 'still signed in after reload');
   check(await p.evaluate(([s, c]) => JSON.stringify(window.__bc.P()).includes(s + '~' + c), [sid, cid]), 'progress loaded back');
 
+  /* 3b. a change made on another device arrives, fetched alone */
+  db.settings = Object.assign({}, db.settings, { idle: 9 }); dbAt.settings = new Date(Date.now() + 5000).toISOString();
+  calls.length = 0;
+  await p.evaluate(() => window.dispatchEvent(new Event('online')));
+  await p.waitForTimeout(900);
+  check(await p.evaluate(() => window.__bc.Store.get('settings').idle) === 9, 'change from another device shows up');
+  check(calls.some(c => c === 'GET name,data in.("settings")') && !calls.some(c => c === 'GET name,data'), 'only the changed document is fetched');
+
   /* 4. offline: kept in the outbox, sent when back */
   down = true;
   await p.click('#log10');
@@ -158,7 +172,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.click('#sheet [data-impopen]');
   await p.fill('#sheet [data-imp=skill]', 'Guitar');
   check((await p.inputValue('#imp-prompt')).includes('Skill or project: Guitar'), 'prompt follows the form');
-  const answer = 'Sure! Here is your route:\n```json\n' + JSON.stringify({ basecamp: 1, skill: 'Guitar', summit: 'Play a full song', stages: [
+  const answer = 'Sure! Here is your route:\n```json\n' + JSON.stringify({ basecamp: 1, skill: 'Guitar', summit: 'Play a full song', icon: 'music', stages: [
     { name: 'Basics', camps: [{ n: 'Hold the guitar', w: 'Posture feels natural', z: 'S', steps: ['Watch a posture video', 'Practise 10 minutes'] }, { n: 'First chords', w: 'G, C, D clean', z: 'M', steps: ['Learn G', 'Learn C', 'Learn D'] }], milestone: { n: 'First song', w: 'Play Knockin on Heaven\'s Door', z: 'L', steps: ['Learn the pattern'] } },
     { name: 'Rhythm', camps: [{ n: 'Strumming', w: 'Four patterns', z: 'M' }], milestone: { n: 'Play with a friend', w: 'One full song together', z: 'M' } }] }) + '\n```\nGood luck!';
   await p.fill('#sheet [data-imp=ans]', answer);
@@ -168,7 +182,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.click('#sheet [data-saveroute]');
   await p.waitForTimeout(1200);
   const gs = db.roadmap && db.roadmap.skills.find(x => x.name === 'Guitar');
-  check(!!gs && gs.camps.length === 5 && gs.camps.filter(c => c.ms).length === 2 && gs.camps[2].stg === 'Basics', 'route saved with stages');
+  check(!!gs && gs.icon === 'music' && gs.camps.length === 5 && gs.camps.filter(c => c.ms).length === 2 && gs.camps[2].stg === 'Basics', 'route saved with stages');
   check(!!gs && !!db.steps && Object.keys(db.steps.by).filter(k => k.startsWith(gs.id + '~')).length === 3, 'imported steps saved');
   await p.click('#sheet [data-tab=general]');
   await p.selectOption('#sheet [data-home]', 'ocean');

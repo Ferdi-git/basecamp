@@ -16,7 +16,7 @@ Skill or project: ${skill}
 ${goal ? `My big goal (the summit): ${goal}\n` : ''}${now ? `Where I am now: ${now}\n` : ''}
 If something important is unclear, ask me up to 3 short questions first. Otherwise, or once I have answered, reply with ONLY one JSON code block in exactly this shape, in my language:
 
-{"basecamp":1,"skill":"short name, max 24 characters","summit":"the big goal, one sentence",
+{"basecamp":1,"skill":"short name, max 24 characters","summit":"the big goal, one sentence","icon":"one of: ${SKILL_ICONS.join(', ')}",
  "stages":[{"name":"stage name, max 40 characters",
    "camps":[{"n":"camp name, max 60 characters","w":"done when: one concrete, checkable sentence","z":"S","steps":["first small action","second small action"]}],
    "milestone":{"n":"a concrete project that proves the stage","w":"done when …","z":"L","steps":["…"]}}]}
@@ -71,7 +71,7 @@ function parseRoute(text) {
       if (x) camps.push(x);
     }
   if (!camps.length) return null;
-  return { skill: str(j.skill || j.name, 24), summit: str(j.summit || j.goal, 160), camps };
+  return { skill: str(j.skill || j.name, 24), summit: str(j.summit || j.goal, 160), icon: SKILL_ICONS.includes(j.icon) ? j.icon : '', camps };
 }
 /* put a parsed route into the draft; returns the skill it went to */
 function applyImport(r, to) {
@@ -91,6 +91,7 @@ function applyImport(r, to) {
     s.camps = camps;
     if (r.summit) s.summit = r.summit;
     if (r.skill) s.name = r.skill;
+    if (r.icon) s.icon = r.icon;
     target = s;
   } else {
     const used = new Set(draft.map(x => x.col));
@@ -99,7 +100,7 @@ function applyImport(r, to) {
       name: r.skill || (MODAL.imp.skill || '').trim().slice(0, 24) || 'New skill',
       col: SKILL_COLS.find(c => !used.has(c)) || SKILL_COLS[draft.length % SKILL_COLS.length],
       theme: Object.keys(THEMES).find(k => !draft.some(x => x.theme === k)) || 'dawndark',
-      icon: '',
+      icon: r.icon,
       summit: r.summit || (MODAL.imp.goal || '').trim().slice(0, 160),
       about: '',
       notes: '',
