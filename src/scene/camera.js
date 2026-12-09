@@ -56,7 +56,7 @@ function geom(W, H) {
     tx,
     hill,
     pt: a => {
-      const f = Math.min(1, Math.max(0, a / SUM));
+      const f = Math.min(1, Math.max(0, a / VSUM()));
       return [tx(f), y(f)];
     },
   };
@@ -89,7 +89,7 @@ function target(mode) {
     s0 = H / GH,
     sd = sideW();
   if (mode === 'near') {
-    const p = g.pt(SC.preview >= 0 ? (SUM * (SC.preview + 0.45)) / 5 : shown());
+    const p = g.pt(SC.preview >= 0 ? (VSUM() * (SC.preview + 0.45)) / 5 : vAlt(P()));
     const k = W < 520 ? 2.7 : 3.2;
     return { k, c: [p[0] + (sd * 0.25) / (k * s0), p[1] - (GH * 0.13) / k] };
   }

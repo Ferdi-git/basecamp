@@ -22,19 +22,20 @@ function renderCard() {
       b = blockOf(p),
       bl = b && b.key === o.key,
       lim = LIMIT();
-    const why = bl
+    const why = (vSkill() ? 'On the Basecamp mountain: ' : '') + (bl
       ? `It blocks you: ${esc(s.name)} has gone ${plural(l, 'day')} without a climb. A ${esc(s.name)} session or a new ${esc(s.name)} camp gets you through. ${fmt(totalOf(p) - o.h)} m are banked behind it.`
       : p.passed[o.key]
         ? 'Passed.'
-        : `It lets you through if its milestone is done or you've climbed ${esc(s.name)} in the last ${lim} days. Right now: ${p.last[o.s] ? ago(p.last[o.s]) : 'no climb yet'}, so it would ${!md && l >= lim ? 'block you' : 'let you through'}.`;
-    h = `<p class="ck">Obstacle tied to a ${esc(s.name)} milestone</p><h3>${esc(o.name)}, ${fmt(o.h)} m</h3><p>Milestone: ${esc(cp ? cp.n : '')}${md ? ', done' : ''}.</p><p>${why}</p><div class="acts"><button class="go" data-a="goto" data-s="${esc(o.s)}">Open ${esc(s.name)}</button>${back}</div>`;
+        : `It lets you through if its milestone is done or you've climbed ${esc(s.name)} in the last ${lim} days. Right now: ${p.last[o.s] ? ago(p.last[o.s]) : 'no climb yet'}, so it would ${!md && l >= lim ? 'block you' : 'let you through'}.`);
+    h = `<p class="ck">Obstacle tied to a ${esc(s.name)} milestone</p><h3>${esc(o.name)}, ${fmt((VOBS().find(x => x.key === o.key) || o).h)} m</h3><p>Milestone: ${esc(cp ? cp.n : '')}${md ? ', done' : ''}.</p><p>${why}</p><div class="acts"><button class="go" data-a="goto" data-s="${esc(o.s)}">Open ${esc(s.name)}</button>${back}</div>`;
   } else if (f && f.t === 'ref') {
-    h = `<p class="ck">Refuge ${f.i} of 4</p><h3>End of the ${ZN[f.i - 1]}</h3><p>At ${fmt((SUM * f.i) / 5)} m. Past it lies the ${ZN[f.i]}: ${ZD[f.i]}</p><div class="acts"><button class="ghost" data-a="prev" data-z="${f.i}">Preview the ${ZN[f.i]}</button>${back}</div>`;
+    h = `<p class="ck">Refuge ${f.i} of 4</p><h3>End of the ${ZN[f.i - 1]}</h3><p>At ${fmt((VSUM() * f.i) / 5)} m. Past it lies the ${ZN[f.i]}: ${ZD[f.i]}</p><div class="acts"><button class="ghost" data-a="prev" data-z="${f.i}">Preview the ${ZN[f.i]}</button>${back}</div>`;
   } else if (f && f.t === 'me') {
-    const a = shownOf(p),
+    const a = vAlt(p),
+      one = vSkill(),
       np = Object.keys(p.passed).filter(k => OBM[k]).length,
       ns = SK.reduce((t, s) => t + (+p.ses[s.id] || 0), 0);
-    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[zoneOf(a)]}</h3><p>${fmt(totalOf(p))} m climbed in total, ${plural(ns, 'session')} logged, ${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
+    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[vZone(a)]}</h3>${one ? `<p>${Math.round((a / VSUM()) * 100)}% of the ${esc(one.name)} mountain: the metres of its cleared camps.</p>` : ''}<p>${fmt(totalOf(p))} m climbed in total, ${plural(ns, 'session')} logged, ${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
   } else if (!f && UI.sel === 'all') {
     const b = blockOf(p);
     h =
@@ -70,14 +71,14 @@ function renderCard() {
         stp = stepsFor(sid, cp.id),
         busy = UI.stepsBusy === k,
         lk = d ? [] : gateLeft(sid, i);
-      let reach = shownOf(p);
+      let reach = vAlt(p);
       if (!d) {
         if (near) reach += metres(cp);
         else for (let j = 0; j <= i; j++) if (!isDone(sid, s.camps[j].id)) reach += metres(s.camps[j]);
       }
       h = `<p class="ck">${d ? 'Cleared' : near ? 'Open now' : lk.length ? 'Locked' : 'Later'} · ${esc(s.name)} camp ${i + 1} of ${s.camps.length}${cp.ms ? ` · milestone of stage ${stageNum(stageOf(s, i))}` : ''}${near && op.length > 1 ? ` · ${op.length} open, any order` : ''}</p><h3>${esc(cp.n)}</h3>`;
       h += `<div class="dw"><b>Done when:</b> ${esc(cp.w || 'you decide it is done')}</div>`;
-      h += `<p class="ck">Size ${cp.z}, worth ${metres(cp)} m.${d ? (d.t ? ` Cleared ${fmtDate(d.t)}.` : ' Cleared before Basecamp.') : ` About ${fmt(Math.min(reach, SUM))} m once you get there.`}</p>`;
+      h += `<p class="ck">Size ${cp.z}, worth ${metres(cp)} m.${d ? (d.t ? ` Cleared ${fmtDate(d.t)}.` : ' Cleared before Basecamp.') : ` About ${fmt(Math.min(reach, VSUM()))} m once you get there.`}</p>`;
       if (cp.gate) {
         const sc = stageCamps(s, i),
           nd = sc.filter(x => isDone(sid, x.id)).length;

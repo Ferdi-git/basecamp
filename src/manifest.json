@@ -23,6 +23,7 @@
   "logic/prefs.js",
   "logic/progress.js",
   "logic/stages.js",
+  "logic/view.js",
   "logic/docs.js",
   "logic/showcase.js",
   "scene/camera.js",

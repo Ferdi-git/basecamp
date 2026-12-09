@@ -25,7 +25,7 @@ function clearCamp(sid, cid) {
       : `Cleared ${c.n} again: +${metres(c)} m. Only a first clear counts as a new climb.`,
     true
   );
-  burstAt(p.done[k].a, s.col);
+  burstAt(vSkill() && vSkill().id === sid ? vDonePos(p, s)[cid] : p.done[k].a, s.col);
 }
 /* work done before Basecamp: its metres count, but it is not a climb (no log entry, idle days and obstacles unchanged) */
 function markBefore(sid, cid) {
@@ -77,6 +77,6 @@ function logSession(sid, note) {
   p.ses[sid] = (+p.ses[sid] || 0) + 1;
   const ev = act(p, sid, true);
   pushLog(p, { t: Date.now(), s: sid, k: 's', m: SESSION_M, n: note ? String(note).slice(0, 140) : undefined });
-  commit(p, ev, `Session logged on ${s.name}: +${SESSION_M} m`, true);
-  burstAt(shownOf(p), s.col);
+  commit(p, ev, `Session logged on ${s.name}: +${SESSION_M} m${vSkill() ? ' on the Basecamp mountain' : ''}`, true);
+  burstAt(vAlt(p), s.col);
 }

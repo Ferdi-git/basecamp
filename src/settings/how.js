@@ -6,7 +6,7 @@ function renderHow(sh) {
     `<div class="shead"><h2 id="mtitle">How Basecamp works</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="sbody"><div class="howgrid">` +
     card(
       'One mountain',
-      'Every skill climbs the <b>same mountain</b>. Clearing camps and logging work sessions raises your altitude, whatever the skill.'
+      'On the Basecamp view, every skill climbs the <b>same mountain</b>: clearing camps and logging sessions raises your altitude, whatever the skill. Open a skill to see <b>its own mountain</b>: half its route done is half the way up.'
     ) +
     card(
       'Metres',

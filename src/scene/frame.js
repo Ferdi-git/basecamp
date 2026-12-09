@@ -16,7 +16,7 @@ function frame() {
   if (r1) r1.setAttribute('transform', `translate(${(-px * 0.06).toFixed(1)},${(-py * 0.06 * 0.4).toFixed(1)})`);
   if (r2) r2.setAttribute('transform', `translate(${(-px * 0.14).toFixed(1)},${(-py * 0.14 * 0.4).toFixed(1)})`);
   $('marks').innerHTML = marks(v);
-  const zn = SC.preview >= 0 ? SC.preview : zoneOf(shown());
+  const zn = SC.preview >= 0 ? SC.preview : vZone(vAlt(P()));
   weather(W, H, zn, cam.k);
 }
 
@@ -31,8 +31,10 @@ function marks(v) {
   const S2 = q => q[0].toFixed(1) + ',' + q[1].toFixed(1),
     PP = a => a.map(q => S2(C(q))).join(' ');
   const off = (x, y, m = 40) => x < -m || x > W + m || y < -m || y > H + m;
-  const a = shownOf(p),
-    cf = a / SUM,
+  const a = vAlt(p),
+    TOP = VSUM(),
+    one = vSkill(),
+    cf = a / TOP,
     ms = clamp(cam.k / 1.4, 0.55, 1);
   let o = '';
   /* zone lines and labels (one line when zoomed far out) */
@@ -44,7 +46,7 @@ function marks(v) {
       o += `<line x1="0" x2="${W}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" style="stroke:var(--sink,var(--ink))" stroke-dasharray="2 5" opacity=".28"/>`;
     if (yy < 70 || yy > H - 4) continue;
     const nm = i < 5 ? (W < 520 ? ZS : ZN)[i] : 'Summit',
-      al = i === 0 ? '0 m' : fmt(SUM * f) + ' m';
+      al = i === 0 ? '0 m' : fmt(TOP * f) + ' m';
     if (gap < 40)
       o += `<text x="12" y="${(i < 5 ? yy - 7 : yy + 4).toFixed(1)}"><tspan class="big" font-weight="600">${nm}</tspan> ${al}</text>`;
     else
@@ -68,7 +70,7 @@ function marks(v) {
     )}" style="fill:var(--acc)"/>`;
   /* refuges between zones */
   for (let i = 1; i < 5; i++) {
-    const [x, y] = C(g.pt((SUM * i) / 5));
+    const [x, y] = C(g.pt((TOP * i) / 5));
     if (off(x, y)) continue;
     o += `<g data-k="ref:${i}" tabindex="0" role="button" aria-label="Refuge ${i}, end of the ${ZN[i - 1]}"><title>Refuge ${i}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/><polygon class="ring" points="${R(
       [
@@ -83,10 +85,10 @@ function marks(v) {
   /* obstacles */
   const b = blockOf(p),
     rightRoom = W - sideW();
-  for (const ob of OBS) {
+  for (const ob of VOBS()) {
     const [x, y] = C(g.pt(ob.h));
     if (off(x, y)) continue;
-    const bl = b && b.key === ob.key,
+    const bl = !one && b && b.key === ob.key,
       ps = !!p.passed[ob.key],
       rt = x < rightRoom * 0.6;
     o += `<g data-k="ob:${esc(ob.key)}" tabindex="0" role="button" aria-label="${esc(ob.name)}, an obstacle at ${fmt(ob.h)} m" opacity="${ps ? 0.5 : 1}"><title>${esc(ob.name)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/><polygon class="ring" points="${R(
@@ -102,11 +104,12 @@ function marks(v) {
   }
   /* cleared camps, where you cleared them */
   const fsel = foc && foc.t === 'camp' ? foc : null;
-  for (const s of SK)
+  for (const s of one ? [one] : SK) {
+    const pos = one ? vDonePos(p, s) : null;
     for (const c of s.camps) {
       const d = p.done[ckey(s.id, c.id)];
       if (!d) continue;
-      const [x, y] = C(g.pt(d.a || 0));
+      const [x, y] = C(g.pt(pos ? pos[c.id] : d.a || 0));
       if (off(x, y)) continue;
       const on = fsel && fsel.s === s.id && fsel.c === c.id;
       o += `<g data-k="camp:${esc(s.id)}:${esc(c.id)}" tabindex="0" role="button" aria-label="Cleared camp: ${esc(c.n)}"><title>${esc(c.n)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/><circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${((on ? 8 : 6) * ms).toFixed(1)}" fill="${s.col}" style="stroke:var(--bg)" stroke-width="${ms < 0.8 ? 1.5 : 2}"/></g>`;
@@ -115,6 +118,7 @@ function marks(v) {
         o += `<text x="${(rt ? x + 14 : x - 14).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${rt ? 'start' : 'end'}" class="lbl">${esc(c.n)}</text>`;
       }
     }
+  }
   /* camps ahead: anonymous until you click one */
   const mark = (s, c, alt, near) => {
     const [x, y] = C(g.pt(alt));
@@ -148,7 +152,7 @@ function marks(v) {
     let acc = a;
     s.camps.forEach((c, i) => {
       if (isDone(s.id, c.id, p)) return;
-      acc = Math.min(SUM, acc + metres(c));
+      acc = Math.min(TOP, acc + metres(c));
       mark(s, c, acc, op.includes(i));
     });
   }

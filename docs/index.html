@@ -1820,6 +1820,52 @@ function skillMetres(sid) {
   return { got, tot };
 }
 
+/* ===== logic/view.js ===== */
+/* ---------- What the mountain shows ----------
+   Overview (Basecamp): the whole climb, every skill and session, as before.
+   A skill: its own mountain, as tall as its camps. You stand at the metres of its cleared camps, so half of a
+   route done is half of the mountain, whatever the other skills do: no obstacle holds you back here (its obstacles
+   are shown at its milestones, for information). Sessions count on the overview only. The rules (obstacles that
+   block, zones reached, the log) stay on the overview's numbers. */
+const vSkill = () => (UI.sel !== 'all' && sk(UI.sel)) || null;
+const skillSum = s => Math.max(1, s.camps.reduce((a, c) => a + metres(c), 0));
+const VSUM = () => (vSkill() ? skillSum(vSkill()) : SUM);
+function skillAlt(p, s) {
+  let a = 0;
+  for (const c of s.camps) if (p.done[ckey(s.id, c.id)]) a += metres(c);
+  return Math.min(a, skillSum(s));
+}
+/* obstacles on the mountain on screen, with their height on it */
+function VOBS() {
+  const s = vSkill();
+  if (!s) return OBS;
+  const out = [];
+  let cum = 0;
+  for (const c of s.camps) {
+    cum += metres(c);
+    const o = OBM[ckey(s.id, c.id)];
+    if (o) out.push(Object.assign({}, o, { h: cum }));
+  }
+  return out;
+}
+/* your altitude on the mountain on screen */
+function vAlt(p) {
+  const s = vSkill();
+  return s ? skillAlt(p, s) : shownOf(p);
+}
+const vZone = a => Math.min(4, Math.max(0, Math.floor((a / VSUM()) * 5)));
+/* a skill's cleared camps, stacked in the order they were cleared: camp id -> height on its mountain */
+function vDonePos(p, s) {
+  const done = s.camps
+    .map((c, i) => ({ c, i, d: p.done[ckey(s.id, c.id)] }))
+    .filter(x => x.d)
+    .sort((x, y) => (+x.d.a || 0) - (+y.d.a || 0) || x.i - y.i);
+  const m = {};
+  let acc = 0;
+  for (const x of done) m[x.c.id] = Math.min((acc += metres(x.c)), skillSum(s));
+  return m;
+}
+
 /* ===== logic/docs.js ===== */
 /* Steps and guide chats, stored in their own documents. */
 function stepsFor(sid, cid) {
@@ -1961,7 +2007,7 @@ function geom(W, H) {
     tx,
     hill,
     pt: a => {
-      const f = Math.min(1, Math.max(0, a / SUM));
+      const f = Math.min(1, Math.max(0, a / VSUM()));
       return [tx(f), y(f)];
     },
   };
@@ -1994,7 +2040,7 @@ function target(mode) {
     s0 = H / GH,
     sd = sideW();
   if (mode === 'near') {
-    const p = g.pt(SC.preview >= 0 ? (SUM * (SC.preview + 0.45)) / 5 : shown());
+    const p = g.pt(SC.preview >= 0 ? (VSUM() * (SC.preview + 0.45)) / 5 : vAlt(P()));
     const k = W < 520 ? 2.7 : 3.2;
     return { k, c: [p[0] + (sd * 0.25) / (k * s0), p[1] - (GH * 0.13) / k] };
   }
@@ -2558,7 +2604,7 @@ function frame() {
   if (r1) r1.setAttribute('transform', `translate(${(-px * 0.06).toFixed(1)},${(-py * 0.06 * 0.4).toFixed(1)})`);
   if (r2) r2.setAttribute('transform', `translate(${(-px * 0.14).toFixed(1)},${(-py * 0.14 * 0.4).toFixed(1)})`);
   $('marks').innerHTML = marks(v);
-  const zn = SC.preview >= 0 ? SC.preview : zoneOf(shown());
+  const zn = SC.preview >= 0 ? SC.preview : vZone(vAlt(P()));
   weather(W, H, zn, cam.k);
 }
 
@@ -2573,8 +2619,10 @@ function marks(v) {
   const S2 = q => q[0].toFixed(1) + ',' + q[1].toFixed(1),
     PP = a => a.map(q => S2(C(q))).join(' ');
   const off = (x, y, m = 40) => x < -m || x > W + m || y < -m || y > H + m;
-  const a = shownOf(p),
-    cf = a / SUM,
+  const a = vAlt(p),
+    TOP = VSUM(),
+    one = vSkill(),
+    cf = a / TOP,
     ms = clamp(cam.k / 1.4, 0.55, 1);
   let o = '';
   /* zone lines and labels (one line when zoomed far out) */
@@ -2586,7 +2634,7 @@ function marks(v) {
       o += `<line x1="0" x2="${W}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" style="stroke:var(--sink,var(--ink))" stroke-dasharray="2 5" opacity=".28"/>`;
     if (yy < 70 || yy > H - 4) continue;
     const nm = i < 5 ? (W < 520 ? ZS : ZN)[i] : 'Summit',
-      al = i === 0 ? '0 m' : fmt(SUM * f) + ' m';
+      al = i === 0 ? '0 m' : fmt(TOP * f) + ' m';
     if (gap < 40)
       o += `<text x="12" y="${(i < 5 ? yy - 7 : yy + 4).toFixed(1)}"><tspan class="big" font-weight="600">${nm}</tspan> ${al}</text>`;
     else
@@ -2610,7 +2658,7 @@ function marks(v) {
     )}" style="fill:var(--acc)"/>`;
   /* refuges between zones */
   for (let i = 1; i < 5; i++) {
-    const [x, y] = C(g.pt((SUM * i) / 5));
+    const [x, y] = C(g.pt((TOP * i) / 5));
     if (off(x, y)) continue;
     o += `<g data-k="ref:${i}" tabindex="0" role="button" aria-label="Refuge ${i}, end of the ${ZN[i - 1]}"><title>Refuge ${i}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/><polygon class="ring" points="${R(
       [
@@ -2625,10 +2673,10 @@ function marks(v) {
   /* obstacles */
   const b = blockOf(p),
     rightRoom = W - sideW();
-  for (const ob of OBS) {
+  for (const ob of VOBS()) {
     const [x, y] = C(g.pt(ob.h));
     if (off(x, y)) continue;
-    const bl = b && b.key === ob.key,
+    const bl = !one && b && b.key === ob.key,
       ps = !!p.passed[ob.key],
       rt = x < rightRoom * 0.6;
     o += `<g data-k="ob:${esc(ob.key)}" tabindex="0" role="button" aria-label="${esc(ob.name)}, an obstacle at ${fmt(ob.h)} m" opacity="${ps ? 0.5 : 1}"><title>${esc(ob.name)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="transparent"/><polygon class="ring" points="${R(
@@ -2644,11 +2692,12 @@ function marks(v) {
   }
   /* cleared camps, where you cleared them */
   const fsel = foc && foc.t === 'camp' ? foc : null;
-  for (const s of SK)
+  for (const s of one ? [one] : SK) {
+    const pos = one ? vDonePos(p, s) : null;
     for (const c of s.camps) {
       const d = p.done[ckey(s.id, c.id)];
       if (!d) continue;
-      const [x, y] = C(g.pt(d.a || 0));
+      const [x, y] = C(g.pt(pos ? pos[c.id] : d.a || 0));
       if (off(x, y)) continue;
       const on = fsel && fsel.s === s.id && fsel.c === c.id;
       o += `<g data-k="camp:${esc(s.id)}:${esc(c.id)}" tabindex="0" role="button" aria-label="Cleared camp: ${esc(c.n)}"><title>${esc(c.n)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/><circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${((on ? 8 : 6) * ms).toFixed(1)}" fill="${s.col}" style="stroke:var(--bg)" stroke-width="${ms < 0.8 ? 1.5 : 2}"/></g>`;
@@ -2657,6 +2706,7 @@ function marks(v) {
         o += `<text x="${(rt ? x + 14 : x - 14).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${rt ? 'start' : 'end'}" class="lbl">${esc(c.n)}</text>`;
       }
     }
+  }
   /* camps ahead: anonymous until you click one */
   const mark = (s, c, alt, near) => {
     const [x, y] = C(g.pt(alt));
@@ -2690,7 +2740,7 @@ function marks(v) {
     let acc = a;
     s.camps.forEach((c, i) => {
       if (isDone(s.id, c.id, p)) return;
-      acc = Math.min(SUM, acc + metres(c));
+      acc = Math.min(TOP, acc + metres(c));
       mark(s, c, acc, op.includes(i));
     });
   }
@@ -3122,16 +3172,18 @@ function renderSide() {
 
 function renderStats() {
   const p = P(),
-    a = shownOf(p),
-    z = zoneOf(a),
+    a = vAlt(p),
+    z = vZone(a),
     b = blockOf(p),
-    ref = (SUM * (z + 1)) / 5,
+    one = vSkill(),
+    TOP = VSUM(),
+    ref = (TOP * (z + 1)) / 5,
     st = streak(),
     wk = weekMetres();
   let sub =
-    `of ${fmt(SUM)} m. You're in the ${ZN[z]}` +
-    (a >= SUM ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, SUM))} m.`);
-  if (b) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
+    `of ${fmt(TOP)} m${one ? ` on the ${one.name} mountain (${Math.round((a / TOP) * 100)}%)` : ''}. You're in the ${ZN[z]}` +
+    (a >= TOP ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, TOP))} m.`);
+  if (b && !one) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
   $('stats').innerHTML =
     `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with a session or a camp">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
 }
@@ -3161,19 +3213,20 @@ function renderCard() {
       b = blockOf(p),
       bl = b && b.key === o.key,
       lim = LIMIT();
-    const why = bl
+    const why = (vSkill() ? 'On the Basecamp mountain: ' : '') + (bl
       ? `It blocks you: ${esc(s.name)} has gone ${plural(l, 'day')} without a climb. A ${esc(s.name)} session or a new ${esc(s.name)} camp gets you through. ${fmt(totalOf(p) - o.h)} m are banked behind it.`
       : p.passed[o.key]
         ? 'Passed.'
-        : `It lets you through if its milestone is done or you've climbed ${esc(s.name)} in the last ${lim} days. Right now: ${p.last[o.s] ? ago(p.last[o.s]) : 'no climb yet'}, so it would ${!md && l >= lim ? 'block you' : 'let you through'}.`;
-    h = `<p class="ck">Obstacle tied to a ${esc(s.name)} milestone</p><h3>${esc(o.name)}, ${fmt(o.h)} m</h3><p>Milestone: ${esc(cp ? cp.n : '')}${md ? ', done' : ''}.</p><p>${why}</p><div class="acts"><button class="go" data-a="goto" data-s="${esc(o.s)}">Open ${esc(s.name)}</button>${back}</div>`;
+        : `It lets you through if its milestone is done or you've climbed ${esc(s.name)} in the last ${lim} days. Right now: ${p.last[o.s] ? ago(p.last[o.s]) : 'no climb yet'}, so it would ${!md && l >= lim ? 'block you' : 'let you through'}.`);
+    h = `<p class="ck">Obstacle tied to a ${esc(s.name)} milestone</p><h3>${esc(o.name)}, ${fmt((VOBS().find(x => x.key === o.key) || o).h)} m</h3><p>Milestone: ${esc(cp ? cp.n : '')}${md ? ', done' : ''}.</p><p>${why}</p><div class="acts"><button class="go" data-a="goto" data-s="${esc(o.s)}">Open ${esc(s.name)}</button>${back}</div>`;
   } else if (f && f.t === 'ref') {
-    h = `<p class="ck">Refuge ${f.i} of 4</p><h3>End of the ${ZN[f.i - 1]}</h3><p>At ${fmt((SUM * f.i) / 5)} m. Past it lies the ${ZN[f.i]}: ${ZD[f.i]}</p><div class="acts"><button class="ghost" data-a="prev" data-z="${f.i}">Preview the ${ZN[f.i]}</button>${back}</div>`;
+    h = `<p class="ck">Refuge ${f.i} of 4</p><h3>End of the ${ZN[f.i - 1]}</h3><p>At ${fmt((VSUM() * f.i) / 5)} m. Past it lies the ${ZN[f.i]}: ${ZD[f.i]}</p><div class="acts"><button class="ghost" data-a="prev" data-z="${f.i}">Preview the ${ZN[f.i]}</button>${back}</div>`;
   } else if (f && f.t === 'me') {
-    const a = shownOf(p),
+    const a = vAlt(p),
+      one = vSkill(),
       np = Object.keys(p.passed).filter(k => OBM[k]).length,
       ns = SK.reduce((t, s) => t + (+p.ses[s.id] || 0), 0);
-    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[zoneOf(a)]}</h3><p>${fmt(totalOf(p))} m climbed in total, ${plural(ns, 'session')} logged, ${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
+    h = `<p class="ck">You</p><h3>${fmt(a)} m in the ${ZN[vZone(a)]}</h3>${one ? `<p>${Math.round((a / VSUM()) * 100)}% of the ${esc(one.name)} mountain: the metres of its cleared camps.</p>` : ''}<p>${fmt(totalOf(p))} m climbed in total, ${plural(ns, 'session')} logged, ${np} of ${OBS.length} obstacles passed.</p>${p.created && Store.get('progress') ? `<p class="ck">Climbing since ${fmtDate(p.created)}.</p>` : ''}<div class="acts">${back}</div>`;
   } else if (!f && UI.sel === 'all') {
     const b = blockOf(p);
     h =
@@ -3209,14 +3262,14 @@ function renderCard() {
         stp = stepsFor(sid, cp.id),
         busy = UI.stepsBusy === k,
         lk = d ? [] : gateLeft(sid, i);
-      let reach = shownOf(p);
+      let reach = vAlt(p);
       if (!d) {
         if (near) reach += metres(cp);
         else for (let j = 0; j <= i; j++) if (!isDone(sid, s.camps[j].id)) reach += metres(s.camps[j]);
       }
       h = `<p class="ck">${d ? 'Cleared' : near ? 'Open now' : lk.length ? 'Locked' : 'Later'} · ${esc(s.name)} camp ${i + 1} of ${s.camps.length}${cp.ms ? ` · milestone of stage ${stageNum(stageOf(s, i))}` : ''}${near && op.length > 1 ? ` · ${op.length} open, any order` : ''}</p><h3>${esc(cp.n)}</h3>`;
       h += `<div class="dw"><b>Done when:</b> ${esc(cp.w || 'you decide it is done')}</div>`;
-      h += `<p class="ck">Size ${cp.z}, worth ${metres(cp)} m.${d ? (d.t ? ` Cleared ${fmtDate(d.t)}.` : ' Cleared before Basecamp.') : ` About ${fmt(Math.min(reach, SUM))} m once you get there.`}</p>`;
+      h += `<p class="ck">Size ${cp.z}, worth ${metres(cp)} m.${d ? (d.t ? ` Cleared ${fmtDate(d.t)}.` : ' Cleared before Basecamp.') : ` About ${fmt(Math.min(reach, VSUM()))} m once you get there.`}</p>`;
       if (cp.gate) {
         const sc = stageCamps(s, i),
           nd = sc.filter(x => isDone(sid, x.id)).length;
@@ -3637,7 +3690,7 @@ function clearCamp(sid, cid) {
       : `Cleared ${c.n} again: +${metres(c)} m. Only a first clear counts as a new climb.`,
     true
   );
-  burstAt(p.done[k].a, s.col);
+  burstAt(vSkill() && vSkill().id === sid ? vDonePos(p, s)[cid] : p.done[k].a, s.col);
 }
 /* work done before Basecamp: its metres count, but it is not a climb (no log entry, idle days and obstacles unchanged) */
 function markBefore(sid, cid) {
@@ -3689,8 +3742,8 @@ function logSession(sid, note) {
   p.ses[sid] = (+p.ses[sid] || 0) + 1;
   const ev = act(p, sid, true);
   pushLog(p, { t: Date.now(), s: sid, k: 's', m: SESSION_M, n: note ? String(note).slice(0, 140) : undefined });
-  commit(p, ev, `Session logged on ${s.name}: +${SESSION_M} m`, true);
-  burstAt(shownOf(p), s.col);
+  commit(p, ev, `Session logged on ${s.name}: +${SESSION_M} m${vSkill() ? ' on the Basecamp mountain' : ''}`, true);
+  burstAt(vAlt(p), s.col);
 }
 
 /* ===== actions/inbox.js ===== */
@@ -4731,6 +4784,7 @@ function closeModal() {
   if (MODAL.kind === 'how' && !S().seen && Store.ready && Store.mode !== 'lost') putSettings({ seen: 1 });
   $('modal').hidden = true;
   MODAL.kind = null;
+  $('sheet').dataset.key = '';
   SHOWX.view = null;
   if (MODAL.opener && MODAL.opener.focus) MODAL.opener.focus();
 }
@@ -4748,7 +4802,13 @@ function renderModal() {
   if (MODAL.kind !== 'settings') return;
   const t = currentTab(),
     { body = '', foot = '' } = t ? t.render() : {};
+  /* a re-render on the same tab keeps the scroll position (deleting a camp or a skill used to jump to the top) */
+  const old = sh.querySelector('.sbody'),
+    key = MODAL.tab + ':' + (MODAL.tab === 'routes' ? MODAL.rsel : '') + (MODAL.imp && MODAL.imp.open ? ':imp' : ''),
+    keep = old && sh.dataset.key === key ? old.scrollTop : 0;
+  sh.dataset.key = key;
   sh.innerHTML = `<div class="shead"><h2 id="mtitle">Settings</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="tabs" role="tablist">${SETTINGS_TABS.map(({ id: k, label: v }) => `<button role="tab" data-tab="${k}" aria-selected="${MODAL.tab === k}">${v}</button>`).join('')}</div><div class="sbody">${body}</div>${foot ? `<div class="sfoot">${foot}</div>` : ''}`;
+  if (keep) sh.querySelector('.sbody').scrollTop = keep;
 }
 /* the footer of the tabs that edit the draft */
 const draftFoot = () =>
@@ -4791,7 +4851,7 @@ function renderHow(sh) {
     `<div class="shead"><h2 id="mtitle">How Basecamp works</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="sbody"><div class="howgrid">` +
     card(
       'One mountain',
-      'Every skill climbs the <b>same mountain</b>. Clearing camps and logging work sessions raises your altitude, whatever the skill.'
+      'On the Basecamp view, every skill climbs the <b>same mountain</b>: clearing camps and logging sessions raises your altitude, whatever the skill. Open a skill to see <b>its own mountain</b>: half its route done is half the way up.'
     ) +
     card(
       'Metres',

@@ -53,6 +53,7 @@ function closeModal() {
   if (MODAL.kind === 'how' && !S().seen && Store.ready && Store.mode !== 'lost') putSettings({ seen: 1 });
   $('modal').hidden = true;
   MODAL.kind = null;
+  $('sheet').dataset.key = '';
   SHOWX.view = null;
   if (MODAL.opener && MODAL.opener.focus) MODAL.opener.focus();
 }
@@ -70,7 +71,13 @@ function renderModal() {
   if (MODAL.kind !== 'settings') return;
   const t = currentTab(),
     { body = '', foot = '' } = t ? t.render() : {};
+  /* a re-render on the same tab keeps the scroll position (deleting a camp or a skill used to jump to the top) */
+  const old = sh.querySelector('.sbody'),
+    key = MODAL.tab + ':' + (MODAL.tab === 'routes' ? MODAL.rsel : '') + (MODAL.imp && MODAL.imp.open ? ':imp' : ''),
+    keep = old && sh.dataset.key === key ? old.scrollTop : 0;
+  sh.dataset.key = key;
   sh.innerHTML = `<div class="shead"><h2 id="mtitle">Settings</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="tabs" role="tablist">${SETTINGS_TABS.map(({ id: k, label: v }) => `<button role="tab" data-tab="${k}" aria-selected="${MODAL.tab === k}">${v}</button>`).join('')}</div><div class="sbody">${body}</div>${foot ? `<div class="sfoot">${foot}</div>` : ''}`;
+  if (keep) sh.querySelector('.sbody').scrollTop = keep;
 }
 /* the footer of the tabs that edit the draft */
 const draftFoot = () =>

@@ -30,16 +30,18 @@ function renderSide() {
 
 function renderStats() {
   const p = P(),
-    a = shownOf(p),
-    z = zoneOf(a),
+    a = vAlt(p),
+    z = vZone(a),
     b = blockOf(p),
-    ref = (SUM * (z + 1)) / 5,
+    one = vSkill(),
+    TOP = VSUM(),
+    ref = (TOP * (z + 1)) / 5,
     st = streak(),
     wk = weekMetres();
   let sub =
-    `of ${fmt(SUM)} m. You're in the ${ZN[z]}` +
-    (a >= SUM ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, SUM))} m.`);
-  if (b) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
+    `of ${fmt(TOP)} m${one ? ` on the ${one.name} mountain (${Math.round((a / TOP) * 100)}%)` : ''}. You're in the ${ZN[z]}` +
+    (a >= TOP ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, TOP))} m.`);
+  if (b && !one) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
   $('stats').innerHTML =
     `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with a session or a camp">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
 }
