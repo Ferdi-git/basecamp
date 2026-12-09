@@ -80,7 +80,7 @@
 .frbar.hl span b{color:var(--acc)}
 .frbar .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 9px Unbounded,sans-serif;flex:none}.frbar .ic svg{width:13px;height:13px}
 .frchk{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:600;cursor:pointer}.frchk input{width:18px;height:18px;accent-color:var(--acc)}
-.frmt{cursor:pointer}.frmt:hover polygon:first-child,.frmt:focus polygon:first-child{stroke-opacity:1;stroke-width:2.5}.frmt:focus{outline:none}
+.frmt{cursor:pointer;opacity:.85}.frmt:hover{opacity:1}.frmt:hover polygon:first-child,.frmt:focus polygon:first-child{stroke-opacity:1;stroke-width:2.5}.frmt:focus{outline:none}
 .frmt .frn{fill:var(--ink)}
 .visit{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .visit .t{flex:1}.visit .short{display:none}
@@ -143,3 +143,4 @@ body.visiting #did{display:none!important}
 .didrow .seg button{white-space:nowrap}
 .wmeta{flex-wrap:wrap;gap:4px 10px}.wmeta span{white-space:nowrap}
 @media(max-width:760px){.didrow .seg{flex:1 1 100%}.didrow .go{flex:1}}
+.frp{opacity:1}

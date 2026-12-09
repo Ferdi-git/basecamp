@@ -253,7 +253,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForTimeout(900);
   check(!!(await p.$('#back .frmt[data-k="x:fv:f1"]')), "friend's mountain stands behind yours");
   check(!(await p.$('#marks .frm')), 'no friend climbers on your mountain by default');
-  await p.click('#back .frmt[data-k="x:fv:f1"] .frpill');
+  await p.click('#marks .frp[data-k="x:fv:f1"] .frpill');
   await p.waitForTimeout(600);
   check(await p.evaluate(() => document.body.classList.contains('visiting')), 'clicking it visits their mountain');
   check((await p.textContent('#stats')).includes('3,000') && (await p.textContent('#stats')).includes('Luka is in'), 'their altitude shown');

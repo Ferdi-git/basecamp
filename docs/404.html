@@ -551,7 +551,7 @@ details.sync textarea{min-height:170px}
 .frbar.hl span b{color:var(--acc)}
 .frbar .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 9px Unbounded,sans-serif;flex:none}.frbar .ic svg{width:13px;height:13px}
 .frchk{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:600;cursor:pointer}.frchk input{width:18px;height:18px;accent-color:var(--acc)}
-.frmt{cursor:pointer}.frmt:hover polygon:first-child,.frmt:focus polygon:first-child{stroke-opacity:1;stroke-width:2.5}.frmt:focus{outline:none}
+.frmt{cursor:pointer;opacity:.85}.frmt:hover{opacity:1}.frmt:hover polygon:first-child,.frmt:focus polygon:first-child{stroke-opacity:1;stroke-width:2.5}.frmt:focus{outline:none}
 .frmt .frn{fill:var(--ink)}
 .visit{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .visit .t{flex:1}.visit .short{display:none}
@@ -614,6 +614,7 @@ body.visiting #did{display:none!important}
 .didrow .seg button{white-space:nowrap}
 .wmeta{flex-wrap:wrap;gap:4px 10px}.wmeta span{white-space:nowrap}
 @media(max-width:760px){.didrow .seg{flex:1 1 100%}.didrow .go{flex:1}}
+.frp{opacity:1}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -6141,7 +6142,7 @@ if (window.__BC_TEST)
    only friends with a skill of the same name), with their climber at their share of their own climb. Clicking one
    visits it: their mountain in place of yours, read only (VIEWX in logic/view.js). Their climbers can also stand on
    your own mountain (setting "frc", off by default). */
-const FR = { list: [], me: null, busy: false, msg: '', code: '', loaded: false, timer: 0, sent: '', armed: '', visit: null };
+const FR = { pills: [], list: [], me: null, busy: false, msg: '', code: '', loaded: false, timer: 0, sent: '', armed: '', visit: null };
 const frOn = () => !!(Store.get('settings') || {}).frc;
 const frAcc = () => FR.list.filter(f => f.status === 'accepted' && f.summary);
 const frSame = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
@@ -6233,6 +6234,13 @@ function frMarks(C, g, ms, off) {
     if (f) one(f, vAlt(P()), true);
     return o;
   }
+  /* the name pills of the mountains behind (drawn here, above the zone labels, so they stay readable and clickable) */
+  if (FR.pills && FR.pills.length && SC.W) {
+    const tx = -((cam.c[0] / GW - 0.5) * SC.W) * 0.14,
+      ty = -((cam.c[1] / GH - 0.5) * SC.H) * 0.14 * 0.4;
+    for (const q of FR.pills)
+      o += `<g class="frmt frp" data-k="x:fv:${esc(q.id)}" tabindex="0" role="button" aria-label="Visit ${q.nm}'s mountain"><title>Visit ${q.nm}'s mountain</title><rect class="frpill" x="${(q.x - q.lw / 2 + tx).toFixed(0)}" y="${(q.y + ty).toFixed(0)}" width="${q.lw.toFixed(0)}" height="24" rx="12" style="fill:var(--panel)" stroke="${q.col}" stroke-width="1.5"/><text x="${(q.x + tx).toFixed(0)}" y="${(q.y + 16 + ty).toFixed(0)}" text-anchor="middle" class="frn">${q.lab}</text></g>`;
+  }
   if (!frOn()) return o;
   for (const f of frAcc()) {
     const k = frSkillOf(f);
@@ -6243,14 +6251,16 @@ function frMarks(C, g, ms, off) {
 }
 
 /* friends' mountains behind yours (called by buildBack through SC.extraBack, inside the near far range) */
+/* [x as a share of the width, height as a share of the view]: small, far peaks, so they read as background */
 const FR_SLOTS = [
-  [0.15, 0.5],
-  [0.87, 0.46],
-  [0.97, 0.34],
-  [0.27, 0.34],
-  [0.76, 0.3],
-  [0.04, 0.3]];
+  [0.14, 0.26],
+  [0.87, 0.24],
+  [0.96, 0.18],
+  [0.26, 0.19],
+  [0.76, 0.17],
+  [0.04, 0.17]];
 function frBack(W, H) {
+  FR.pills = [];
   if (FR.visit) return '';
   const fs = frAcc().filter(f => !vSkill() || frSkillOf(f)).slice(0, FR_SLOTS.length);
   let o = '';
@@ -6259,10 +6269,10 @@ function frBack(W, H) {
       col = frCol(f.id),
       k = frSkillOf(f),
       fr = frFrac(f.summary, k),
-      base = H * 0.9,
+      base = H * 0.8,
       top = base - H * hh,
       x0 = W * cx,
-      hw = W * Math.max(0.16, hh * 0.55) * 0.5,
+      hw = W * Math.max(0.09, hh * 0.5) * 0.5,
       y = t => base - (base - top) * t,
       pts = [[x0 - hw, base], [x0 - hw * 0.55, y(0.45)], [x0 - hw * 0.2, y(0.8)], [x0, top], [x0 + hw * 0.25, y(0.75)], [x0 + hw * 0.6, y(0.4)], [x0 + hw, base]],
       snow = [[x0 - hw * 0.12, y(0.85)], [x0, top], [x0 + hw * 0.13, y(0.86)], [x0, y(0.9)]],
@@ -6277,7 +6287,8 @@ function frBack(W, H) {
       /* keep the pill clear of the zone labels on the left and inside the frame */
       lc = clamp(x0, W >= 700 ? 150 + lw / 2 : lw / 2 + 8, W - lw / 2 - 8);
     /* the name and % sit above the summit, where the peak shows past your mountain; a wide pill is easy to click */
-    o += `<g class="frmt" data-k="x:fv:${esc(f.id)}" tabindex="0" role="button" aria-label="Visit ${nm}'s mountain, ${pc}%"><title>Visit ${nm}'s mountain</title><polygon points="${R(pts)}" style="fill:color-mix(in srgb,var(--far2) 84%,${col})" stroke="${col}" stroke-opacity=".4" stroke-width="1.5"/><polygon points="${R(snow)}" style="fill:var(--snow)" opacity=".7"/><line x1="${x0.toFixed(0)}" y1="${top.toFixed(0)}" x2="${x0.toFixed(0)}" y2="${(top - 16).toFixed(0)}" style="stroke:var(--snow)" stroke-width="1.4"/><polygon points="${R([[x0, top - 16], [x0 + 10, top - 12], [x0, top - 8]])}" fill="${col}"/><circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="7" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/><rect class="frpill" x="${(lc - lw / 2).toFixed(0)}" y="${(top - 46).toFixed(0)}" width="${lw.toFixed(0)}" height="24" rx="12" style="fill:var(--panel)" stroke="${col}" stroke-width="1.5"/><text x="${lc.toFixed(0)}" y="${(top - 30).toFixed(0)}" text-anchor="middle" class="frn">${lab}</text></g>`;
+    o += `<g class="frmt" data-k="x:fv:${esc(f.id)}" tabindex="0" role="button" aria-label="Visit ${nm}'s mountain, ${pc}%"><title>Visit ${nm}'s mountain</title><polygon points="${R(pts)}" style="fill:color-mix(in srgb,var(--far2) 84%,${col})" stroke="${col}" stroke-opacity=".4" stroke-width="1.5"/><polygon points="${R(snow)}" style="fill:var(--snow)" opacity=".7"/><line x1="${x0.toFixed(0)}" y1="${top.toFixed(0)}" x2="${x0.toFixed(0)}" y2="${(top - 16).toFixed(0)}" style="stroke:var(--snow)" stroke-width="1.4"/><polygon points="${R([[x0, top - 16], [x0 + 10, top - 12], [x0, top - 8]])}" fill="${col}"/><circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="7" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/></g>`;
+    FR.pills.push({ id: f.id, nm, lab, lw, x: lc, y: top - 46, col });
   });
   return o;
 }
