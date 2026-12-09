@@ -5073,7 +5073,10 @@ SETTINGS_TABS.push({
    The answer becomes a new skill, or more stages for a skill, or replaces a skill's camps, in the Routes draft.
    Its steps wait in MODAL.imp.steps and are written to the "steps" document by "Save changes" (saveDraft).
    Format: {"basecamp":1, "skill", "summit", "stages":[{"name", "camps":[Camp], "milestone":Camp}]}
-           Camp = {"n": name, "w": done when, "z": "S"|"M"|"L", "steps": ["…"]} */
+           Camp = {"n": name, "w": done when, "z": "S"|"M"|"L", "done": true if already done,
+                   "steps": ["…" or {"t": "…", "d": true} when already done]}
+   Camps marked done are cleared "before Basecamp" once the routes are saved. The same format shares a skill
+   (skillShareText, the Share button of Settings, Routes): the friend pastes it in step 3. */
 const IMP_MAX = { stages: 12, camps: 12, steps: 12 };
 function routePrompt(m) {
   const skill = (m.skill || '').trim() || '<the skill or project>',
@@ -5084,18 +5087,19 @@ function routePrompt(m) {
 ${more ? 'I already have a route for this and want the NEXT stages, starting from where I am now.' : 'Build me a route.'}
 Skill or project: ${skill}
 ${goal ? `My big goal (the summit): ${goal}\n` : ''}${now ? `Where I am now: ${now}\n` : ''}
-If something important is unclear, ask me up to 3 short questions first. Otherwise, or once I have answered, reply with ONLY one JSON code block in exactly this shape, in my language:
+Before the route, ask me what I have ALREADY DONE in this skill${now ? ' (beyond what I said above)' : ''}, plus up to 2 other short questions if something important is unclear. Once I have answered, reply with ONLY one JSON code block in exactly this shape, in my language:
 
 {"basecamp":1,"skill":"short name, max 24 characters","summit":"the big goal, one sentence","icon":"one of: ${SKILL_ICONS.join(', ')}",
  "stages":[{"name":"stage name, max 40 characters",
-   "camps":[{"n":"camp name, max 60 characters","w":"done when: one concrete, checkable sentence","z":"S","steps":["first small action","second small action"]}],
+   "camps":[{"n":"camp name, max 60 characters","w":"done when: one concrete, checkable sentence","z":"S","done":false,"steps":["first small action",{"t":"second small action","d":true}]}],
    "milestone":{"n":"a concrete project that proves the stage","w":"done when …","z":"L","steps":["…"]}}]}
 
 Rules:
 - ${more ? '2 to 4' : '3 to 6'} stages, in order, from where I am now to the summit. Each stage: 2 to 5 camps, then one milestone (a real project I can show, not a quiz).
 - z is the size: S = a few hours, M = a few days, L = a week or more.
 - 2 to 5 steps per camp: small, concrete actions, in order.
-- Skip what I already know. No text outside the code block.`;
+- Put what I have already done in the route too, so it counts: "done":true on finished camps and milestones, {"t":"…","d":true} for finished steps of a camp I am still on.
+- No text outside the code block.`;
 }
 /* the first {...} in Claude's answer, with or without a code fence; null if it is not a route */
 function parseRoute(text) {
@@ -5116,11 +5120,11 @@ function parseRoute(text) {
     const n = str(c.n || c.name, 80);
     if (!n) return null;
     const steps = (Array.isArray(c.steps) ? c.steps : [])
-      .map(x => str(typeof x === 'object' && x ? x.t : x, 160))
-      .filter(Boolean)
+      .map(x => (typeof x === 'object' && x ? { t: str(x.t, 160), d: x.d ? 1 : 0 } : { t: str(x, 160), d: 0 }))
+      .filter(x => x.t)
       .slice(0, IMP_MAX.steps);
     const z = String(c.z || c.size || 'M').toUpperCase();
-    return { id: uid(), n, w: str(c.w || c.done, 240), z: SIZE_M[z] ? z : 'M', ms: ms ? 1 : 0, ...(ms && stg ? { stg } : {}), steps };
+    return { id: uid(), n, w: str(c.w, 240), z: SIZE_M[z] ? z : 'M', ms: ms ? 1 : 0, ...(ms && stg ? { stg } : {}), steps, _dn: c.done === true || c.d === true };
   };
   const camps = [];
   const stages = Array.isArray(j.stages) ? j.stages.slice(0, IMP_MAX.stages) : [];
@@ -5149,9 +5153,10 @@ function applyImport(r, to) {
     [mode, id] = String(to || 'new').split(':'),
     s = draft.find(x => x.id === id);
   const steps = (MODAL.imp.steps = MODAL.imp.steps || {});
+  const done = (MODAL.imp.done = MODAL.imp.done || []);
   const camps = r.camps.map(c => {
-    const { steps: st, ...rest } = c;
-    return Object.assign(rest, { _st: st });
+    const { steps: st, _dn, ...rest } = c;
+    return Object.assign(rest, { _st: st, _dn });
   });
   let target;
   if (s && mode === 'add') {
@@ -5179,15 +5184,16 @@ function applyImport(r, to) {
     draft.push(target);
   }
   for (const c of camps) {
-    if (c._st && c._st.length) steps[ckey(target.id, c.id)] = c._st.map(t => ({ t, d: 0 }));
+    if (c._st && c._st.length) steps[ckey(target.id, c.id)] = c._st.map(x => ({ t: x.t, d: c._dn ? 1 : x.d }));
+    if (c._dn) done.push(ckey(target.id, c.id));
     delete c._st;
+    delete c._dn;
   }
   return target;
 }
 /* called by saveDraft once the routes are saved: the imported steps, for camps that are still on a route */
 function saveImportedSteps() {
-  const st = MODAL.imp && MODAL.imp.steps;
-  if (!st) return;
+  const st = (MODAL.imp && MODAL.imp.steps) || {};
   const keep = Object.entries(st).filter(([k]) => {
     const [sid, cid] = k.split('~');
     return sk(sid) && sk(sid).camps.some(c => c.id === cid);
@@ -5198,7 +5204,48 @@ function saveImportedSteps() {
     for (const [k, v] of keep) if (!(doc.by[k] && doc.by[k].length)) doc.by[k] = v;
     Store.put('steps', doc);
   }
+  markImportedDone((MODAL.imp && MODAL.imp.done) || []);
   MODAL.imp = null;
+}
+/* what the imported route says is already done: cleared "before Basecamp" (counts its metres, not a climb today) */
+function markImportedDone(keys) {
+  const p = normP(clone(P())),
+    sids = new Set();
+  let n = 0,
+    m = 0;
+  for (const s of SK)
+    for (const c of s.camps) {
+      const k = ckey(s.id, c.id);
+      if (!keys.includes(k) || p.done[k]) continue;
+      p.ever[k] = p.ever[k] || 1;
+      p.done[k] = { t: 0, a: 0 };
+      p.done[k].a = Math.round(shownOf(p));
+      sids.add(s.id);
+      n++;
+      m += metres(c);
+    }
+  if (!n) return;
+  const ev = [];
+  for (const sid of sids) ev.push(...act(p, sid, false));
+  commit(p, ev, `${plural(n, 'camp')} already done: +${fmt(m)} m`, true);
+}
+/* a skill as text a friend can paste into their import box: stages, camps, milestones and steps (no progress) */
+function skillShareText(s) {
+  const steps = c => (stepsFor(s.id, c.id) || []).map(x => x.t).filter(Boolean);
+  const camp = c => ({ n: c.n, w: c.w || '', z: c.z, steps: steps(c) });
+  const stages = [];
+  let cur = { name: '', camps: [] };
+  for (const c of s.camps) {
+    if (c.ms) {
+      cur.name = c.stg || 'Stage ' + (stages.length + 1);
+      cur.milestone = camp(c);
+      stages.push(cur);
+      cur = { name: '', camps: [] };
+    } else cur.camps.push(camp(c));
+  }
+  if (cur.camps.length) stages.push(Object.assign(cur, { name: 'Stage ' + (stages.length + 1) }));
+  const j = { basecamp: 1, skill: s.name, summit: s.summit || '', icon: SKILL_ICONS.includes(s.icon) ? s.icon : '', stages };
+  return `Basecamp skill: ${s.name}\nTo add it: Basecamp > Settings > Routes > Import from Claude > "A new skill" > paste all of this in step 3.\n\n${JSON.stringify(j)}`;
 }
 function renderImport() {
   const m = MODAL.imp,
@@ -5212,6 +5259,7 @@ function renderImport() {
       )
       .join('');
   return `<div class="imp"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Import a route from Claude</h3><button class="ghost" data-impclose>Back to routes</button></div>
+    <p class="ck" style="margin:0 0 12px">Got a skill a friend shared? Pick "A new skill" and paste it in step 3.</p>
     <div class="field"><span>1. What is it for?</span><select data-imp="to">${opts}</select></div>
     <div class="field"><span>Skill or project</span><input data-imp="skill" value="${esc(m.skill || '')}" maxlength="80" placeholder="e.g. Guitar, Python, a portfolio site"></div>
     <div class="field"><span>Your big goal <em>(optional)</em></span><input data-imp="goal" value="${esc(m.goal || '')}" maxlength="160" placeholder="e.g. Play a full song with friends"></div>
@@ -5228,6 +5276,23 @@ function importClick(d, b) {
     if (s && !MODAL.imp.skill && MODAL.imp.to !== 'new') MODAL.imp.skill = s.name;
     MODAL.msg = '';
     renderModal();
+    return true;
+  }
+  if ('shareskill' in d) {
+    const s = MODAL.draft.find(x => x.id === MODAL.rsel) || MODAL.draft[0];
+    if (!s) return true;
+    const text = skillShareText(s),
+      done = t => {
+        b.textContent = t;
+        setTimeout(() => b.isConnected && (b.textContent = 'Share this skill'), 2500);
+      };
+    if (navigator.share && matchMedia('(pointer:coarse)').matches)
+      navigator.share({ title: 'Basecamp skill: ' + s.name, text }).catch(() => {});
+    else
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+        () => done('Copied: send it to a friend'),
+        () => done('Could not copy')
+      );
     return true;
   }
   if ('impclose' in d) {
@@ -5267,7 +5332,8 @@ function importClick(d, b) {
     MODAL.rsel = s.id;
     MODAL.imp.open = 0;
     MODAL.imp.ans = '';
-    MODAL.msg = `Added ${n} camps (${ms} milestone${ms === 1 ? '' : 's'}) and ${st} steps to ${s.name}. Check them, then Save changes.`;
+    const dn = r.camps.filter(c => c._dn).length;
+    MODAL.msg = `Added ${n} camps (${ms} milestone${ms === 1 ? '' : 's'}) and ${st} steps to ${s.name}${dn ? `, ${dn} already done` : ''}. Check them, then Save changes.`;
     renderModal();
     return true;
   }
@@ -5313,7 +5379,7 @@ SETTINGS_TABS.push({
     <div class="field"><span>Icon</span><div class="icpick">${['none'].concat(s.icon === '42' ? ['42'] : [], SKILL_ICONS).map(k => `<button data-icon="${k}" aria-pressed="${k === 'none' ? !s.icon : s.icon === k}" aria-label="${k === 'none' ? 'First letter' : 'Icon ' + k}" title="${k === 'none' ? 'First letter' : k}">${k === 'none' ? esc((s.name || '?').trim().charAt(0).toUpperCase() || '?') : k === '42' ? '42' : ICONS[k]}</button>`).join('')}<input data-emo value="${esc(/^e:/.test(s.icon || '') ? s.icon.slice(2) : '')}" maxlength="4" placeholder="Emoji" aria-label="Or an emoji or 1 to 2 letters" title="Or an emoji, or 1 to 2 letters"></div></div>
     <div class="field" style="margin-bottom:4px"><span>Camps, in order</span><small>Size sets the metres: S ${SIZE_M.S}, M ${SIZE_M.M}, L ${SIZE_M.L}. A big milestone adds ${MS_BONUS} m and puts an obstacle on the mountain. Deleting a camp deletes its progress.</small></div>
     <div class="edl">${s.camps.map((c, i) => `<div class="ed${isDone(s.id, c.id) ? ' isdone' : ''}" data-ci="${i}"><span class="num">${i + 1}</span><input class="en" data-cf="n" value="${esc(c.n)}" maxlength="80" aria-label="Camp ${i + 1} name" placeholder="Camp name"><input class="ew" data-cf="w" value="${esc(c.w)}" maxlength="240" aria-label="Camp ${i + 1} done when" placeholder="Done when…"><select data-cf="z" aria-label="Camp ${i + 1} size">${['S', 'M', 'L'].map(z => `<option ${c.z === z ? 'selected' : ''}>${z}</option>`).join('')}</select><button class="msb" data-ms aria-pressed="${!!c.ms}" title="Big milestone">Milestone</button><span class="tools"><button data-mv="-1" aria-label="Move camp ${i + 1} up" ${i ? '' : 'disabled'}>&uarr;</button><button data-mv="1" aria-label="Move camp ${i + 1} down" ${i < s.camps.length - 1 ? '' : 'disabled'}>&darr;</button><button data-delc aria-label="Delete camp ${i + 1}" ${s.camps.length > 1 ? '' : 'disabled'}>&times;</button></span></div>`).join('')}</div>
-    <div class="row"><button class="ghost" data-addcamp>+ Add camp</button><span style="margin-left:auto"></span>${d.length > 1 ? `<button class="danger${MODAL.armed.delskill ? ' armed' : ''}" data-delskill>${MODAL.armed.delskill ? 'Click again to remove ' + esc(s.name) : 'Remove this skill'}</button>` : ''}</div>`;
+    <div class="row"><button class="ghost" data-addcamp>+ Add camp</button><button class="ghost" data-shareskill title="Copies its stages, camps, milestones and steps (not your progress)">Share this skill</button><span style="margin-left:auto"></span>${d.length > 1 ? `<button class="danger${MODAL.armed.delskill ? ' armed' : ''}" data-delskill>${MODAL.armed.delskill ? 'Click again to remove ' + esc(s.name) : 'Remove this skill'}</button>` : ''}</div>`;
     foot = draftFoot();
     return { body, foot };
   },

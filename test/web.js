@@ -200,18 +200,32 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.click('#sheet [data-impopen]');
   await p.fill('#sheet [data-imp=skill]', 'Guitar');
   check((await p.inputValue('#imp-prompt')).includes('Skill or project: Guitar'), 'prompt follows the form');
+  check((await p.inputValue('#imp-prompt')).includes('ALREADY DONE'), 'prompt asks what is already done');
   const answer = 'Sure! Here is your route:\n```json\n' + JSON.stringify({ basecamp: 1, skill: 'Guitar', summit: 'Play a full song', icon: 'music', stages: [
-    { name: 'Basics', camps: [{ n: 'Hold the guitar', w: 'Posture feels natural', z: 'S', steps: ['Watch a posture video', 'Practise 10 minutes'] }, { n: 'First chords', w: 'G, C, D clean', z: 'M', steps: ['Learn G', 'Learn C', 'Learn D'] }], milestone: { n: 'First song', w: 'Play Knockin on Heaven\'s Door', z: 'L', steps: ['Learn the pattern'] } },
+    { name: 'Basics', camps: [{ n: 'Hold the guitar', w: 'Posture feels natural', z: 'S', done: true, steps: ['Watch a posture video', 'Practise 10 minutes'] }, { n: 'First chords', w: 'G, C, D clean', z: 'M', steps: [{ t: 'Learn G', d: true }, 'Learn C', 'Learn D'] }], milestone: { n: 'First song', w: 'Play Knockin on Heaven\'s Door', z: 'L', steps: ['Learn the pattern'] } },
     { name: 'Rhythm', camps: [{ n: 'Strumming', w: 'Four patterns', z: 'M' }], milestone: { n: 'Play with a friend', w: 'One full song together', z: 'M' } }] }) + '\n```\nGood luck!';
   await p.fill('#sheet [data-imp=ans]', answer);
   await p.click('#sheet [data-impgo]');
-  check((await p.textContent('#sheet .okmsg')).includes('Added 5 camps (2 milestones) and 6 steps'), 'answer imported into the draft');
+  check((await p.textContent('#sheet .okmsg')).includes('Added 5 camps (2 milestones) and 6 steps to Guitar, 1 already done'), 'answer imported into the draft');
   await p.screenshot({ path: shots + '/3b-import.png' });
   await p.click('#sheet [data-saveroute]');
   await p.waitForTimeout(1200);
   const gs = db.roadmap && db.roadmap.skills.find(x => x.name === 'Guitar');
   check(!!gs && gs.icon === 'music' && gs.camps.length === 5 && gs.camps.filter(c => c.ms).length === 2 && gs.camps[2].stg === 'Basics', 'route saved with stages');
   check(!!gs && !!db.steps && Object.keys(db.steps.by).filter(k => k.startsWith(gs.id + '~')).length === 3, 'imported steps saved');
+  check(!!gs && !!db.progress.done[gs.id + '~' + gs.camps[0].id] && !db.progress.done[gs.id + '~' + gs.camps[1].id], 'camp already done is cleared');
+  check(!!gs && db.steps.by[gs.id + '~' + gs.camps[1].id][0].d === 1 && db.steps.by[gs.id + '~' + gs.camps[1].id][1].d === 0, 'steps already done are ticked');
+  /* share a skill, then import it back as a new skill */
+  await p.evaluate(() => { navigator.clipboard.writeText = t => { window.__shared = t; return Promise.resolve(); }; });
+  await p.click('#sheet [data-shareskill]');
+  const shared = await p.evaluate(() => window.__shared || '');
+  check(shared.includes('Basecamp skill: Guitar') && shared.includes('Learn the pattern') && !shared.includes('"done"'), 'share copies stages, camps and steps, not progress');
+  await p.click('#sheet [data-impopen]');
+  await p.selectOption('#sheet [data-imp=to]', 'new');
+  await p.fill('#sheet [data-imp=ans]', shared);
+  await p.click('#sheet [data-impgo]');
+  check((await p.textContent('#sheet .okmsg')).includes('Added 5 camps (2 milestones) and 6 steps'), 'a shared skill imports as a new skill');
+  await p.click('#sheet [data-discard]').catch(() => {});
   await p.click('#sheet [data-tab=general]');
   await p.selectOption('#sheet [data-home]', 'ocean');
   await p.waitForTimeout(600);
