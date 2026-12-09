@@ -208,22 +208,23 @@ function ffZones(C, g, W, H, TOP) {
         b = C([g.rx(f1), g.y(f1)]);
       o += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#fff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="5 4"/>`;
     }
-    /* the pill, against the left flank (outside it when there is room), halfway up the zone */
-    const fm = (f1 + f2) / 2,
-      [lx, ly] = C([g.lx(fm), g.y(fm)]),
+    /* a small tag pinned on the mountain, just above the line where the zone starts, inside the left flank */
+    const fb = i ? f1 : 0.03,
+      [lx, ly0] = C([g.lx(fb), g.y(fb)]),
       lab = `${(W < 520 ? ZS : ZN)[i]} · ${fmt((TOP * i) / 5)} m`,
-      w = lab.length * 5.9 + 16;
-    let x = clamp(lx - w - 6, 8, W - w - 8);
-    if (ly < 60 || ly > H - 30) continue;
+      w = lab.length * 5 + 12,
+      ly = ly0 - 11;
+    let x = Math.max(lx + 10, 6);
+    if (ly < 60 || ly > H - 30 || x > W - w - 6) continue;
     /* step aside from a friend's name pill (same parallax as in friends.js) */
     const tx = -((cam.c[0] / GW - 0.5) * W) * 0.14,
       ty = -((cam.c[1] / GH - 0.5) * H) * 0.14 * 0.4;
     for (const q of FR.pills || []) {
       const px = q.x - q.lw / 2 + tx,
         py = q.y + ty;
-      if (x < px + q.lw + 4 && x + w > px - 4 && ly - 10 < py + 28 && ly + 10 > py - 4) x = px + q.lw + 6;
+      if (x < px + q.lw + 4 && x + w > px - 4 && ly - 8 < py + 28 && ly + 8 > py - 4) x = px + q.lw + 6;
     }
-    o += `<g class="ffzl${i === here ? ' on' : ''}"><rect x="${x.toFixed(0)}" y="${(ly - 10).toFixed(0)}" width="${w.toFixed(0)}" height="20" rx="10"/><text x="${(x + w / 2).toFixed(0)}" y="${(ly + 4).toFixed(0)}" text-anchor="middle">${esc(lab)}</text></g>`;
+    o += `<g class="ffzl${i === here ? ' on' : ''}"><rect x="${x.toFixed(0)}" y="${(ly - 7.5).toFixed(0)}" width="${w.toFixed(0)}" height="15" rx="7.5"/><text x="${(x + w / 2).toFixed(0)}" y="${(ly + 3).toFixed(0)}" text-anchor="middle">${esc(lab)}</text></g>`;
   }
   return o + '</g>';
 }

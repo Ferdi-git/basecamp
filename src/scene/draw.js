@@ -144,7 +144,7 @@ function buildWorld() {
   ];
   for (const [a, b, bend] of RL) {
     const p = ridge(a, b, -1, bend);
-    const wedge = p.map((q, i) => [q[0] + 2, q[1] + (i / 24) * g.hb * 0.06 * (0.6 + a)]);
+    const wedge = p.map((q, i) => [q[0] + 2, q[1] + Math.sin((i / 24) * Math.PI * 0.92) * g.hb * 0.05 * (0.6 + a)]); /* thins out before the flank instead of ending in a cut */
     gul += `<polygon points="${R([...p, ...wedge.reverse()])}"/>`;
     rimL += `<polyline points="${R(p.slice(0, 18))}"/>`;
   }
@@ -157,7 +157,7 @@ function buildWorld() {
   ];
   for (const [a, b, bend] of RR) {
     const p = ridge(a, b, 1, bend);
-    const sl = p.map((q, i) => [q[0] - 1.5, q[1] - (i / 24) * g.hb * 0.022]);
+    const sl = p.map((q, i) => [q[0] - 1.5, q[1] - Math.sin((i / 24) * Math.PI * 0.92) * g.hb * 0.02]);
     refl += `<polygon points="${R([...p, ...sl.reverse()])}"/>`;
   }
   o += `<g style="fill:${mixc('var(--mtn)', 'var(--shade)', 60)}" opacity=".75">${gul}</g>`;
@@ -414,7 +414,9 @@ function buildBack() {
           0.62 * Math.pow(1 - Math.abs(Math.sin(u * 4.2 + s)), 1.5) +
           0.26 * Math.pow(1 - Math.abs(Math.sin(u * 10.5 + 2 * s)), 2) +
           0.08 * Math.sin(u * 29 + 3 * s);
-      pts.push([(u + dx) * W, yb - amp * H * h]);
+      /* a shifted range keeps one tall peak where it was moved; its neighbours stay low */
+      const env = dx ? 0.5 + 0.5 * Math.exp(-(((u - 0.51) / 0.3) ** 2)) : 1;
+      pts.push([(u + dx) * W, yb - amp * H * h * env]);
     }
     let r = `<polygon points="${R([[-W * 0.3, H * 3], ...pts, [W * 1.3, H * 3]])}" style="fill:${fill}"/>`;
     const peaks = [];
@@ -460,7 +462,7 @@ function buildBack() {
   const cl = (c, a) => `<g fill="url(#cloudg)" opacity="${a}">${c[0]}</g><g style="fill:${mixc('var(--sun,var(--snow))', 'var(--sky2)', 30)}" opacity="${(a * 0.55).toFixed(2)}">${c[1]}</g>`;
   const far0 = mixc('var(--far1)', 'var(--sky1)', 45);
   o +=
-    `<g id="r1"><g class="drift slow2">${cl(c1, 0.75)}</g>${range(0.36, 0.3, 2.3, far0, 1, 0.22)}${haze('hz0', 0.5, 0.25)}${range(0.28, 0.24, 1, 'var(--far1)', 1, 0.3, 0.17)}<g class="drift">${cl(c2, 0.8)}</g></g>` +
+    `<g id="r1"><g class="drift slow2">${cl(c1, 0.75)}</g>${range(0.36, 0.3, 2.3, far0, 1, 0.22)}${haze('hz0', 0.5, 0.25)}${range(0.28, 0.24, 1, 'var(--far1)', 1, 0.3, -0.45)}<g class="drift">${cl(c2, 0.8)}</g></g>` +
     `${haze('hz1', 0.45, 0.3)}<g id="r2">${range(0.12, 0.15, 4, 'var(--far2)', 0, 0.32)}${SC.extraBack ? SC.extraBack(W, H) : ''}</g>${haze('hz2', 0.28, 0.4)}`;
   $('back').innerHTML = o;
 }

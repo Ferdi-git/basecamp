@@ -764,9 +764,9 @@ body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.wa
 .wspin{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:wspin .8s linear infinite}
 @keyframes wspin{to{transform:rotate(360deg)}}
 /* zones in the full screen layout (ffZones in web/ff.js) */
-.ffzl rect{fill:rgba(30,18,46,.5);stroke:rgba(255,255,255,.28);stroke-width:1}
-.ffzl text{fill:#fff;font:600 10.5px Inter,sans-serif;stroke:none;letter-spacing:.01em}
-.ffzl.on rect{fill:rgba(30,18,46,.7);stroke:var(--acc);stroke-width:1.6}
+.ffzl rect{fill:rgba(30,18,46,.42);stroke:rgba(255,255,255,.22);stroke-width:.8}
+.ffzl text{fill:#fff;font:600 8.5px Inter,sans-serif;stroke:none;letter-spacing:.02em;opacity:.92}
+.ffzl.on rect{fill:rgba(30,18,46,.62);stroke:var(--acc);stroke-width:1.2}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2494,7 +2494,7 @@ function buildWorld() {
   ];
   for (const [a, b, bend] of RL) {
     const p = ridge(a, b, -1, bend);
-    const wedge = p.map((q, i) => [q[0] + 2, q[1] + (i / 24) * g.hb * 0.06 * (0.6 + a)]);
+    const wedge = p.map((q, i) => [q[0] + 2, q[1] + Math.sin((i / 24) * Math.PI * 0.92) * g.hb * 0.05 * (0.6 + a)]); /* thins out before the flank instead of ending in a cut */
     gul += `<polygon points="${R([...p, ...wedge.reverse()])}"/>`;
     rimL += `<polyline points="${R(p.slice(0, 18))}"/>`;
   }
@@ -2507,7 +2507,7 @@ function buildWorld() {
   ];
   for (const [a, b, bend] of RR) {
     const p = ridge(a, b, 1, bend);
-    const sl = p.map((q, i) => [q[0] - 1.5, q[1] - (i / 24) * g.hb * 0.022]);
+    const sl = p.map((q, i) => [q[0] - 1.5, q[1] - Math.sin((i / 24) * Math.PI * 0.92) * g.hb * 0.02]);
     refl += `<polygon points="${R([...p, ...sl.reverse()])}"/>`;
   }
   o += `<g style="fill:${mixc('var(--mtn)', 'var(--shade)', 60)}" opacity=".75">${gul}</g>`;
@@ -2764,7 +2764,9 @@ function buildBack() {
           0.62 * Math.pow(1 - Math.abs(Math.sin(u * 4.2 + s)), 1.5) +
           0.26 * Math.pow(1 - Math.abs(Math.sin(u * 10.5 + 2 * s)), 2) +
           0.08 * Math.sin(u * 29 + 3 * s);
-      pts.push([(u + dx) * W, yb - amp * H * h]);
+      /* a shifted range keeps one tall peak where it was moved; its neighbours stay low */
+      const env = dx ? 0.5 + 0.5 * Math.exp(-(((u - 0.51) / 0.3) ** 2)) : 1;
+      pts.push([(u + dx) * W, yb - amp * H * h * env]);
     }
     let r = `<polygon points="${R([[-W * 0.3, H * 3], ...pts, [W * 1.3, H * 3]])}" style="fill:${fill}"/>`;
     const peaks = [];
@@ -2810,7 +2812,7 @@ function buildBack() {
   const cl = (c, a) => `<g fill="url(#cloudg)" opacity="${a}">${c[0]}</g><g style="fill:${mixc('var(--sun,var(--snow))', 'var(--sky2)', 30)}" opacity="${(a * 0.55).toFixed(2)}">${c[1]}</g>`;
   const far0 = mixc('var(--far1)', 'var(--sky1)', 45);
   o +=
-    `<g id="r1"><g class="drift slow2">${cl(c1, 0.75)}</g>${range(0.36, 0.3, 2.3, far0, 1, 0.22)}${haze('hz0', 0.5, 0.25)}${range(0.28, 0.24, 1, 'var(--far1)', 1, 0.3, 0.17)}<g class="drift">${cl(c2, 0.8)}</g></g>` +
+    `<g id="r1"><g class="drift slow2">${cl(c1, 0.75)}</g>${range(0.36, 0.3, 2.3, far0, 1, 0.22)}${haze('hz0', 0.5, 0.25)}${range(0.28, 0.24, 1, 'var(--far1)', 1, 0.3, -0.45)}<g class="drift">${cl(c2, 0.8)}</g></g>` +
     `${haze('hz1', 0.45, 0.3)}<g id="r2">${range(0.12, 0.15, 4, 'var(--far2)', 0, 0.32)}${SC.extraBack ? SC.extraBack(W, H) : ''}</g>${haze('hz2', 0.28, 0.4)}`;
   $('back').innerHTML = o;
 }
@@ -7461,22 +7463,23 @@ function ffZones(C, g, W, H, TOP) {
         b = C([g.rx(f1), g.y(f1)]);
       o += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#fff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="5 4"/>`;
     }
-    /* the pill, against the left flank (outside it when there is room), halfway up the zone */
-    const fm = (f1 + f2) / 2,
-      [lx, ly] = C([g.lx(fm), g.y(fm)]),
+    /* a small tag pinned on the mountain, just above the line where the zone starts, inside the left flank */
+    const fb = i ? f1 : 0.03,
+      [lx, ly0] = C([g.lx(fb), g.y(fb)]),
       lab = `${(W < 520 ? ZS : ZN)[i]} · ${fmt((TOP * i) / 5)} m`,
-      w = lab.length * 5.9 + 16;
-    let x = clamp(lx - w - 6, 8, W - w - 8);
-    if (ly < 60 || ly > H - 30) continue;
+      w = lab.length * 5 + 12,
+      ly = ly0 - 11;
+    let x = Math.max(lx + 10, 6);
+    if (ly < 60 || ly > H - 30 || x > W - w - 6) continue;
     /* step aside from a friend's name pill (same parallax as in friends.js) */
     const tx = -((cam.c[0] / GW - 0.5) * W) * 0.14,
       ty = -((cam.c[1] / GH - 0.5) * H) * 0.14 * 0.4;
     for (const q of FR.pills || []) {
       const px = q.x - q.lw / 2 + tx,
         py = q.y + ty;
-      if (x < px + q.lw + 4 && x + w > px - 4 && ly - 10 < py + 28 && ly + 10 > py - 4) x = px + q.lw + 6;
+      if (x < px + q.lw + 4 && x + w > px - 4 && ly - 8 < py + 28 && ly + 8 > py - 4) x = px + q.lw + 6;
     }
-    o += `<g class="ffzl${i === here ? ' on' : ''}"><rect x="${x.toFixed(0)}" y="${(ly - 10).toFixed(0)}" width="${w.toFixed(0)}" height="20" rx="10"/><text x="${(x + w / 2).toFixed(0)}" y="${(ly + 4).toFixed(0)}" text-anchor="middle">${esc(lab)}</text></g>`;
+    o += `<g class="ffzl${i === here ? ' on' : ''}"><rect x="${x.toFixed(0)}" y="${(ly - 7.5).toFixed(0)}" width="${w.toFixed(0)}" height="15" rx="7.5"/><text x="${(x + w / 2).toFixed(0)}" y="${(ly + 3).toFixed(0)}" text-anchor="middle">${esc(lab)}</text></g>`;
   }
   return o + '</g>';
 }
