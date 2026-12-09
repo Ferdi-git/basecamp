@@ -755,6 +755,10 @@ body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.wa
 .wvfoot .ck{color:rgba(255,255,255,.65)}
 .wdel{margin-left:auto;color:#ffb3bf}
 .toasts{z-index:58}
+.wit.up button{position:relative}
+.wit.up button::after{content:'';position:absolute;right:10px;top:10px;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:wspin .8s linear infinite}
+.wspin{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:wspin .8s linear infinite}
+@keyframes wspin{to{transform:rotate(360deg)}}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -6869,7 +6873,7 @@ renderDid();
    showcase uploads (SHOWX.ns). Pictures already attached to milestones before the wall existed come in on their
    own the first time (from the "showcase" document) and stay where they are in storage. Glass panels, like the
    full screen layout. */
-const WALL = { open: false, f: '', view: null, busy: 0, armed: '' };
+const WALL = { open: false, f: '', view: null, armed: '', pend: [], local: {}, cur: '' };
 const WALL_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
 function wallDoc() {
@@ -6892,12 +6896,13 @@ function wallPut(items) {
 /* newest first; a picture whose skill was deleted shows under "Other" */
 function wallItems() {
   return wallDoc()
-    .items.slice()
+    .items.concat(WALL.pend)
     .sort((a, b) => (+b.at || 0) - (+a.at || 0));
 }
 const wallShown = () => wallItems().filter(x => !WALL.f || x.s === WALL.f);
 const wallSkill = id => sk(id) || { id: '', name: 'Other', col: '#8a809b' };
-const wallSrc = id => (SHOWX.srcOf ? SHOWX.srcOf(id) : '');
+/* a picture added on this device shows from the device itself: no wait, no download */
+const wallSrc = id => WALL.local[id] || (SHOWX.srcOf ? SHOWX.srcOf(id) : '');
 function wallDefaultSkill() {
   return (WALL.f && sk(WALL.f) && WALL.f) || (sk(UI.sel) && UI.sel) || (SK[0] && SK[0].id) || '';
 }
@@ -6955,13 +6960,13 @@ function wallRender() {
     ? `<div class="wgrid">${shown
         .map((x, i) => {
           const s = wallSkill(x.s);
-          return `<figure class="wit"><button data-wi="${i}" aria-label="Open ${esc(x.t || 'picture')}"><img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}" loading="lazy"></button><figcaption><span class="wdot" style="background:${esc(s.col)}"></span>${esc(s.name)}${x.t ? ` · <b>${esc(x.t)}</b>` : ''}</figcaption></figure>`;
+          return `<figure class="wit${x.up ? ' up' : ''}"><button data-wi="${i}" aria-label="Open ${esc(x.t || 'picture')}"><img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}" loading="lazy"></button><figcaption><span class="wdot" style="background:${esc(s.col)}"></span>${esc(s.name)}${x.t ? ` · <b>${esc(x.t)}</b>` : ''}</figcaption></figure>`;
         })
         .join('')}</div>`
     : `<div class="wempty"><div class="wempty-ic">${SHI.pic}</div><h3>${all.length ? 'Nothing for this skill yet' : 'Your wall is empty'}</h3><p>Add pictures of what you made and link each one to a skill.</p></div>`;
   $('wv').innerHTML =
     `<div class="wvhead"><h2>Wall</h2><span class="wcount">${all.length ? plural(all.length, 'picture') : ''}</span>` +
-    `<button class="wvadd" data-wadd ${WALL.busy || !SHOWX.ns || !canWrite() ? 'disabled' : ''}>${WALL.busy ? `Uploading ${WALL.busy}…` : '+ Add pictures'}</button>` +
+    `<button class="wvadd" data-wadd ${!SHOWX.ns || !canWrite() ? 'disabled' : ''}>+ Add pictures</button>` +
     `<button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
     chips +
     `<div class="wvbody">${grid}</div>`;
@@ -6976,50 +6981,101 @@ function wallRenderView(shown) {
     x = shown[i],
     s = wallSkill(x.s);
   WALL.view = i;
+  WALL.cur = x.id;
   $('wv').innerHTML =
     `<div class="wvhead"><button class="ffx" data-wback aria-label="Back to the wall">&lsaquo;</button><h2>${esc(x.t || s.name)}</h2><span class="wcount">${i + 1} of ${n}</span><button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
     `<div class="wvbig">${n > 1 ? `<button class="wnav" data-wstep="-1" aria-label="Previous">&lsaquo;</button>` : ''}<img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}">${n > 1 ? `<button class="wnav r" data-wstep="1" aria-label="Next">&rsaquo;</button>` : ''}</div>` +
     `<div class="wvedit"><input class="wcap" data-wcap="${esc(x.id)}" maxlength="80" placeholder="Add a caption" value="${esc(x.t || '')}" aria-label="Caption">` +
     `<div class="wchips" role="group" aria-label="Skill of this picture">${SK.map(k => `<button class="wchip2" data-wset="${esc(k.id)}" data-id="${esc(x.id)}" aria-pressed="${x.s === k.id}"><i style="background:${esc(k.col)}"></i>${esc(k.name)}</button>`).join('')}</div>` +
-    `<div class="wvfoot"><span class="ck">${x.at ? 'Added ' + esc(fmtDate(x.at)) : ''}</span><button class="link wdel" data-wdel="${esc(x.id)}">${WALL.armed === x.id ? 'Click again to remove' : 'Remove from the wall'}</button></div></div>`;
+    `<div class="wvfoot"><span class="ck">${x.up ? '<span class="wspin"></span>Uploading…' : x.at ? 'Added ' + esc(fmtDate(x.at)) : ''}</span>${x.up ? '' : `<button class="link wdel" data-wdel="${esc(x.id)}">${WALL.armed === x.id ? 'Click again to remove' : 'Remove from the wall'}</button>`}</div></div>`;
 }
 
 function wallSet(id, fn) {
+  const p = WALL.pend.find(x => x.id === id);
+  if (p) return fn(p);
   wallPut(wallDoc().items.map(x => (x.id === id ? fn(Object.assign({}, x)) : x)));
+}
+/* phone photos are several MB: send a 2048 px WebP (JPEG where WebP can't be made) instead, usually 10 to 30 times
+   smaller. GIFs (maybe animated) and pictures already small go as they are. */
+async function wallShrink(file) {
+  if (file.type === 'image/gif' || file.size < 400 * 1024 || typeof createImageBitmap !== 'function') return file;
+  try {
+    const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }),
+      k = Math.min(1, 2048 / Math.max(bm.width, bm.height)),
+      c = document.createElement('canvas');
+    c.width = Math.round(bm.width * k);
+    c.height = Math.round(bm.height * k);
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    if (bm.close) bm.close();
+    const as = t => new Promise(ok => c.toBlob(b => ok(b && b.type === t ? b : null), t, 0.84));
+    const b = (await as('image/webp')) || (await as('image/jpeg'));
+    return b && b.size < file.size ? b : file;
+  } catch (e) {
+    return file;
+  }
 }
 async function wallAdd(files) {
   if (!SHOWX.ns || !canWrite()) return;
-  const list = [...files].slice(0, 12);
-  let first = null;
-  for (const file of list) {
-    if (!WALL_TYPES.includes(file.type)) {
-      toast('Use PNG, JPEG, WebP or GIF pictures.');
-      continue;
-    }
-    if (file.size > 32 * 1024 * 1024) {
-      toast('That picture is over 32 MB. Export a smaller version and try again.');
-      continue;
-    }
-    WALL.busy = list.length > 1 ? `${list.indexOf(file) + 1}/${list.length}` : '1';
-    wallRender();
-    try {
-      const r = await SHOWX.ns.upload(file);
-      if (!r || !r.id) throw { code: 'upstream_error' };
-      const it = { id: String(r.id), s: wallDefaultSkill(), t: cleanTitle(String(file.name || '').replace(/\.[^.]+$/, '')).slice(0, 80), at: Date.now() };
-      wallPut([it].concat(wallDoc().items));
-      first = first || it;
-    } catch (e) {
-      toast((e && SHOW_ERR[e.code]) || 'The upload did not go through. Try again in a moment.');
-    }
-  }
-  WALL.busy = 0;
-  /* open the newest picture, so its skill and caption can be set right away */
-  if (first) {
-    const i = wallShown().findIndex(x => x.id === first.id);
-    WALL.view = i < 0 ? null : i;
-    toast(list.length > 1 ? 'Pictures added. Pick the skill of each one.' : 'Picture added. Pick its skill below.');
-  }
+  const list = [...files].filter(f => {
+    if (!WALL_TYPES.includes(f.type)) toast('Use PNG, JPEG, WebP or GIF pictures.');
+    else if (f.size > 40 * 1024 * 1024) toast('That picture is over 40 MB. Export a smaller version and try again.');
+    else return true;
+    return false;
+  });
+  if (!list.length) return;
+  /* every picture shows at once, from the device; it uploads behind and only then goes in the wall document */
+  const now = Date.now(),
+    pend = list.slice(0, 12).map((file, i) => {
+      const id = 'up:' + now + ':' + i;
+      WALL.local[id] = URL.createObjectURL(file);
+      return { id, s: wallDefaultSkill(), t: cleanTitle(String(file.name || '').replace(/\.[^.]+$/, '')).slice(0, 80), at: now + i, up: true, file };
+    });
+  WALL.pend = WALL.pend.concat(pend);
+  WALL.f = '';
+  WALL.view = wallShown().findIndex(x => x.id === pend[pend.length - 1].id);
   wallRender();
+  toast(pend.length > 1 ? 'Pick the skill of each picture while they upload.' : 'Pick its skill while it uploads.');
+  /* two at a time */
+  const one = async p => {
+    try {
+      const small = await wallShrink(p.file);
+      let r;
+      try {
+        r = await SHOWX.ns.upload(small);
+      } catch (e) {
+        if (!e || e.code !== 'upstream_error') throw e;
+        r = await SHOWX.ns.upload(small);
+      }
+      if (!r || !r.id) throw { code: 'upstream_error' };
+      const id = String(r.id);
+      WALL.local[id] = WALL.local[p.id];
+      wallPut([{ id, s: p.s, t: p.t, at: p.at }].concat(wallDoc().items));
+      WALL.pend = WALL.pend.filter(x => x !== p);
+      /* a caption being typed is not redrawn: its fields just take the stored id */
+      const ae = document.activeElement;
+      if (ae && ae.closest && ae.closest('#wv .wcap')) {
+        for (const el of $('wv').querySelectorAll(`[data-wcap="${p.id}"]`)) el.dataset.wcap = id;
+        for (const el of $('wv').querySelectorAll(`[data-id="${p.id}"]`)) el.dataset.id = id;
+        if (WALL.cur === p.id) WALL.cur = id;
+        const ck = $('wv').querySelector('.wvfoot .ck');
+        if (ck) ck.textContent = 'Uploaded';
+        return;
+      }
+      /* the open picture keeps its place */
+      if (WALL.view != null) {
+        const v = wallShown().findIndex(x => x.id === id);
+        if (v >= 0 && WALL.cur === p.id) WALL.view = v;
+      }
+    } catch (e) {
+      WALL.pend = WALL.pend.filter(x => x !== p);
+      toast((e && SHOW_ERR[e.code]) || 'A picture did not upload. Try again in a moment.');
+    }
+    wallRender();
+  };
+  const queue = pend.slice();
+  await Promise.all([0, 1].map(async () => {
+    while (queue.length) await one(queue.shift());
+  }));
 }
 function wallRemove(id) {
   if (!canWrite()) return;

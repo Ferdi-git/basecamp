@@ -47,7 +47,7 @@ if (WEB) html = require('./src/web/page.js')(html, { read, root: __dirname, js, 
 const BROWSER = ['window', 'document', 'navigator', 'location', 'localStorage', 'console', 'matchMedia', 'getComputedStyle',
   'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance',
   'innerWidth', 'innerHeight', 'scrollTo', 'AbortController', 'Blob', 'URL', 'FileReader', 'MouseEvent', 'KeyboardEvent', 'Event',
-  'ResizeObserver', 'MutationObserver', 'Intl', 'structuredClone', 'alert', 'confirm', 'prompt', 'atob', 'btoa', 'TextEncoder', 'TextDecoder',
+  'ResizeObserver', 'MutationObserver', 'createImageBitmap', 'Image', 'Intl', 'structuredClone', 'alert', 'confirm', 'prompt', 'atob', 'btoa', 'TextEncoder', 'TextDecoder',
   'HTMLElement', 'Element', 'Node', 'CSS', 'fetch', 'claude', 'addEventListener', 'removeEventListener', 'devicePixelRatio',
   'crypto', 'sessionStorage', 'history', 'Response', 'Headers', 'URLSearchParams'];
 
