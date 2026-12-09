@@ -10,12 +10,20 @@ SETTINGS_TABS.push({
     <div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
       .map(([k, v]) => `<option value="${k}" ${S().home === k ? 'selected' : ''}>${v}</option>`)
       .join('')}</select><small>The colours when all skills are shown. Each skill has its own theme in Routes.</small></div>
-    <div class="field"><span>Weather effects on this device</span><div class="row"><div class="seg"><button data-fx="1" aria-pressed="${!UI.noFx}">On</button><button data-fx="0" aria-pressed="${!!UI.noFx}">Off</button></div></div><small>Falling leaves, snow and storms when you zoom in around you. Turn them off on a slow computer.</small></div>
+    <div class="field"><span>Weather effects on this device</span><div class="row"><div class="seg"><button data-fx="1" aria-pressed="${!UI.noFx}">On</button><button data-fx="0" aria-pressed="${!!UI.noFx}">Off</button></div></div><small>Falling leaves, snow and storms when you zoom in around you. Turn them off on a slow computer.</small></div>${IS_WEB ? `
+    <div class="field"><span>Preview a zone's atmosphere</span><div class="row"><div class="seg">${ZN.map((z, i) => `<button data-prevz="${i}">${z}</button>`).join('')}</div></div><small>Shows the mountain around you with that zone's weather. "Around me" brings back your own.</small></div>` : ''}
     <div class="field"><span>Help</span><div class="row"><button class="ghost" data-open-how>How Basecamp works</button></div></div>
-    <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll, pinch or use + and − to zoom. Esc closes panels.</small></div>`;
+    <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll${IS_WEB ? ' or pinch' : ', pinch or use + and −'} to zoom. Esc closes panels.</small></div>`;
     return { body, foot };
   },
   click(b, d, e) {
+    if (d.prevz) {
+      closeModal();
+      SC.preview = +d.prevz;
+      $('atm').value = d.prevz;
+      goTo('near');
+      return;
+    }
     if ('openHow' in d) {
       openModal('how');
       return;

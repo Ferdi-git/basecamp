@@ -171,7 +171,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForFunction(() => document.querySelector('#shfile'));
   const tmp = path.join(require('os').tmpdir(), 'render.png');
   fs.writeFileSync(tmp, PNG);
-  await p.evaluate(([s, c]) => { window.__bc.UI.focus = { t: 'camp', s, c }; window.__bc.UI.sel = s; window.__bc.renderAll(); }, [msid, mcid]);
+  await p.evaluate(([s, c]) => { window.__bc.UI.focus = { t: 'camp', s, c }; window.__bc.UI.sel = s; window.__bc.UI.cardMin = false; window.__bc.renderAll(); }, [msid, mcid]);
   await p.waitForSelector('#card [data-a=shup]', { timeout: 5000 }).catch(() => {});
   check(!!(await p.$('#card [data-a=shup]')), 'upload button offered');
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#card [data-a=shup]')]);
@@ -276,6 +276,18 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForTimeout(900);
   check(!(await p.$('#marks .frm')) && !(await p.$('#back .frmt')) && !(await p.$('#marks .frp')), 'friends hidden when zoomed in');
 
+  /* 5b2. lighter screen: no +/- or Atmosphere on the mountain, no help button, atmosphere preview from Settings */
+  check(!(await p.isVisible('#ctl [data-v=in]')) && !(await p.isVisible('#atm')) && !(await p.isVisible('#help')), 'no zoom buttons, Atmosphere menu or help button');
+  check(!(await p.isVisible('#save span')) && !(await p.isVisible('.sidefoot')), 'Saved is a dot; no rule text under the skills');
+  await p.click('#gear');
+  await p.click('#sheet [data-tab=general]');
+  await p.click('#sheet [data-prevz="2"]');
+  await p.waitForTimeout(700);
+  check(!(await p.isVisible('#modal')) && (await p.evaluate(() => document.getElementById('atm').value)) === '2', 'zone preview starts from Settings');
+  await p.click('#ctl [data-v=near]');
+  await p.waitForTimeout(700);
+  check((await p.evaluate(() => document.getElementById('atm').value)) === '-1', 'Around me ends the preview');
+
   /* 5c. full screen mountain: only the route and you, small altitude text, Esc leaves */
   await p.click('#ctl [data-fs]');
   await p.waitForTimeout(900);
@@ -317,6 +329,8 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await q.waitForTimeout(500);
   await q.screenshot({ path: shots + '/6-phone.png', fullPage: true });
   check(!(await q.isVisible('#fab')), 'no guide button on phone');
+  check(await q.evaluate(() => document.getElementById('card').classList.contains('min')), 'next-climb card starts minimised');
+  check(!(await q.isVisible('#did')) && (await q.isVisible('.tabbar [data-tb=did]')), 'phone: I just did lives in the tab bar only');
 
   console.log('ERRORS:', errs.join('\n') || 'none');
   await b.close();

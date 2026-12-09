@@ -15,6 +15,7 @@ function renderDid() {
     box.className = 'did';
     $('stage').before(box);
   }
+  box.classList.toggle('closed', !DID.open);
   if (!DID.open) {
     box.innerHTML = `<button class="didbtn" data-didopen><span class="didplus" aria-hidden="true">+</span><span>I just did…</span><small>add it as a cleared camp</small></button>`;
     return;

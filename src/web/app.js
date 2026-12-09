@@ -13,6 +13,19 @@ window.addEventListener('online', () => SB.flushAll());
 SHOWX.srcOf = id => SB.assetUrl(id);
 /* no work sessions in the web app: "I just did…" (web/did.js) takes the place of "Log a work session" */
 $('log10').classList.add('gone');
+/* the "Where to climb next" card starts minimised (one line); a click on a camp or Expand opens it */
+UI.cardMin = true;
+/* no Atmosphere menu on the mountain: "Around me" or "Whole mountain" ends a zone preview started in Settings */
+$('ctl').addEventListener(
+  'click',
+  e => {
+    if (SC.preview >= 0 && e.target.closest('[data-v=near],[data-v=whole]')) {
+      SC.preview = -1;
+      $('atm').value = '-1';
+    }
+  },
+  true
+);
 /* offline: the page, icons and fonts come from the service worker */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

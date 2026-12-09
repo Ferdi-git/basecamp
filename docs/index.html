@@ -629,6 +629,24 @@ body.fs #ctl,body.fs #card,body.fs #moment,body.fs .tabbar,body.fs .toasts{displ
 .fsx:hover,.fsx:focus-visible{opacity:1}
 .ctl .zb.fsb{display:inline-block}
 
+/* ---------- Lighter screen (Ferdi's picks, 2026-12-09) ----------
+   skills column: name, count, bar and days only; no +/- or Atmosphere on the mountain (Atmosphere is in
+   Settings > General); "Saved" is a green dot (words come back for any other state); help lives in Settings;
+   "I just did…" is a small button at the top right of the altitude. */
+.side .sk:not([data-s=all]) small,.sidefoot{display:none}
+#ctl .zb[data-v=in],#ctl .zb[data-v=out],#atm{display:none!important}
+#save[data-s=saved] span{display:none}
+#save[data-s=saved]{padding:0;width:34px;justify-content:center}
+#help{display:none}
+@media(min-width:761px){
+  .main{position:relative}
+  .did.closed{position:absolute;right:max(1.6vw,14px);top:16px;align-self:auto;z-index:2}
+  .did.closed .didbtn{width:auto;min-height:40px;padding:6px 14px 6px 8px;border-style:solid;gap:8px}
+  .did.closed .didbtn small{display:none}
+  .did.closed .didplus{width:26px;height:26px}
+}
+@media(max-width:760px){.did.closed{display:none}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e1425">
@@ -3309,7 +3327,7 @@ function renderStats() {
     (a >= TOP ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, TOP))} m.`);
   if (b && !one) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
   $('stats').innerHTML =
-    `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with ${IS_WEB ? 'a cleared camp' : 'a session or a camp'}">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
+    `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges">${IS_WEB && !st ? '' : `<span class="badge" title="Days in a row with ${IS_WEB ? 'a cleared camp' : 'a session or a camp'}">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span>`}${IS_WEB && !wk ? '' : `<span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span>`}</div>`;
 }
 
 /* ===== ui/card.js ===== */
@@ -5047,12 +5065,20 @@ SETTINGS_TABS.push({
     <div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
       .map(([k, v]) => `<option value="${k}" ${S().home === k ? 'selected' : ''}>${v}</option>`)
       .join('')}</select><small>The colours when all skills are shown. Each skill has its own theme in Routes.</small></div>
-    <div class="field"><span>Weather effects on this device</span><div class="row"><div class="seg"><button data-fx="1" aria-pressed="${!UI.noFx}">On</button><button data-fx="0" aria-pressed="${!!UI.noFx}">Off</button></div></div><small>Falling leaves, snow and storms when you zoom in around you. Turn them off on a slow computer.</small></div>
+    <div class="field"><span>Weather effects on this device</span><div class="row"><div class="seg"><button data-fx="1" aria-pressed="${!UI.noFx}">On</button><button data-fx="0" aria-pressed="${!!UI.noFx}">Off</button></div></div><small>Falling leaves, snow and storms when you zoom in around you. Turn them off on a slow computer.</small></div>${IS_WEB ? `
+    <div class="field"><span>Preview a zone's atmosphere</span><div class="row"><div class="seg">${ZN.map((z, i) => `<button data-prevz="${i}">${z}</button>`).join('')}</div></div><small>Shows the mountain around you with that zone's weather. "Around me" brings back your own.</small></div>` : ''}
     <div class="field"><span>Help</span><div class="row"><button class="ghost" data-open-how>How Basecamp works</button></div></div>
-    <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll, pinch or use + and − to zoom. Esc closes panels.</small></div>`;
+    <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll${IS_WEB ? ' or pinch' : ', pinch or use + and −'} to zoom. Esc closes panels.</small></div>`;
     return { body, foot };
   },
   click(b, d, e) {
+    if (d.prevz) {
+      closeModal();
+      SC.preview = +d.prevz;
+      $('atm').value = d.prevz;
+      goTo('near');
+      return;
+    }
     if ('openHow' in d) {
       openModal('how');
       return;
@@ -6596,6 +6622,7 @@ function renderDid() {
     box.className = 'did';
     $('stage').before(box);
   }
+  box.classList.toggle('closed', !DID.open);
   if (!DID.open) {
     box.innerHTML = `<button class="didbtn" data-didopen><span class="didplus" aria-hidden="true">+</span><span>I just did…</span><small>add it as a cleared camp</small></button>`;
     return;
@@ -6828,6 +6855,19 @@ window.addEventListener('online', () => SB.flushAll());
 SHOWX.srcOf = id => SB.assetUrl(id);
 /* no work sessions in the web app: "I just did…" (web/did.js) takes the place of "Log a work session" */
 $('log10').classList.add('gone');
+/* the "Where to climb next" card starts minimised (one line); a click on a camp or Expand opens it */
+UI.cardMin = true;
+/* no Atmosphere menu on the mountain: "Around me" or "Whole mountain" ends a zone preview started in Settings */
+$('ctl').addEventListener(
+  'click',
+  e => {
+    if (SC.preview >= 0 && e.target.closest('[data-v=near],[data-v=whole]')) {
+      SC.preview = -1;
+      $('atm').value = '-1';
+    }
+  },
+  true
+);
 /* offline: the page, icons and fonts come from the service worker */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
