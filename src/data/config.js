@@ -34,5 +34,17 @@ const ZD = [
   'Wind and storm clouds. Only steady work gets through.',
   'Thin clear air above a sea of clouds. The top is in sight.',
 ];
-const THEMES = { dawn: 'Dawn', dawndark: 'Dawn dark', alpine: 'Alpine', canyon: 'Canyon sunset', aurora: 'Aurora' };
+const THEMES = {
+  dawn: 'Dawn',
+  dawndark: 'Dawn dark',
+  alpine: 'Alpine',
+  canyon: 'Canyon sunset',
+  aurora: 'Aurora',
+  ocean: 'Deep ocean',
+  forest: 'Pine forest',
+  desert: 'Desert noon',
+  sakura: 'Cherry blossom',
+  midnight: 'Midnight',
+  volcano: 'Volcano',
+};
 const SKILL_COLS = ['#13b8b8', '#7d86ff', '#f5a524', '#ff6fae', '#4fc96b', '#ff7a45', '#3fa7ff', '#b26bff'];

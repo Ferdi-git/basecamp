@@ -99,7 +99,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   if (await p.isVisible('#modal')) await p.click('#sheet [data-x]');
 
   /* 2. a change is saved */
-  const [sid, cid] = await p.evaluate(() => { const s = window.__bc.SK()[1]; const c = s.camps.find(c => !window.__bc.P().done || true); return [s.id, s.camps.find(x => !x.d0 && !x.ms && !x.gate).id]; });
+  const [sid, cid] = await p.evaluate(() => { const s = window.__bc.SK()[0]; return [s.id, s.camps.find(x => !x.d0 && !x.ms && !x.gate).id]; });
   await p.click(`.sk[data-s=${sid}]`);
   check(await p.isVisible('#main > #log10'), '"Log a work session" sits in the main column');
   await p.evaluate(([s, c]) => window.__bc.clearCamp(s, c), [sid, cid]);
@@ -150,6 +150,34 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(src.startsWith(SB + '/storage/v1/object/public/showcase/'), 'picture shown from storage');
   check(await p.$eval('#card img.shm', i => i.complete && i.naturalWidth > 0).catch(() => false), 'picture loads');
   await p.screenshot({ path: shots + '/3-showcase.png' });
+
+  /* 5b. new accounts start almost empty; import a route from Claude; overview theme */
+  check(await p.evaluate(() => window.__bc.SK().map(s => s.id).join()) !== '', 'has a starter skill');
+  await p.click('#gear');
+  await p.click('#sheet [data-tab=routes]');
+  await p.click('#sheet [data-impopen]');
+  await p.fill('#sheet [data-imp=skill]', 'Guitar');
+  check((await p.inputValue('#imp-prompt')).includes('Skill or project: Guitar'), 'prompt follows the form');
+  const answer = 'Sure! Here is your route:\n```json\n' + JSON.stringify({ basecamp: 1, skill: 'Guitar', summit: 'Play a full song', stages: [
+    { name: 'Basics', camps: [{ n: 'Hold the guitar', w: 'Posture feels natural', z: 'S', steps: ['Watch a posture video', 'Practise 10 minutes'] }, { n: 'First chords', w: 'G, C, D clean', z: 'M', steps: ['Learn G', 'Learn C', 'Learn D'] }], milestone: { n: 'First song', w: 'Play Knockin on Heaven\'s Door', z: 'L', steps: ['Learn the pattern'] } },
+    { name: 'Rhythm', camps: [{ n: 'Strumming', w: 'Four patterns', z: 'M' }], milestone: { n: 'Play with a friend', w: 'One full song together', z: 'M' } }] }) + '\n```\nGood luck!';
+  await p.fill('#sheet [data-imp=ans]', answer);
+  await p.click('#sheet [data-impgo]');
+  check((await p.textContent('#sheet .okmsg')).includes('Added 5 camps (2 milestones) and 6 steps'), 'answer imported into the draft');
+  await p.screenshot({ path: shots + '/3b-import.png' });
+  await p.click('#sheet [data-saveroute]');
+  await p.waitForTimeout(1200);
+  const gs = db.roadmap && db.roadmap.skills.find(x => x.name === 'Guitar');
+  check(!!gs && gs.camps.length === 5 && gs.camps.filter(c => c.ms).length === 2 && gs.camps[2].stg === 'Basics', 'route saved with stages');
+  check(!!gs && !!db.steps && Object.keys(db.steps.by).filter(k => k.startsWith(gs.id + '~')).length === 3, 'imported steps saved');
+  await p.click('#sheet [data-tab=general]');
+  await p.selectOption('#sheet [data-home]', 'ocean');
+  await p.waitForTimeout(600);
+  await p.click('#sheet [data-x]');
+  await p.click('.sk[data-s=all]').catch(() => {});
+  await p.evaluate(() => { window.__bc.UI.sel = 'all'; window.__bc.renderAll(); });
+  check(await p.evaluate(() => document.documentElement.dataset.mood) === 'ocean' && db.settings.home === 'ocean', 'overview theme saved');
+  await p.screenshot({ path: shots + '/3c-ocean.png' });
 
   /* 6. account tab, sign out */
   await p.click('#gear');

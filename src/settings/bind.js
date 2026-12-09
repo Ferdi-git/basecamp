@@ -26,6 +26,8 @@ function bindModal() {
     }
     if ('discard' in d) {
       resetDraft();
+      MODAL.imp = null;
+      MODAL.msg = '';
       renderModal();
       return;
     }
@@ -67,6 +69,8 @@ function saveDraft() {
       return;
     }
   if (JSON.stringify(d) !== JSON.stringify(SK)) Store.put('roadmap', { skills: d, seed: SEED });
+  derive();
+  saveImportedSteps();
   const links = {};
   for (const [k, v] of Object.entries(MODAL.links)) if (v) links[k] = safeUrl(v);
   if (JSON.stringify(links) !== JSON.stringify(S().links)) putSettings({ links });

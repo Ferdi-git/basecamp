@@ -29,6 +29,7 @@ function openModal(kind, tab) {
   if (kind === 'settings') {
     MODAL.tab = tab || MODAL.tab || 'general';
     resetDraft();
+    MODAL.imp = null;
   }
   renderModal();
   $('modal').hidden = false;

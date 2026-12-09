@@ -7,6 +7,9 @@ SETTINGS_TABS.push({
       foot = '';
     const lim = LIMIT();
     body = `<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
+    <div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
+      .map(([k, v]) => `<option value="${k}" ${S().home === k ? 'selected' : ''}>${v}</option>`)
+      .join('')}</select><small>The colours when all skills are shown. Each skill has its own theme in Routes.</small></div>
     <div class="field"><span>Weather effects on this device</span><div class="row"><div class="seg"><button data-fx="1" aria-pressed="${!UI.noFx}">On</button><button data-fx="0" aria-pressed="${!!UI.noFx}">Off</button></div></div><small>Falling leaves, snow and storms when you zoom in around you. Turn them off on a slow computer.</small></div>
     <div class="field"><span>Help</span><div class="row"><button class="ghost" data-open-how>How Basecamp works</button></div></div>
     <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll, pinch or use + and − to zoom. Esc closes panels.</small></div>`;
@@ -31,6 +34,14 @@ SETTINGS_TABS.push({
       renderModal();
       renderAll();
       return;
+    }
+  },
+  input(t, d) {
+    if ('home' in d) {
+      if (!canWrite()) return true;
+      putSettings({ home: t.value });
+      renderAll();
+      return true;
     }
   },
 });

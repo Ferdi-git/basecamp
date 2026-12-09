@@ -52,7 +52,7 @@ function saveUIPrefs() {
 
 function renderAll() {
   if (UI.sel !== 'all' && !sk(UI.sel)) UI.sel = 'all';
-  document.documentElement.dataset.mood = UI.sel === 'all' ? 'dawndark' : sk(UI.sel).theme;
+  document.documentElement.dataset.mood = UI.sel === 'all' ? S().home : sk(UI.sel).theme;
   $('app').classList.toggle('chatmin', UI.chatMin);
   $('chat').classList.toggle('min', UI.chatMin);
   renderSide();

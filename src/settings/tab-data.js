@@ -65,7 +65,10 @@ SETTINGS_TABS.push({
       }
       if (!canWrite()) return;
       if (!arm('restore')) return;
-      for (const n of DOC_NAMES()) if (!(n in j.docs)) Store.put(n, undefined);
+      /* web app: a backup from the artifact has no routes or steps when they were never edited (they were the
+         artifact's built-in ones): keep the ones this account already has */
+      const keep = IS_WEB ? ['roadmap', 'steps'] : [];
+      for (const n of DOC_NAMES()) if (!(n in j.docs) && !keep.includes(n)) Store.put(n, undefined);
       for (const [n, v] of Object.entries(j.docs))
         if (/^(progress|settings|roadmap|steps|showcase|chat-[\w.~:@+-]+)$/.test(n) && v && typeof v === 'object')
           Store.put(n, v);

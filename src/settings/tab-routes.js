@@ -8,7 +8,11 @@ SETTINGS_TABS.push({
     const d = MODAL.draft,
       s = d.find(x => x.id === MODAL.rsel) || d[0];
     MODAL.rsel = s.id;
-    body = `<div class="row" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Skill to edit">${d.map(x => `<button data-rsel="${esc(x.id)}" aria-pressed="${x.id === s.id}">${esc(x.name || 'Skill')}</button>`).join('')}</div><button class="ghost" data-addskill>+ Add a skill</button></div>
+    const note = MODAL.msg
+      ? `<p class="${MODAL.msg.startsWith('!') ? 'errmsg' : 'okmsg'}" style="margin:0 0 12px">${esc(MODAL.msg.replace(/^!/, ''))}</p>`
+      : '';
+    if (MODAL.imp && MODAL.imp.open) return { body: renderImport() + note, foot: draftFoot() };
+    body = `${note}<div class="row" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Skill to edit">${d.map(x => `<button data-rsel="${esc(x.id)}" aria-pressed="${x.id === s.id}">${esc(x.name || 'Skill')}</button>`).join('')}</div><button class="ghost" data-addskill>+ Add a skill</button><button class="ghost" data-impopen>Import from Claude</button></div>
     <div class="field"><span>Name</span><input data-sf="name" value="${esc(s.name)}" maxlength="24"></div>
     <div class="field"><span>Summit</span><input data-sf="summit" value="${esc(s.summit)}" maxlength="160" placeholder="The big goal for this skill"></div>
     <div class="row" style="align-items:flex-start;gap:22px;margin-bottom:14px"><div class="field" style="margin:0"><span>Colour</span><div class="cols">${SKILL_COLS.map(c => `<button data-col="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${s.col === c}"></button>`).join('')}</div></div>
@@ -22,6 +26,7 @@ SETTINGS_TABS.push({
     return { body, foot };
   },
   click(b, d, e) {
+    if (importClick(d, b)) return;
     const draft = MODAL.draft;
     const s = draft && draft.find(x => x.id === MODAL.rsel);
     if (d.rsel) {
@@ -101,6 +106,7 @@ SETTINGS_TABS.push({
     }
   },
   input(t, d, e) {
+    if (importInput(t, d)) return true;
     const s = MODAL.draft && MODAL.draft.find(x => x.id === MODAL.rsel);
     if (d.sf && s) {
       s[d.sf] = t.value;

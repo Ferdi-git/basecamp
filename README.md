@@ -1,8 +1,5 @@
 # Basecamp (learning hub artifact): code map
 
-**Web app:** `node build.js --web` builds the standalone site (no guide, Supabase) into `dist/web/`; `docs/` is the
-published copy (GitHub Pages). See `src/web/README.md`.
-
 Published as the private artifact "Basecamp learning hub" (slug `c4b05bc5-56b4-4351-ac6a-5e1a4791e7b5`), with the
 `db`, `user` and `sample` capabilities. `index.html` here is the published build. This file is the map for changing it.
 

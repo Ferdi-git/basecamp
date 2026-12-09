@@ -52,6 +52,7 @@
   "settings/how.js",
   "settings/sync.js",
   "settings/tab-general.js",
+  "settings/import.js",
   "settings/tab-routes.js",
   "settings/tab-guides.js",
   "settings/tab-data.js",

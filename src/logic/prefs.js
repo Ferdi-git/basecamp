@@ -5,6 +5,7 @@ function S() {
     idle: clamp(+s.idle || 7, 2, 60),
     links: s.links && typeof s.links === 'object' ? s.links : {},
     seen: !!s.seen,
+    home: THEMES[s.home] ? s.home : 'dawndark',
   };
 }
 const LIMIT = () => S().idle;
