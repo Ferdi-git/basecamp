@@ -175,7 +175,7 @@ function skillShareText(s) {
   }
   if (cur.camps.length) stages.push(Object.assign(cur, { name: 'Stage ' + (stages.length + 1) }));
   const j = { basecamp: 1, skill: s.name, summit: s.summit || '', icon: SKILL_ICONS.includes(s.icon) ? s.icon : '', stages };
-  return `Basecamp skill: ${s.name}\nTo add it: Basecamp > Settings > Routes > Import from Claude > "A new skill" > paste all of this in step 3.\n\n${JSON.stringify(j)}`;
+  return `Basecamp skill: ${s.name}\nTo add it: Basecamp > Settings > ${IS_WEB ? "Mountains" : "Routes"} > Import from Claude > "A new skill" > paste all of this in step 3.\n\n${JSON.stringify(j)}`;
 }
 function renderImport() {
   const m = MODAL.imp,

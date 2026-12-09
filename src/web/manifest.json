@@ -17,6 +17,7 @@
   "web/wall.js",
   "web/ff.js",
   "web/native.js",
+  "web/settings-tabs.js",
   "web/app.js"
  ],
  "css": [

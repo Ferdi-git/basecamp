@@ -27,7 +27,7 @@ async function natCheck(manual) {
     natSeen(NAT.latest);
     toast(`A new version of Basecamp is ready (build ${NAT.latest}).`, { label: 'Download', fn: natGet }, 15000);
   } else if (manual) toast(NAT.checked ? 'Basecamp is up to date.' : 'Could not reach GitHub. Try again when you are online.');
-  if (MODAL.kind === 'settings' && MODAL.tab === 'general' && !$('modal').hidden) renderModal();
+  if (MODAL.kind === 'settings' && !$('modal').hidden) renderModal();
 }
 function natSeen(v) {
   try {

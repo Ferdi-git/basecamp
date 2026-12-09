@@ -4,7 +4,11 @@
    click and input only run for the tab on screen. input returns true to skip the "Unsaved changes" refresh.
    Routes and Guides edit MODAL.draft (a copy of the routes) until "Save changes" (saveDraft in settings/bind.js). */
 const SETTINGS_TABS = [];
-const currentTab = () => SETTINGS_TABS.find(t => t.id === MODAL.tab);
+/* a tab with goto opens another one (the web app folds some tabs together) and is not in the tab bar */
+const currentTab = () => {
+  const t = SETTINGS_TABS.find(x => x.id === MODAL.tab);
+  return t && t.goto ? SETTINGS_TABS.find(x => x.id === t.goto) : t;
+};
 const MODAL = {
   kind: null,
   tab: 'general',
@@ -76,7 +80,7 @@ function renderModal() {
     key = MODAL.tab + ':' + (MODAL.tab === 'routes' ? MODAL.rsel : '') + (MODAL.imp && MODAL.imp.open ? ':imp' : ''),
     keep = old && sh.dataset.key === key ? old.scrollTop : 0;
   sh.dataset.key = key;
-  sh.innerHTML = `<div class="shead"><h2 id="mtitle">Settings</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="tabs" role="tablist">${SETTINGS_TABS.map(({ id: k, label: v }) => `<button role="tab" data-tab="${k}" aria-selected="${MODAL.tab === k}">${v}</button>`).join('')}</div><div class="sbody">${body}</div>${foot ? `<div class="sfoot">${foot}</div>` : ''}`;
+  sh.innerHTML = `<div class="shead"><h2 id="mtitle">Settings</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="tabs" role="tablist">${SETTINGS_TABS.filter(x => !x.goto).map(({ id: k, label: v }) => `<button role="tab" data-tab="${k}" aria-selected="${(t && t.id) === k}">${v}</button>`).join('')}</div><div class="sbody">${body}</div>${foot ? `<div class="sfoot">${foot}</div>` : ''}`;
   if (keep) sh.querySelector('.sbody').scrollTop = keep;
 }
 /* the footer of the tabs that edit the draft */

@@ -799,6 +799,8 @@ body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.wa
 .frw-more .row{display:flex;gap:8px;margin:10px 0}
 .frw-more input:not([type]){flex:1;min-width:0;background:color-mix(in srgb,#fff 10%,transparent);border:1px solid color-mix(in srgb,#fff 24%,transparent);color:#fff;border-radius:14px;padding:9px 12px}
 .frw-more small{display:block;color:color-mix(in srgb,#fff 66%,transparent);font-size:12px}
+/* section titles inside the folded settings tabs */
+.sbody .sset{margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line);font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -5105,7 +5107,11 @@ function autoGrow() {
    click and input only run for the tab on screen. input returns true to skip the "Unsaved changes" refresh.
    Routes and Guides edit MODAL.draft (a copy of the routes) until "Save changes" (saveDraft in settings/bind.js). */
 const SETTINGS_TABS = [];
-const currentTab = () => SETTINGS_TABS.find(t => t.id === MODAL.tab);
+/* a tab with goto opens another one (the web app folds some tabs together) and is not in the tab bar */
+const currentTab = () => {
+  const t = SETTINGS_TABS.find(x => x.id === MODAL.tab);
+  return t && t.goto ? SETTINGS_TABS.find(x => x.id === t.goto) : t;
+};
 const MODAL = {
   kind: null,
   tab: 'general',
@@ -5177,7 +5183,7 @@ function renderModal() {
     key = MODAL.tab + ':' + (MODAL.tab === 'routes' ? MODAL.rsel : '') + (MODAL.imp && MODAL.imp.open ? ':imp' : ''),
     keep = old && sh.dataset.key === key ? old.scrollTop : 0;
   sh.dataset.key = key;
-  sh.innerHTML = `<div class="shead"><h2 id="mtitle">Settings</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="tabs" role="tablist">${SETTINGS_TABS.map(({ id: k, label: v }) => `<button role="tab" data-tab="${k}" aria-selected="${MODAL.tab === k}">${v}</button>`).join('')}</div><div class="sbody">${body}</div>${foot ? `<div class="sfoot">${foot}</div>` : ''}`;
+  sh.innerHTML = `<div class="shead"><h2 id="mtitle">Settings</h2><button class="mini2" data-x aria-label="Close">&times;</button></div><div class="tabs" role="tablist">${SETTINGS_TABS.filter(x => !x.goto).map(({ id: k, label: v }) => `<button role="tab" data-tab="${k}" aria-selected="${(t && t.id) === k}">${v}</button>`).join('')}</div><div class="sbody">${body}</div>${foot ? `<div class="sfoot">${foot}</div>` : ''}`;
   if (keep) sh.querySelector('.sbody').scrollTop = keep;
 }
 /* the footer of the tabs that edit the draft */
@@ -5274,22 +5280,23 @@ function renderHow(sh) {
 SETTINGS_TABS.push({
   id: 'general',
   label: 'General',
-  render() {
-    let body = '',
-      foot = '';
-    const lim = LIMIT();
-    body = `${IS_WEB ? `<div class="field"><span>Layout on this device</span><div class="row"><div class="seg"><button data-layout="ff" aria-pressed="${!!UI.ff}">Full screen</button><button data-layout="classic" aria-pressed="${!UI.ff}">Classic</button></div></div><small>Full screen: only the mountain, tap it for the controls. Classic: the page with the skills column.</small></div>
-    ${SC.genExtra ? SC.genExtra() : ''}
-    <div class="field"><span>Refresh the page</span><div class="row"><button class="ghost" data-reload>Refresh</button></div><small>Saves your changes, then reloads Basecamp with the latest version of the site.</small></div>
-    ` : ''}<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
-    <div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
+  /* the parts, also used one by one by the web app's settings (web/settings-tabs.js) */
+  parts: {
+    layout: () => (IS_WEB ? `<div class="field"><span>Layout on this device</span><div class="row"><div class="seg"><button data-layout="ff" aria-pressed="${!!UI.ff}">Full screen</button><button data-layout="classic" aria-pressed="${!UI.ff}">Classic</button></div></div><small>Full screen: only the mountain, tap it for the controls. Classic: the page with the skills column.</small></div>` : ''),
+    app: () => (IS_WEB ? `${SC.genExtra ? SC.genExtra() : ''}
+    <div class="field"><span>Refresh the page</span><div class="row"><button class="ghost" data-reload>Refresh</button></div><small>Saves your changes, then reloads Basecamp with the latest version of the site.</small></div>` : ''),
+    rules: () => `<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${LIMIT()} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>`,
+    look: () => `<div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
       .map(([k, v]) => `<option value="${k}" ${S().home === k ? 'selected' : ''}>${v}</option>`)
-      .join('')}</select><small>The colours when all skills are shown. Each skill has its own theme in Routes.</small></div>
+      .join('')}</select><small>The colours when all skills are shown. Each skill has its own theme in ${IS_WEB ? 'Mountains' : 'Routes'}.</small></div>
     <div class="field"><span>Weather effects on this device</span><div class="row"><div class="seg"><button data-fx="1" aria-pressed="${!UI.noFx}">On</button><button data-fx="0" aria-pressed="${!!UI.noFx}">Off</button></div></div><small>Falling leaves, snow and storms when you zoom in around you. Turn them off on a slow computer.</small></div>${IS_WEB ? `
-    <div class="field"><span>Preview a zone's atmosphere</span><div class="row"><div class="seg">${ZN.map((z, i) => `<button data-prevz="${i}">${z}</button>`).join('')}</div></div><small>Shows the mountain around you with that zone's weather. "Around me" brings back your own.</small></div>` : ''}
-    <div class="field"><span>Help</span><div class="row"><button class="ghost" data-open-how>How Basecamp works</button></div></div>
-    <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll${IS_WEB ? ' or pinch' : ', pinch or use + and −'} to zoom. Esc closes panels.</small></div>`;
-    return { body, foot };
+    <div class="field"><span>Preview a zone's atmosphere</span><div class="row"><div class="seg">${ZN.map((z, i) => `<button data-prevz="${i}">${z}</button>`).join('')}</div></div><small>Shows the mountain around you with that zone's weather. "Around me" brings back your own.</small></div>` : ''}`,
+    help: () => `<div class="field"><span>Help</span><div class="row"><button class="ghost" data-open-how>How Basecamp works</button></div></div>
+    <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll${IS_WEB ? ' or pinch' : ', pinch or use + and −'} to zoom. Esc closes panels.</small></div>`,
+  },
+  render() {
+    const p = this.parts;
+    return { body: p.layout() + p.app() + p.rules() + p.look() + p.help(), foot: '' };
   },
   click(b, d, e) {
     if (SC.genClick && SC.genClick(d)) return;
@@ -5527,7 +5534,7 @@ function skillShareText(s) {
   }
   if (cur.camps.length) stages.push(Object.assign(cur, { name: 'Stage ' + (stages.length + 1) }));
   const j = { basecamp: 1, skill: s.name, summit: s.summit || '', icon: SKILL_ICONS.includes(s.icon) ? s.icon : '', stages };
-  return `Basecamp skill: ${s.name}\nTo add it: Basecamp > Settings > Routes > Import from Claude > "A new skill" > paste all of this in step 3.\n\n${JSON.stringify(j)}`;
+  return `Basecamp skill: ${s.name}\nTo add it: Basecamp > Settings > ${IS_WEB ? "Mountains" : "Routes"} > Import from Claude > "A new skill" > paste all of this in step 3.\n\n${JSON.stringify(j)}`;
 }
 function renderImport() {
   const m = MODAL.imp,
@@ -6551,7 +6558,9 @@ const FR_SLOTS = [
   [0.04, 0.17]];
 function frBack(W, H) {
   FR.pills = [];
-  if (FR.visit || SC.lite || !frFar()) return '';
+  if (FR.visit || !frFar()) return '';
+  /* full screen at rest: their mountains stay, faint, with no outline, name or climber (his rule) */
+  const quiet = !!SC.lite;
   const fs = frAcc().filter(f => !vSkill() || frSkillOf(f)).slice(0, FR_SLOTS.length);
   let o = '';
   fs.forEach((f, i) => {
@@ -6562,7 +6571,7 @@ function frBack(W, H) {
       base = H * 0.8,
       top = base - H * hh,
       x0 = W * cx,
-      pk = frPeak(x0, base, base - top, col, W, i),
+      pk = frPeak(x0, base, base - top, col, W, i, quiet),
       left = cx < 0.5,
       /* the climber goes up the outer slope */
       [px, py] = pk.at(fr, left),
@@ -6572,6 +6581,10 @@ function frBack(W, H) {
       lw = lab.length * 7 + 20,
       /* keep the pill clear of the zone labels on the left and inside the frame */
       lc = clamp(x0, W >= 700 ? 150 + lw / 2 : lw / 2 + 8, W - lw / 2 - 8);
+    if (quiet) {
+      o += `<g class="frq" opacity=".5" pointer-events="none">${pk.svg}</g>`;
+      return;
+    }
     /* the name and % sit above the summit, where the peak shows past your mountain; a wide pill is easy to click */
     o += `<g class="frmt" data-k="x:fv:${esc(f.id)}" tabindex="0" role="button" aria-label="Visit ${nm}'s mountain, ${pc}%"><title>Visit ${nm}'s mountain</title>${pk.svg}<line x1="${x0.toFixed(0)}" y1="${top.toFixed(0)}" x2="${x0.toFixed(0)}" y2="${(top - 16).toFixed(0)}" style="stroke:var(--snow)" stroke-width="1.4"/><polygon points="${R([[x0, top - 16], [x0 + 10, top - 12], [x0, top - 8]])}" fill="${col}"/><circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="7" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/></g>`;
     FR.pills.push({ id: f.id, nm, lab, lw, x: lc, y: top - 46, col });
@@ -6580,7 +6593,7 @@ function frBack(W, H) {
 }
 /* a friend's mountain: your mountain's own drawing (same outline, lit and shadow faces, snow cap), scaled down and
    a little slimmer, with an outline in the friend's colour */
-function frPeak(x0, base, h, col, W, i) {
+function frPeak(x0, base, h, col, W, i, plain) {
   const g = SC.g,
     s = h / g.sp,
     sx = Math.min(s * 0.62, (W * 0.26) / g.hb),
@@ -6612,11 +6625,11 @@ function frPeak(x0, base, h, col, W, i) {
       `<polygon points="${shadow}" style="fill:${tint('var(--shade)')}"/><polygon points="${mid}" style="fill:${tint('var(--mtn)')}" opacity=".55"/>` +
       `<clipPath id="${id}"><polygon points="${snow}"/></clipPath><polygon points="${snow}" style="fill:var(--snow)" opacity=".92"/>` +
       `<g clip-path="url(#${id})"><polygon points="${mid}" style="fill:${mixc('var(--snow)', 'var(--shade)', 14)}"/><polygon points="${shadow}" style="fill:${mixc('var(--snow)', 'var(--shade)', 34)}"/></g>` +
-      `<polyline points="${R([...fs.map(f => P(g.lx(f), f)), ...fs.slice().reverse().map(f => P(g.rx(f), f))])}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`,
+      (plain ? '' : `<polyline points="${R([...fs.map(f => P(g.lx(f), f)), ...fs.slice().reverse().map(f => P(g.rx(f), f))])}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`),
   };
 }
 const frBackKey = () =>
-  FR.visit ? 'v' : [frFar() && !SC.lite ? 1 : 0, vSkill() ? vSkill().name : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
+  FR.visit ? 'v' : [frFar() ? (SC.lite ? 2 : 1) : 0, vSkill() ? vSkill().name : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
 
 /* visiting a friend's mountain */
 function frEnter(id) {
@@ -7769,7 +7782,7 @@ async function natCheck(manual) {
     natSeen(NAT.latest);
     toast(`A new version of Basecamp is ready (build ${NAT.latest}).`, { label: 'Download', fn: natGet }, 15000);
   } else if (manual) toast(NAT.checked ? 'Basecamp is up to date.' : 'Could not reach GitHub. Try again when you are online.');
-  if (MODAL.kind === 'settings' && MODAL.tab === 'general' && !$('modal').hidden) renderModal();
+  if (MODAL.kind === 'settings' && !$('modal').hidden) renderModal();
 }
 function natSeen(v) {
   try {
@@ -7795,6 +7808,71 @@ if (NATIVE) {
     if (!document.hidden && Date.now() - NAT.checked > 6 * 3600e3) natCheck(false);
   });
 }
+
+/* ===== web/settings-tabs.js ===== */
+/* ---------- Settings in the web app: three tabs (four on the classic page) instead of five ----------
+   Look: layout, themes, weather.  Mountains: your routes, and the rule for obstacles.
+   Friends: only on the classic page (full screen has its own Friends window).
+   Account: sign-in, the app (version, refresh), your data (backup, restore, start over) and help.
+   Built from the tabs' own parts and handlers; the old ids (data) still open the tab that now holds them. */
+(() => {
+  const T = id => SETTINGS_TABS.find(t => t.id === id),
+    gen = T('general'),
+    routes = T('routes'),
+    acc = T('account'),
+    data = T('data'),
+    fr = T('friends');
+  if (!gen || !routes || !acc || !data) return;
+  const sec = (title, html) => (html.trim() ? `<h3 class="sset">${title}</h3>${html}` : '');
+  /* one click goes to every tab that makes up the new one: their data-* names don't overlap */
+  const many = (...ts) => ({
+    click(b, d, e) {
+      for (const t of ts) if (t.click) t.click(b, d, e);
+    },
+    input(t, d, e) {
+      for (const x of ts) if (x.input && x.input(t, d, e)) return true;
+    },
+  });
+  const mountains = Object.assign({}, routes, {
+    label: 'Mountains',
+    render() {
+      const r = routes.render();
+      return { body: r.body + sec('Obstacles', gen.parts.rules()), foot: r.foot };
+    },
+    click(b, d, e) {
+      if (d.idle) return gen.click(b, d, e);
+      return routes.click && routes.click(b, d, e);
+    },
+  });
+  const look = Object.assign(
+    {
+      id: 'general',
+      label: 'Look',
+      render: () => ({ body: gen.parts.layout() + gen.parts.look(), foot: '' }),
+    },
+    many(gen)
+  );
+  const account = Object.assign(
+    {
+      id: 'account',
+      label: 'Account',
+      submit: f => acc.submit(f),
+      render() {
+        /* the shared message line shows once, under the data buttons */
+        const m = MODAL.msg;
+        MODAL.msg = '';
+        const a = acc.render().body;
+        MODAL.msg = m;
+        return { body: a + sec('App', gen.parts.app()) + sec('Your data', data.render().body) + sec('Help', gen.parts.help().replace('<span>Help</span>', '')), foot: '' };
+      },
+    },
+    many(acc, data, gen)
+  );
+  SETTINGS_TABS.length = 0;
+  SETTINGS_TABS.push(look, mountains);
+  if (fr && !UI.ff) SETTINGS_TABS.push(fr);
+  SETTINGS_TABS.push(account, { id: 'data', goto: 'account' });
+})();
 
 /* ===== web/app.js ===== */
 /* ---------- Web app: what changes once the shared code has started (runs after boot) ---------- */

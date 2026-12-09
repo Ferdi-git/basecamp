@@ -133,7 +133,9 @@ const FR_SLOTS = [
   [0.04, 0.17]];
 function frBack(W, H) {
   FR.pills = [];
-  if (FR.visit || SC.lite || !frFar()) return '';
+  if (FR.visit || !frFar()) return '';
+  /* full screen at rest: their mountains stay, faint, with no outline, name or climber (his rule) */
+  const quiet = !!SC.lite;
   const fs = frAcc().filter(f => !vSkill() || frSkillOf(f)).slice(0, FR_SLOTS.length);
   let o = '';
   fs.forEach((f, i) => {
@@ -144,7 +146,7 @@ function frBack(W, H) {
       base = H * 0.8,
       top = base - H * hh,
       x0 = W * cx,
-      pk = frPeak(x0, base, base - top, col, W, i),
+      pk = frPeak(x0, base, base - top, col, W, i, quiet),
       left = cx < 0.5,
       /* the climber goes up the outer slope */
       [px, py] = pk.at(fr, left),
@@ -154,6 +156,10 @@ function frBack(W, H) {
       lw = lab.length * 7 + 20,
       /* keep the pill clear of the zone labels on the left and inside the frame */
       lc = clamp(x0, W >= 700 ? 150 + lw / 2 : lw / 2 + 8, W - lw / 2 - 8);
+    if (quiet) {
+      o += `<g class="frq" opacity=".5" pointer-events="none">${pk.svg}</g>`;
+      return;
+    }
     /* the name and % sit above the summit, where the peak shows past your mountain; a wide pill is easy to click */
     o += `<g class="frmt" data-k="x:fv:${esc(f.id)}" tabindex="0" role="button" aria-label="Visit ${nm}'s mountain, ${pc}%"><title>Visit ${nm}'s mountain</title>${pk.svg}<line x1="${x0.toFixed(0)}" y1="${top.toFixed(0)}" x2="${x0.toFixed(0)}" y2="${(top - 16).toFixed(0)}" style="stroke:var(--snow)" stroke-width="1.4"/><polygon points="${R([[x0, top - 16], [x0 + 10, top - 12], [x0, top - 8]])}" fill="${col}"/><circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="7" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/></g>`;
     FR.pills.push({ id: f.id, nm, lab, lw, x: lc, y: top - 46, col });
@@ -162,7 +168,7 @@ function frBack(W, H) {
 }
 /* a friend's mountain: your mountain's own drawing (same outline, lit and shadow faces, snow cap), scaled down and
    a little slimmer, with an outline in the friend's colour */
-function frPeak(x0, base, h, col, W, i) {
+function frPeak(x0, base, h, col, W, i, plain) {
   const g = SC.g,
     s = h / g.sp,
     sx = Math.min(s * 0.62, (W * 0.26) / g.hb),
@@ -194,11 +200,11 @@ function frPeak(x0, base, h, col, W, i) {
       `<polygon points="${shadow}" style="fill:${tint('var(--shade)')}"/><polygon points="${mid}" style="fill:${tint('var(--mtn)')}" opacity=".55"/>` +
       `<clipPath id="${id}"><polygon points="${snow}"/></clipPath><polygon points="${snow}" style="fill:var(--snow)" opacity=".92"/>` +
       `<g clip-path="url(#${id})"><polygon points="${mid}" style="fill:${mixc('var(--snow)', 'var(--shade)', 14)}"/><polygon points="${shadow}" style="fill:${mixc('var(--snow)', 'var(--shade)', 34)}"/></g>` +
-      `<polyline points="${R([...fs.map(f => P(g.lx(f), f)), ...fs.slice().reverse().map(f => P(g.rx(f), f))])}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`,
+      (plain ? '' : `<polyline points="${R([...fs.map(f => P(g.lx(f), f)), ...fs.slice().reverse().map(f => P(g.rx(f), f))])}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`),
   };
 }
 const frBackKey = () =>
-  FR.visit ? 'v' : [frFar() && !SC.lite ? 1 : 0, vSkill() ? vSkill().name : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
+  FR.visit ? 'v' : [frFar() ? (SC.lite ? 2 : 1) : 0, vSkill() ? vSkill().name : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
 
 /* visiting a friend's mountain */
 function frEnter(id) {

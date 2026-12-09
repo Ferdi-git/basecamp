@@ -414,11 +414,13 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     await f.evaluate(() => (window.__BC_IDLE = 0));
   }
   await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
-  await f.click('#sheet [data-tab=general]');
+  check((await f.$$eval('#sheet [data-tab]', x => x.map(e => e.textContent).join(','))) === 'Look,Mountains,Account', 'Settings has three tabs: Look, Mountains, Account');
+  await f.click('#sheet [data-tab=account]');
+  check(!!(await f.$('#sheet [data-backup]')) && !!(await f.$('#sheet [data-open-how]')) && !!(await f.$('#sheet [data-signout]')), 'Account holds sign-in, your data and help');
   await f.evaluate(() => (window.__mark = 1));
   await Promise.all([f.waitForNavigation(), f.click('#sheet [data-reload]')]);
   await f.waitForTimeout(1200);
-  check((await f.evaluate(() => !window.__mark)) && (await f.evaluate(() => document.body.classList.contains('ff'))), 'Settings > General > Refresh reloads the page');
+  check((await f.evaluate(() => !window.__mark)) && (await f.evaluate(() => document.body.classList.contains('ff'))), 'Settings > Account > Refresh reloads the page');
   await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
   await f.click('#sheet [data-tab=general]');
   await Promise.all([f.waitForNavigation(), f.click('#sheet [data-layout=classic]')]);
