@@ -237,6 +237,11 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForTimeout(900);
   check(!!(await p.$('#back .frmt[data-k="x:fv:f1"]')), "friend's mountain stands behind yours");
   check(!(await p.$('#marks .frm')), 'no friend climbers on your mountain by default');
+  await p.evaluate(() => { window.__bc.cam.k *= 2.2; window.__bc.renderAll(); });
+  await p.waitForTimeout(300);
+  check(!!(await p.$('#marks .frm[data-k="x:fr:f1"]')) && !(await p.$('#back .frmt')), 'zoomed in: they climb your mountain, their mountains step aside');
+  await p.click('#ctl [data-v=whole]');
+  await p.waitForTimeout(900);
   await p.click('#marks .frp[data-k="x:fv:f1"] .frpill');
   await p.waitForTimeout(600);
   check(await p.evaluate(() => document.body.classList.contains('visiting')), 'clicking it visits their mountain');
@@ -258,7 +263,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!!(await p.$('#marks .frm[data-k="x:fr:f1"]')) && db.settings.frc === true, 'setting shows their climbers on your mountain');
   await p.click('#ctl [data-v=near]');
   await p.waitForTimeout(900);
-  check(!(await p.$('#marks .frm')) && !(await p.$('#back .frmt')) && !(await p.$('#marks .frp')), 'friends hidden when zoomed in');
+  check(!(await p.$('#back .frmt')) && !(await p.$('#marks .frp')), 'their mountains hidden when zoomed in');
 
   /* 5b2. lighter screen: no +/- or Atmosphere on the mountain, no help button, atmosphere preview from Settings */
   check(!(await p.isVisible('#ctl [data-v=in]')) && !(await p.isVisible('#atm')) && !(await p.isVisible('#help')), 'no zoom buttons, Atmosphere menu or help button');

@@ -3,8 +3,8 @@
    {alt, sum, last, skills: [{n: name, i: icon, c: colour, p: % of its route}]}. Nothing else leaves your account.
    Friends add each other with a 6-letter code. Each friend's mountain stands behind yours (on a skill's mountain:
    only friends with a skill of the same name), with their climber at their share of their own climb. Clicking one
-   visits it: their mountain in place of yours, read only (VIEWX in logic/view.js). Their climbers can also stand on
-   your own mountain (setting "frc", off by default). */
+   visits it: their mountain in place of yours, read only (VIEWX in logic/view.js). Zoomed in, their mountains are
+   hidden and they climb your own mountain instead; zoomed out too with the setting "frc" (off by default). */
 const FR = { pills: [], list: [], me: null, busy: false, msg: '', code: '', loaded: false, timer: 0, sent: '', armed: '', visit: null };
 const frOn = () => !!(Store.get('settings') || {}).frc;
 /* friends (and the altitude labels, web/app.js) show only when zoomed out: up to 1.6x the "Whole mountain" zoom */
@@ -112,7 +112,8 @@ function frMarks(C, g, ms, off) {
     for (const q of FR.pills)
       o += `<g class="frmt frp" data-k="x:fv:${esc(q.id)}" tabindex="0" role="button" aria-label="Visit ${q.nm}'s mountain"><title>Visit ${q.nm}'s mountain</title><rect class="frpill" x="${(q.x - q.lw / 2 + tx).toFixed(0)}" y="${(q.y + ty).toFixed(0)}" width="${q.lw.toFixed(0)}" height="24" rx="12" style="fill:var(--panel)" stroke="${q.col}" stroke-width="1.5"/><text x="${(q.x + tx).toFixed(0)}" y="${(q.y + 16 + ty).toFixed(0)}" text-anchor="middle" class="frn">${q.lab}</text></g>`;
   }
-  if (!frOn() || SC.lite || !frFar()) return o;
+  /* zoomed in, their mountains step aside and they climb yours; zoomed out, only with the setting on */
+  if (SC.lite || (frFar() && !frOn())) return o;
   for (const f of frAcc()) {
     const k = frSkillOf(f);
     if (vSkill() && !k) continue;
@@ -337,7 +338,7 @@ SETTINGS_TABS.push({
     const row = (f, acts) =>
       `<div class="frrow"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b>${f.summary ? `<small>${fmt(+f.summary.alt || 0)} m · ${f.summary.last ? 'climbed ' + ago(+f.summary.last) : 'no climb yet'}</small><div class="frsks">${skl(f.summary)}</div>` : ''}</div><div class="row">${acts}</div></div>`;
     let body = `<p class="ck" style="margin:0 0 14px">Friends see only your name, your altitude, each skill's name and %, and when you last climbed. Never your camps, steps or showcase.</p>`;
-    body += `<label class="frchk"><input type="checkbox" data-frc ${frOn() ? 'checked' : ''}> <span>Also show their climbers on my mountain</span></label><p class="ck" style="margin:-6px 0 14px">Their mountains stand behind yours (in "Whole mountain"). Click one to visit it.</p>`;
+    body += `<label class="frchk"><input type="checkbox" data-frc ${frOn() ? 'checked' : ''}> <span>Also show their climbers when zoomed out</span></label><p class="ck" style="margin:-6px 0 14px">Zoomed out, their mountains stand behind yours: click one to visit it. Zoomed in, they climb your mountain instead.</p>`;
     body += `<div class="field"><span>Your name for friends</span><div class="row"><input data-frname value="${esc(me ? me.name : '')}" maxlength="24" placeholder="Your name"><button class="ghost" data-frsavename>Save</button></div></div>`;
     body += `<div class="field"><span>Your friend code</span><div class="row"><b class="frcode" id="frcode">${me ? esc(me.code) : '…'}</b><button class="ghost" data-frcopy ${me ? '' : 'disabled'}>Copy</button></div><small>Give it to a friend: they type it below on their side.</small></div>`;
     body += `<div class="field"><span>Add a friend</span><form class="row" data-fradd><input data-frcode value="${esc(FR.code)}" maxlength="6" placeholder="Their code" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;max-width:150px"><button class="go" ${FR.busy ? 'disabled' : ''}>Add</button></form></div>`;
