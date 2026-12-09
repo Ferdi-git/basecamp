@@ -58,3 +58,18 @@ $('sheet').addEventListener('submit', e => {
     }
   });
 }
+/* friends: their climbers on the mountain, your summary kept up to date */
+SC.extraMarks = frMarks;
+SC.extraCard = frCard;
+SC.extraBack = frBack;
+SC.backKey = frBackKey;
+SB.ready().then(() => setTimeout(frLoad, 1500));
+setInterval(() => document.visibilityState === 'visible' && frLoad(), 300000);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && FR.loaded && frLoad());
+{
+  const on = Store.onStatus;
+  Store.onStatus = s => {
+    on(s);
+    if (s === 'saved') frPublishSoon();
+  };
+}

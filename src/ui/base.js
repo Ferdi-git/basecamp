@@ -85,6 +85,11 @@ function renderAll() {
   document.documentElement.dataset.mood = UI.sel === 'all' ? S().home : sk(UI.sel).theme;
   $('app').classList.toggle('chatmin', UI.chatMin);
   $('chat').classList.toggle('min', UI.chatMin);
+  if (VIEWX.on) {
+    VIEWX.on.render();
+    frame();
+    return;
+  }
   renderSide();
   renderStats();
   renderCard();

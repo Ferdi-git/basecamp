@@ -12,6 +12,7 @@
   "web/shim.js"
  ],
  "append": [
+  "web/friends.js",
   "web/app.js"
  ],
  "css": [

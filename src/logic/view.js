@@ -4,9 +4,11 @@
    route done is half of the mountain, whatever the other skills do: no obstacle holds you back here (its obstacles
    are shown at its milestones, for information). Sessions count on the overview only. The rules (obstacles that
    block, zones reached, the log) stay on the overview's numbers. */
+/* web app: while you visit a friend's mountain, VIEWX.on = {sum, alt, render} replaces your numbers and panels */
+const VIEWX = { on: null };
 const vSkill = () => (UI.sel !== 'all' && sk(UI.sel)) || null;
 const skillSum = s => Math.max(1, s.camps.reduce((a, c) => a + metres(c), 0));
-const VSUM = () => (vSkill() ? skillSum(vSkill()) : SUM);
+const VSUM = () => (VIEWX.on ? Math.max(1, VIEWX.on.sum) : vSkill() ? skillSum(vSkill()) : SUM);
 function skillAlt(p, s) {
   let a = 0;
   for (const c of s.camps) if (p.done[ckey(s.id, c.id)]) a += metres(c);
@@ -15,6 +17,7 @@ function skillAlt(p, s) {
 /* obstacles on the mountain on screen, with their height on it */
 function VOBS() {
   const s = vSkill();
+  if (VIEWX.on) return [];
   if (!s) return OBS;
   const out = [];
   let cum = 0;
@@ -28,6 +31,7 @@ function VOBS() {
 /* your altitude on the mountain on screen */
 function vAlt(p) {
   const s = vSkill();
+  if (VIEWX.on) return clamp(VIEWX.on.alt, 0, VSUM());
   return s ? skillAlt(p, s) : shownOf(p);
 }
 const vZone = a => Math.min(4, Math.max(0, Math.floor((a / VSUM()) * 5)));

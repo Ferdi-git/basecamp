@@ -12,7 +12,8 @@ fs.mkdirSync(shots, { recursive: true });
 /* ---- fake Supabase ---- */
 const UID = '11111111-2222-3333-4444-555555555555';
 const db = {}, dbAt = {}, files = {}, calls = [];
-let down = false, tokenN = 0;
+let down = false, tokenN = 0, profile = null;
+let friends = [{ id: 'f1', name: 'Luka', status: 'pending', dir: 'in', summary: null }];
 const users = {};
 const jwt = () => 'h.' + Buffer.from(JSON.stringify({ sub: UID, email: 'me@test.dev' })).toString('base64url') + '.s' + ++tokenN;
 const sess = () => ({ access_token: jwt(), refresh_token: 'r' + tokenN, expires_in: 3600, user: { id: UID, email: 'me@test.dev' } });
@@ -41,6 +42,20 @@ async function fake(route) {
     if (m === 'POST') { for (const row of JSON.parse(r.postData())) { if (row.user_id !== UID) return json(403, {}); db[row.name] = row.data; dbAt[row.name] = row.updated_at; } return route.fulfill({ status: 201 }); }
     if (m === 'DELETE') { delete db[u.searchParams.get('name').replace(/^eq\./, '')]; return route.fulfill({ status: 204 }); }
   }
+  /* friends (src/web/friends.sql) */
+  if (p === '/rest/v1/profiles') {
+    if (!authed()) return json(401, {});
+    if (m === 'GET') return json(200, profile ? [{ name: profile.name, code: profile.code }] : []);
+    if (m === 'POST') { const row = JSON.parse(r.postData())[0]; if (row.user_id !== UID || !/^[A-Z0-9]{6}$/.test(row.code)) return json(400, {}); profile = row; return route.fulfill({ status: 201 }); }
+  }
+  if (p === '/rest/v1/rpc/friends_view') return authed() ? json(200, friends) : json(401, {});
+  if (p === '/rest/v1/rpc/add_friend') {
+    const c = JSON.parse(r.postData()).friend_code;
+    if (c !== 'LUKA22') return json(200, 'not_found');
+    friends = [{ id: 'f1', name: 'Luka', status: 'accepted', dir: 'in', summary: { alt: 3000, sum: 10000, last: Date.now(), skills: [{ n: 'Blender', i: 'orbit', c: '#f5a524', p: 60, a: 1800, t: 3000 }] } }];
+    return json(200, 'accepted');
+  }
+  if (p === '/rest/v1/friends' && m === 'DELETE') { friends = []; return route.fulfill({ status: 204 }); }
   if (p.startsWith('/storage/v1/object/public/showcase/')) {
     const f = files[decodeURIComponent(p.slice('/storage/v1/object/public/showcase/'.length))];
     return f ? route.fulfill({ status: 200, contentType: f.type, body: f.body }) : json(404, {});
@@ -192,6 +207,43 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.evaluate(() => { window.__bc.UI.sel = 'all'; window.__bc.renderAll(); });
   check(await p.evaluate(() => document.documentElement.dataset.mood) === 'ocean' && db.settings.home === 'ocean', 'overview theme saved');
   await p.screenshot({ path: shots + '/3c-ocean.png' });
+
+  /* 5b. friends: profile, add by code, their mountain behind yours, visit it, climbers setting */
+  await p.waitForTimeout(1800);
+  check(!!profile && /^[A-Z0-9]{6}$/.test(profile.code) && Array.isArray(profile.summary.skills), 'profile published with a friend code');
+  check(!!profile && !JSON.stringify(profile.summary).includes('"camps"') && !JSON.stringify(profile.summary).includes('steps'), 'profile holds no camps or steps');
+  await p.click('#gear');
+  await p.click('#sheet [data-tab=friends]');
+  check((await p.textContent('#sheet')).includes('Asking to be your friend'), 'incoming request listed');
+  await p.fill('#sheet [data-frcode]', 'luka22');
+  await p.click('#sheet [data-fradd] button');
+  await p.waitForSelector('#sheet .okmsg');
+  check((await p.textContent('#sheet .okmsg')).includes('now friends'), 'adding by code accepts');
+  check(!!(await p.$('#sheet [data-frvisit=f1]')), 'friend listed with a Visit button');
+  await p.click('#sheet [data-x]');
+  await p.click('.sk[data-s=all]');
+  await p.click('#ctl [data-v=whole]');
+  await p.waitForTimeout(900);
+  check(!!(await p.$('#back .frmt[data-k="x:fv:f1"]')), "friend's mountain stands behind yours");
+  check(!(await p.$('#marks .frm')), 'no friend climbers on your mountain by default');
+  await p.click('#back .frmt[data-k="x:fv:f1"] .frpill');
+  await p.waitForTimeout(600);
+  check(await p.evaluate(() => document.body.classList.contains('visiting')), 'clicking it visits their mountain');
+  check((await p.textContent('#stats')).includes('3,000') && (await p.textContent('#stats')).includes('Luka is in'), 'their altitude shown');
+  check(!(await p.$('#marks [data-k^="camp:"]')) && (await p.textContent('#route')) === '', 'no camps while visiting');
+  await p.click('#side [data-vs="0"]');
+  await p.waitForTimeout(400);
+  check((await p.textContent('#stats')).includes('1,800') && (await p.textContent('#stats')).includes('Blender'), "their skill's mountain");
+  await p.screenshot({ path: shots + '/3b-visit.png' });
+  await p.click('#visitbar [data-fvexit]');
+  await p.waitForTimeout(400);
+  check(!(await p.evaluate(() => document.body.classList.contains('visiting'))) && !!(await p.$('#marks [data-k^="camp:"]')), 'back on your own mountain');
+  await p.click('#gear');
+  await p.click('#sheet [data-tab=friends]');
+  await p.click('#sheet [data-frc]');
+  await p.click('#sheet [data-x]');
+  await p.waitForTimeout(300);
+  check(!!(await p.$('#marks .frm[data-k="x:fr:f1"]')) && db.settings.frc === true, 'setting shows their climbers on your mountain');
 
   /* 6. account tab, sign out */
   await p.click('#gear');

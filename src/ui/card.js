@@ -13,7 +13,13 @@ function renderCard() {
     ? `<button class="ghost" data-a="back">${UI.sel === 'all' ? 'Back to overview' : 'Back to open camps'}</button>`
     : '';
   let h = '';
-  if (f && f.t === 'ob' && OBM[f.k]) {
+  if (f && f.t === 'x') {
+    h = SC.extraCard ? SC.extraCard(f.k, back) : '';
+    if (!h) {
+      UI.focus = null;
+      return renderCard();
+    }
+  } else if (f && f.t === 'ob' && OBM[f.k]) {
     const o = OBM[f.k],
       s = sk(o.s),
       cp = s.camps.find(x => x.id === o.c),

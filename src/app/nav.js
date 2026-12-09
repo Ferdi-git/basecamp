@@ -17,6 +17,11 @@ function pick(k) {
     UI.focus = { t: 'camp', s, c };
   } else if (ty === 'ref') UI.focus = { t: 'ref', i: +rest };
   else if (ty === 'ob') UI.focus = { t: 'ob', k: rest };
+  else if (ty === 'x') {
+    /* extra marks (web app: friends): SC.extraPick may handle the click itself */
+    if (SC.extraPick && SC.extraPick(rest)) return;
+    UI.focus = { t: 'x', k: rest };
+  }
   else UI.focus = { t: 'me' };
   saveUIPrefs();
   renderAll();

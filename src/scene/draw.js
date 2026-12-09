@@ -460,7 +460,7 @@ function buildBack() {
   const far0 = mixc('var(--far1)', 'var(--sky1)', 45);
   o +=
     `<g id="r1"><g class="drift slow2">${cl(c1, 0.75)}</g>${range(0.36, 0.3, 2.3, far0, 1, 0.22)}${haze('hz0', 0.5, 0.25)}${range(0.28, 0.24, 1, 'var(--far1)', 1, 0.3)}<g class="drift">${cl(c2, 0.8)}</g></g>` +
-    `${haze('hz1', 0.45, 0.3)}<g id="r2">${range(0.12, 0.15, 4, 'var(--far2)', 0, 0.32)}</g>${haze('hz2', 0.28, 0.4)}`;
+    `${haze('hz1', 0.45, 0.3)}<g id="r2">${range(0.12, 0.15, 4, 'var(--far2)', 0, 0.32)}${SC.extraBack ? SC.extraBack(W, H) : ''}</g>${haze('hz2', 0.28, 0.4)}`;
   $('back').innerHTML = o;
 }
 

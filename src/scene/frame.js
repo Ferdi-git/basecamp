@@ -11,6 +11,14 @@ function frame() {
   );
   const px = (cam.c[0] / GW - 0.5) * W,
     py = (cam.c[1] / GH - 0.5) * H;
+  /* web app: rebuild the far layer when what it shows changes (friends' mountains) */
+  if (SC.backKey) {
+    const bk = SC.backKey();
+    if (bk !== SC.bk) {
+      SC.bk = bk;
+      buildBack();
+    }
+  }
   const r1 = $('r1'),
     r2 = $('r2');
   if (r1) r1.setAttribute('transform', `translate(${(-px * 0.06).toFixed(1)},${(-py * 0.06 * 0.4).toFixed(1)})`);
@@ -104,7 +112,7 @@ function marks(v) {
   }
   /* cleared camps, where you cleared them */
   const fsel = foc && foc.t === 'camp' ? foc : null;
-  for (const s of one ? [one] : SK) {
+  for (const s of VIEWX.on ? [] : one ? [one] : SK) {
     const pos = one ? vDonePos(p, s) : null;
     for (const c of s.camps) {
       const d = p.done[ckey(s.id, c.id)];
@@ -141,7 +149,9 @@ function marks(v) {
       o += `<text x="${(rt ? x + r + 8 : x - r - 8).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${rt ? 'start' : 'end'}" class="lbl">${esc(c.n)}</text>`;
     }
   };
-  if (sel === 'all') {
+  if (VIEWX.on) {
+    /* a friend's mountain: no camps */
+  } else if (sel === 'all') {
     for (const s of SK) {
       const i = nextIdx(s.id, p);
       if (i >= 0) mark(s, s.camps[i], Math.min(SUM, a + metres(s.camps[i])), true);
@@ -156,7 +166,10 @@ function marks(v) {
       mark(s, c, acc, op.includes(i));
     });
   }
-  /* you */
+  /* friends' climbers (web app: SC.extraMarks) */
+  if (SC.extraMarks) o += SC.extraMarks(C, g, ms, off);
+  /* you (not while visiting a friend) */
+  if (VIEWX.on) return o;
   const [cx, cy] = C(g.pt(a));
   o += `<g data-k="me" tabindex="0" role="button" aria-label="You, at ${fmt(a)} m"><title>You, ${fmt(a)} m</title>${reduced() ? '' : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" class="pulse" style="fill:var(--acc)"/>`}<circle class="ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(8 * Math.max(ms, 0.7)).toFixed(1)}" style="fill:var(--acc);stroke:var(--bg)" stroke-width="3"/></g>`;
   return o;
