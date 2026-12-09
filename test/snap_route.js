@@ -1,0 +1,10 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const ctx=await b.newContext({viewport:{width:1440,height:900}});const p=await ctx.newPage();
+await p.addInitScript(`window.__BC_SEED={"data/users/u_test/settings":{"seen":1}};window.__BC_TEST=1`);await p.addInitScript({path:require('path').join(__dirname,'..')+'/test/stub.js'});
+await p.goto('file://'+require('path').join(__dirname,'..')+'/dist/index.html');await p.waitForTimeout(900);
+await p.click('.sk[data-s=unity]');await p.waitForTimeout(300);
+await p.locator('#route').screenshot({path:require('path').join(__dirname,'..')+'/test/shots/g1-route-folded.png'});
+await p.click('#route [data-a=pre]');await p.waitForTimeout(300);
+await p.locator('#route').screenshot({path:require('path').join(__dirname,'..')+'/test/shots/g3-route-open.png'});
+await b.close()})();

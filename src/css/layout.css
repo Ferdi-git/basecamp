@@ -1,0 +1,29 @@
+/* layout */
+.app{display:grid;grid-template-columns:252px minmax(0,1fr) 352px;grid-template-rows:minmax(0,1fr);height:calc(100vh - 59px);height:calc(100dvh - 59px);overflow:hidden}
+.app.chatmin{grid-template-columns:252px minmax(0,1fr) 64px}
+.side{padding:14px 12px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);overflow:auto}
+.sk{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 10px;text-align:left;border:1px solid transparent;background:none;border-radius:14px;padding:10px;align-items:center;position:relative}
+.sk:hover{background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.sk[aria-pressed=true]{background:var(--panel);border-color:var(--line);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.sk .ic{grid-row:span 2;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font:700 12px Unbounded,sans-serif}
+.sk .ic svg{width:19px;height:19px}
+.sk b{font-weight:600;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.sk b em{font-style:normal;font-weight:500;font-size:12px;color:var(--mut)}
+.sk small{color:var(--mut);font-size:12.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk .pb{grid-column:2;height:4px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}
+.sk .pb i{display:block;height:100%;border-radius:9px}
+.sk .idle{grid-column:2;font-size:12px;color:var(--mut);margin-top:3px}
+.sk .idle.warn{color:var(--acc);font-weight:600}
+.sk .bdg{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
+.sidefoot{margin-top:auto;padding:12px 6px 4px;color:var(--mut);font-size:12.5px;line-height:1.45}
+.main{padding:16px max(1.6vw,14px) 40px;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-gutter:stable}
+
+/* stats line */
+.stats{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 18px}
+.alt{font:700 clamp(34px,4.6vw,54px)/1 Unbounded,sans-serif;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.alt small{font-size:.42em;letter-spacing:-.01em;color:var(--mut);font-weight:500;margin-left:.25em}
+.sub{color:var(--mut);max-width:62ch;margin-top:6px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:13px;white-space:nowrap}
+.badge svg{width:15px;height:15px}
+.badge b{font-weight:600}

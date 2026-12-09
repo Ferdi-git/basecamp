@@ -1,0 +1,50 @@
+/* guide */
+.chat{border-left:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.csub{font-size:12.5px;color:var(--mut);margin-top:3px}
+.csub a{color:var(--mut)}
+.chbtns{display:flex;gap:6px;flex:none}
+.mini2{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:18px;line-height:1;padding:0;display:grid;place-items:center}
+.mini2 svg{width:16px;height:16px}
+.chmax{display:none;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 8px;font:600 14px Inter,sans-serif;writing-mode:vertical-rl;min-height:120px}
+.chat.min>*{display:none}
+.chat.min>.chmax{display:block}
+.chat.min{padding:14px 10px}
+.log10{display:flex;align-items:center;gap:10px;border:1px dashed color-mix(in srgb,var(--mut) 70%,transparent);background:none;border-radius:12px;padding:9px 12px;min-height:44px;text-align:left}
+.log10:hover{border-style:solid;border-color:var(--acc)}
+.log10 b{margin-left:auto;color:var(--acc);font-weight:600;white-space:nowrap}
+.log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:200px;padding:2px 2px 6px;overscroll-behavior:contain}
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:14px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-color:var(--ink);max-width:86%;border-radius:14px 14px 4px 14px;white-space:pre-wrap}
+.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+.msg .mh{font-weight:700}
+.msg ul,.msg ol{margin:4px 0 6px;padding-left:20px}
+.msg li{margin:2px 0}
+.msg code{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:1px 5px;border-radius:5px}
+.msg pre{margin:6px 0;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:10px;padding:8px 10px;overflow:auto;max-height:340px}
+.msg pre code{background:none;padding:0;white-space:pre}
+.msg a{color:var(--acc)}
+.msg .err{display:block;margin-top:6px;color:var(--acc);font-size:13px}
+.msg .meta{display:block;margin-top:4px;font-size:11.5px;color:var(--mut)}
+.note2{align-self:center;font-size:12.5px;color:var(--mut);text-align:center;padding:0 8px}
+.pcard{border:1px solid var(--line);border-left:3px solid var(--sc,var(--acc));background:color-mix(in srgb,var(--panel) 70%,var(--bg));border-radius:12px;padding:10px 12px;font-size:14px}
+.pcard .ck{display:block;margin-bottom:2px}
+.pcard ol{margin:4px 0 8px;padding-left:20px}
+.pcard .acts{margin-top:8px}
+.pcard .acts button{min-height:36px}
+.pcard.done{opacity:.7}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;text-align:left}
+.sugg button:hover{border-color:var(--acc)}
+.chat form{display:flex;gap:8px;align-items:flex-end}
+.chat textarea{flex:1;font:15px/1.4 Inter,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;max-height:160px;resize:none}
+.chat .stopb{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:42px;padding:0 14px;font-weight:600}
+.gate{font-size:13px;color:var(--mut);margin:0}
+.chlink{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;min-height:28px}
+.chlink:hover{color:var(--ink)}
+.gcards{display:flex;flex-direction:column;gap:8px}
+.gcard{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;text-align:left}
+.gcard .ic{grid-row:span 2;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 10px Unbounded,sans-serif}
+.gcard .ic svg{width:17px;height:17px}
+.gcard small{color:var(--mut);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fab{display:none}

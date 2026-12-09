@@ -1,0 +1,5 @@
+{
+ "about": "Public settings of the web app: the Supabase project URL and its publishable (anon) key. Both are meant to be public; never put the service_role key or a database password here.",
+ "url": "https://ylrlpctesrenwpscfhqq.supabase.co",
+ "key": "sb_publishable_UIroAQlX0ZKqfVP7Vtdw8Q_GH2JND9X"
+}

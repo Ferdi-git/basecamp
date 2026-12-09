@@ -1,0 +1,33 @@
+// 42 milestones: locked until their stage is done, then cleared by hand; undoing a project locks them again
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const prog={"block":null,"created":1796752475788,"done":{"42~gnl":{"a":1700,"t":1796752525705},"42~libft":{"a":150,"t":0},"blender~cocoa":{"a":950,"t":0},"blender~dof":{"a":1100,"t":0},"blender~interface":{"a":850,"t":0},"blender~island":{"a":900,"t":0},"blender~renderbasics":{"a":1000,"t":0},"blender~steam":{"a":1050,"t":0},"tama~bar":{"a":1450,"t":0},"tama~devenv":{"a":1200,"t":0},"tama~drawing":{"a":1300,"t":0},"tama~encoder":{"a":1500,"t":0},"tama~home":{"a":1400,"t":0},"tama~pguide":{"a":1650,"t":0},"tama~research":{"a":1150,"t":0},"tama~roundbox":{"a":1350,"t":0},"tama~wokwi":{"a":1250,"t":0},"unity~burst":{"a":700,"t":0},"unity~debug":{"a":750,"t":0},"unity~ground":{"a":400,"t":0},"unity~hills":{"a":800,"t":0},"unity~odin":{"a":650,"t":0},"unity~setup":{"a":250,"t":0},"unity~walkrun":{"a":550,"t":0},"unity~worlddesign":{"a":600,"t":0}},"ever":{"42~gnl":1796752525705,"42~libft":1,"42~printf":1796755372515,"blender~cocoa":1,"blender~dof":1,"blender~interface":1,"blender~island":1,"blender~renderbasics":1,"blender~steam":1,"tama~bar":1,"tama~devenv":1,"tama~drawing":1,"tama~encoder":1,"tama~home":1,"tama~pguide":1,"tama~research":1,"tama~roundbox":1,"tama~wokwi":1,"unity~burst":1,"unity~debug":1,"unity~ground":1,"unity~hills":1,"unity~odin":1,"unity~setup":1,"unity~walkrun":1,"unity~worlddesign":1},"inb":{"in-blender-2026-12-08":1796757636228},"last":{"42":1796752525705,"blender":1796772521753},"log":[{"c":"gnl","f":1,"k":"c","m":50,"s":"42","t":1796752525705},{"k":"s","m":10,"n":"Mapped Blender route: camps, progress review, alchemist shop week","s":"blender","t":1796757607000,"via":1},{"k":"s","m":10,"s":"blender","t":1796772521754}],"passed":{"42~b2br":1796752475788},"seed":2,"ses":{"blender":2},"v":1,"wid":"5z8orpuqi"};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const errs=[];
+const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();
+p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
+await p.addInitScript(`window.__BC_SEED=${JSON.stringify({'data/users/u_test/settings':{seen:1},'data/users/u_test/progress':prog})};window.__BC_TEST=1`);await p.addInitScript({path:require('path').join(__dirname,'..')+'/test/stub.js'});
+await p.goto('file://'+require('path').join(__dirname,'..')+'/dist/index.html');await p.waitForTimeout(1200);
+
+const rows=async()=>p.evaluate(()=>[...document.querySelectorAll('#route .camp')].map(x=>{const c=x.querySelector('.chk');return x.querySelector('.n').textContent+(c&&c.dataset.lock?' [locked]':'')+(c&&c.getAttribute('aria-pressed')==='true'?' [x]':'')+(x.querySelector('.nx')?' <'+x.querySelector('.nx').textContent+'>':'')}).join(' | '));
+const toastTxt=async()=>p.evaluate(()=>[...document.querySelectorAll('#toasts .toast')].map(t=>t.textContent).pop()||'');
+await p.click('.sk[data-s="42"]');await p.waitForTimeout(400);
+console.log('1 route:',await rows());
+await p.click('#route .chk[data-c=ms1]');await p.waitForTimeout(300);
+console.log('2 locked click toast:',await toastTxt(),'| ms1 done:',await p.evaluate(()=>!!window.__bc.P().done['42~ms1']));
+await p.click('#route [data-open=ms1]');await p.waitForTimeout(400);
+console.log('3 card:',(await p.textContent('#card')).replace(/\s+/g,' ').slice(0,260),'| clear disabled:',await p.isDisabled('#card .acts .go'));
+await p.screenshot({path:require('path').join(__dirname,'..')+'/test/shots/m/ms1-locked.png'});
+await p.click('#route .chk[data-c=printf]');await p.waitForTimeout(500);
+await p.click('#route .chk[data-c=pushswap]');await p.waitForTimeout(500);
+await p.click('#moment [data-m=close]').catch(()=>{});
+console.log('4 after printf+pushswap:',await rows(),'| ms1 done:',await p.evaluate(()=>!!window.__bc.P().done['42~ms1']));
+await p.click('#route [data-open=ms1]');await p.waitForTimeout(400);
+console.log('5 card:',(await p.textContent('#card')).replace(/\s+/g,' ').slice(0,200),'| clear enabled:',await p.isEnabled('#card .acts .go'));
+await p.screenshot({path:require('path').join(__dirname,'..')+'/test/shots/m/ms1-unlocked.png'});
+await p.click('#card [data-a=clear]');await p.waitForTimeout(700);
+console.log('6 moment:',(await p.textContent('#moment')).slice(0,150),'| ms1 done:',await p.evaluate(()=>!!window.__bc.P().done['42~ms1']));
+await p.screenshot({path:require('path').join(__dirname,'..')+'/test/shots/m/ms1-moment.png'});
+await p.click('#moment [data-m=close]');await p.waitForTimeout(300);
+await p.click('#route .chk[data-c=printf]');await p.waitForTimeout(500);
+console.log('7 undo printf toast:',await toastTxt(),'| ms1 done:',await p.evaluate(()=>!!window.__bc.P().done['42~ms1']),'| log has ms1:',await p.evaluate(()=>window.__bc.P().log.some(e=>e.c==='ms1')));
+console.log('8 route:',await rows());
+console.log('ERRORS:',errs.length?errs.join('\n'):'none');await b.close()})();

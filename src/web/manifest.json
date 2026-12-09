@@ -1,0 +1,10 @@
+{
+ "about": "The web app's files, on top of src/manifest.json. replace: a file of the artifact -> its web version (null drops it). prepend/append: extra JS before/after everything. css: extra CSS after everything.",
+ "replace": {
+  "settings/tab-guides.js": "web/tab-account.js",
+  "settings/sync.js": null
+ },
+ "prepend": ["web/shim.js"],
+ "append": ["web/app.js"],
+ "css": ["web/web.css"]
+}

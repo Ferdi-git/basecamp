@@ -1,0 +1,26 @@
+/* animations */
+.pulse{animation:p 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes p{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(3)}}
+.drift{animation:dr 14s ease-in-out infinite alternate}
+@keyframes dr{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+.fall{animation:fa linear infinite}
+@keyframes fa{from{transform:translate(0,0)}to{transform:translate(var(--fx,-30px),var(--fh))}}
+.sway{animation:sw 2.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes sw{from{transform:translateX(-10px) rotate(-40deg)}to{transform:translateX(10px) rotate(40deg)}}
+.shimmer{animation:sh 6s ease-in-out infinite alternate}
+@keyframes sh{from{opacity:.55}to{opacity:1}}
+.gust{stroke-dasharray:260 2200;animation:gu 4.5s linear infinite}
+@keyframes gu{from{stroke-dashoffset:2460}to{stroke-dashoffset:0}}
+.fly{animation:fy 26s linear infinite}
+@keyframes fy{from{transform:translateX(0)}to{transform:translateX(var(--fw))}}
+.rise{animation:ri 20s linear infinite}
+@keyframes ri{from{transform:translate(0,0)}to{transform:translate(var(--fx,0px),calc(var(--fh) * -1))}}
+.twinkle{animation:tw 2.2s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.95}}
+.flash{opacity:0;animation:fl 7s infinite}
+@keyframes fl{0%,91%,100%{opacity:0}92%{opacity:.5}94%{opacity:.08}95%{opacity:.35}97%{opacity:0}}
+.frost{animation:fr 5s ease-in-out infinite alternate}
+@keyframes fr{from{opacity:.7}to{opacity:1}}
+.slow2{animation-duration:22s}
+.wdrift{animation:wd 16s ease-in-out infinite alternate}
+@keyframes wd{from{transform:translateX(-7px)}to{transform:translateX(7px)}}

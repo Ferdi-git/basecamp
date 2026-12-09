@@ -1,0 +1,45 @@
+/* Skills column and the altitude line above the mountain. */
+function renderSide() {
+  const p = P(),
+    lim = LIMIT(),
+    nd = SK.reduce((t, s) => t + doneCount(s.id), 0),
+    nt = SK.reduce((t, s) => t + s.camps.length, 0),
+    all = UI.sel === 'all';
+  let h = `<button class="sk" data-s="all" aria-pressed="${all}">${tile(null)}<b>Basecamp</b><small>All skills · ${nd} of ${nt} camps</small></button>`;
+  for (const s of SK) {
+    const nx = nextCamp(s.id),
+      n = doneCount(s.id),
+      d = idle(s.id),
+      m = skillMetres(s.id),
+      b = blockOf(p),
+      blk = b && b.s === s.id,
+      warn = d >= lim;
+    h += `<button class="sk" data-s="${esc(s.id)}" aria-pressed="${UI.sel === s.id}">${tile(s)}<b>${esc(s.name)}<em>${n}/${s.camps.length}</em></b><small>${
+      nx
+        ? (() => {
+            const oc = openCamps(s.id);
+            return oc.length > 1 ? 'Open: ' + esc(oc.map(c => c.n).join(', ')) : 'Next: ' + esc(nx.n);
+          })()
+        : 'Summit reached'
+    }</small>
+    <span class="pb"><i style="width:${((m.got / m.tot) * 100).toFixed(1)}%;background:${s.col}"></i></span><span class="idle${warn || blk ? ' warn' : ''}">${blk ? 'Blocking you: climb it' : p.last[s.id] ? dayWord(d) : warn ? `${d} days, no climb yet` : 'No climb yet'}</span>${blk ? '<span class="bdg" aria-hidden="true"></span>' : ''}</button>`;
+  }
+  h += `<div class="sidefoot">A skill left ${lim} days without a session or new camp makes its obstacles block you.</div>`;
+  $('side').innerHTML = h;
+}
+
+function renderStats() {
+  const p = P(),
+    a = shownOf(p),
+    z = zoneOf(a),
+    b = blockOf(p),
+    ref = (SUM * (z + 1)) / 5,
+    st = streak(),
+    wk = weekMetres();
+  let sub =
+    `of ${fmt(SUM)} m. You're in the ${ZN[z]}` +
+    (a >= SUM ? ', at the top.' : `, next refuge at ${fmt(Math.min(ref, SUM))} m.`);
+  if (b) sub += ` ${fmt(totalOf(p) - b.h)} m banked behind the ${b.name.toLowerCase()}.`;
+  $('stats').innerHTML =
+    `<div><div class="alt">${fmt(a)}<small>m</small></div><div class="sub">${esc(sub)}</div></div><div class="badges"><span class="badge" title="Days in a row with a session or a camp">${ICONS.flame}${st ? `<b>${st}-day</b> streak` : 'Start a streak today'}</span><span class="badge" title="Metres climbed in the last 7 days">${ICONS.up}<b>+${fmt(wk)} m</b> this week</span></div>`;
+}

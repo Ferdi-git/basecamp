@@ -1,0 +1,55 @@
+/* wide: the camp card floats over the mountain */
+@media(min-width:1240px){
+  .stage .card{position:absolute;right:12px;top:12px;width:340px;max-height:calc(100% - 24px);overflow:auto;margin:0;box-shadow:var(--shadow);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:3}
+  .stage .card.min{width:auto;max-width:330px}
+  .ctl{max-width:calc(100% - 380px)}
+}
+/* tablet: skills become a row */
+@media(max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr)}
+  .app.chatmin{grid-template-columns:minmax(0,1fr) 64px}
+  .side{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .sidefoot{display:none}
+}
+/* phone: stacked, guide opens as a sheet */
+@media(max-width:760px){
+  .top{padding:8px 12px;gap:8px}
+  .brand{font-size:17px}
+  .brand svg{width:26px;height:26px}
+  .chip span{display:none}
+  .chip{padding:5px 10px}
+  .app,.app.chatmin{display:block;height:auto;overflow:visible}
+  .main{overflow:visible;scrollbar-gutter:auto}
+  .side{display:flex;flex-direction:row;overflow-x:auto;gap:6px;padding:10px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .sk{flex:0 0 auto;width:178px;scroll-snap-align:start;background:var(--panel);border-color:var(--line)}
+  .sk[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .main{padding:12px 12px 96px}
+  .fig{height:max(380px,58vh);border-radius:16px}
+  .alt{font-size:38px}
+  .stats{align-items:flex-start;flex-direction:column}
+  .ctl{left:8px;top:8px;gap:5px}
+  .ctl button,.ctl select{min-height:36px;padding:5px 11px;font-size:13px}
+  .ctl .zb{display:none}
+  .chat{position:fixed;inset:0;z-index:40;background:var(--bg);border:0;height:auto;max-height:none;padding:12px 14px calc(12px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+  .chat.open{transform:none;visibility:visible}
+  .chat.min>*{display:revert}
+  .chat.min>.chmax,.chmax{display:none!important}
+  #chmin{display:none}
+  #chclose{display:grid!important}
+  .fab{display:flex;align-items:center;gap:8px;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;border:0;background:var(--acc);color:var(--on-acc,#111);border-radius:999px;padding:0 18px;min-height:50px;font-weight:700;box-shadow:var(--shadow)}
+  .fab svg{width:18px;height:18px}
+  .toasts{bottom:78px}
+  .ed{grid-template-columns:22px minmax(0,1fr) 62px auto;grid-template-areas:"num name size tools" "num done done ms"}
+  .ed .num{grid-area:num}.ed .en{grid-area:name}.ed .ew{grid-area:done}.ed select{grid-area:size}.ed .msb{grid-area:ms}.ed .tools{grid-area:tools}
+  .sheet{max-height:calc(100vh - 20px);border-radius:18px}
+  input,textarea,select,.chat textarea{font-size:16px}
+  .modal{padding:10px;align-items:end}
+}
+@media(prefers-reduced-motion:reduce){
+  .pulse{animation:none;opacity:0}
+  .drift,.wdrift,.fall,.rise,.twinkle,.sway,.shimmer,.gust,.frost,.fly,.dots3 i,.chip i{animation:none}
+  .flash{animation:none;opacity:0}
+  .moment,.toast,.modal{animation:none}
+  .chat{transition:none}
+}

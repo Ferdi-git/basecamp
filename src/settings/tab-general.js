@@ -1,0 +1,36 @@
+/* General: idle days, weather effects, help */
+SETTINGS_TABS.push({
+  id: 'general',
+  label: 'General',
+  render() {
+    let body = '',
+      foot = '';
+    const lim = LIMIT();
+    body = `<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
+    <div class="field"><span>Weather effects on this device</span><div class="row"><div class="seg"><button data-fx="1" aria-pressed="${!UI.noFx}">On</button><button data-fx="0" aria-pressed="${!!UI.noFx}">Off</button></div></div><small>Falling leaves, snow and storms when you zoom in around you. Turn them off on a slow computer.</small></div>
+    <div class="field"><span>Help</span><div class="row"><button class="ghost" data-open-how>How Basecamp works</button></div></div>
+    <div class="field"><span>Shortcuts</span><small>Drag the mountain to look around. Scroll, pinch or use + and − to zoom. Esc closes panels.</small></div>`;
+    return { body, foot };
+  },
+  click(b, d, e) {
+    if ('openHow' in d) {
+      openModal('how');
+      return;
+    }
+    if (d.fx) {
+      UI.noFx = d.fx === '0';
+      saveUIPrefs();
+      SC.fxKey = '';
+      frame();
+      renderModal();
+      return;
+    }
+    if (d.idle) {
+      if (!canWrite()) return;
+      putSettings({ idle: clamp(LIMIT() + +d.idle, 2, 60) });
+      renderModal();
+      renderAll();
+      return;
+    }
+  },
+});

@@ -1,0 +1,5 @@
+# routes stay one camp per line: easier to read as a table
+src/data/routes/
+src/css/
+dist/
+test/

@@ -1,0 +1,32 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const fs=require('fs');
+const URL='file://'+require('path').join(__dirname,'..')+'/dist/index.html';
+(async()=>{
+  const b = await chromium.launch({executablePath:'/usr/bin/google-chrome', args:['--no-sandbox','--disable-gpu']});
+  const ctx = await b.newContext({viewport:{width:1440,height:900}});
+  const p = await ctx.newPage();
+  const errs=[];p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.type()+': '+m.text())});p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
+  await p.addInitScript({path:require('path').join(__dirname,'..')+'/test/stub.js'});
+  await p.goto(URL);await p.waitForTimeout(1200);
+  console.log('save chip:',await p.textContent('#save'));
+  console.log('modal shown:',await p.isVisible('#modal'));
+  await p.screenshot({path:'shots/01-how.png'});
+  await p.click('#modal [data-x]');await p.waitForTimeout(300);
+  console.log('writes after closing how:',JSON.stringify(await p.evaluate(()=>window.__writes)));
+  await p.screenshot({path:'shots/02-overview.png'});
+  console.log('alt:',await p.textContent('.alt'));
+  await p.click('.sk[data-s="42"]');await p.waitForTimeout(600);
+  await p.screenshot({path:'shots/03-42.png'});
+  await p.click('#card [data-a=clear]');await p.waitForTimeout(800);
+  console.log('after clear alt:',await p.textContent('.alt'),'| toast:',await p.textContent('#toasts'));
+  await p.screenshot({path:'shots/04-cleared.png'});
+  // guide
+  await p.fill('#q','I worked on gnl today');await p.press('#q','Enter');await p.waitForTimeout(2500);
+  await p.screenshot({path:'shots/05-guide.png'});
+  const call=await p.evaluate(()=>window.__calls[0]);console.log('tools sent:',call&&call.opts.tools,'| turns:',call&&call.input.length,'| first chars:',call&&call.input[0].content.slice(0,120));
+  await p.click('#log [data-card$=":ok"]');await p.waitForTimeout(600);
+  console.log('after session alt:',await p.textContent('.alt'));
+  console.log('docs:',JSON.stringify(await p.evaluate(()=>[...window.__docs.keys()])));
+  console.log('ERRORS:',errs.length?errs.join('\n'):'none');
+  await b.close();
+})().catch(e=>{console.error('ERR',e);process.exit(1)});

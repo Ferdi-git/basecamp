@@ -1,0 +1,53 @@
+/* toasts */
+.toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;width:min(460px,calc(100vw - 24px));pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:var(--shadow);font-size:14px;animation:ti .3s ease-out}
+.toast span{flex:1}
+.toast button{border:0;background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg);border-radius:10px;padding:7px 12px;font-weight:600;white-space:nowrap}
+.toast.out{opacity:0;transform:translateY(8px);transition:.25s}
+@keyframes ti{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,6,14,.5);display:grid;place-items:center;padding:20px;animation:fi .2s}
+.modal[hidden]{display:none}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;width:min(760px,100%);max-height:min(860px,calc(100vh - 40px));display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+.shead{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.shead h2{font-size:18px;margin-right:auto}
+.sbody{overflow:auto;padding:16px 18px 22px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:0 18px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 12px;border-bottom:2px solid transparent;color:var(--mut);font-weight:500}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.field{display:flex;flex-direction:column;gap:5px;margin:0 0 14px}
+.field>span{font-weight:600;font-size:14px}
+.field small{color:var(--mut);font-size:12.5px}
+.field input,.field textarea,.field select,.ed input,.ed select,.ed textarea{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+.field textarea{min-height:84px;resize:vertical;line-height:1.45}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:7px 12px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.edl{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.ed{display:grid;grid-template-columns:26px minmax(0,1.1fr) minmax(0,1.6fr) 66px auto auto;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px}
+.ed .num{color:var(--mut);font-size:12px;text-align:center}
+.ed select{padding:6px;min-height:36px}
+.ed input{min-height:36px;padding:6px 8px}
+.ed .msb{border:1px solid var(--line);background:var(--bg);border-radius:9px;min-height:36px;padding:0 8px;font-size:12px;white-space:nowrap}
+.ed .msb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#111)}
+.ed .tools{display:flex;gap:2px}
+.ed .tools button{width:30px;height:36px;border:0;background:none;border-radius:8px;color:var(--mut);padding:0}
+.ed .tools button:hover{background:var(--bg);color:var(--ink)}
+.ed.isdone{border-left:3px solid #3ccf8e}
+.cols{display:flex;gap:6px;flex-wrap:wrap}
+.cols button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
+.cols button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.sfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line)}
+.danger{border:1px solid #e0484d;color:#e0484d;background:none;border-radius:12px;padding:8px 14px;min-height:40px;font-weight:600}
+.danger.armed{background:#e0484d;color:#fff}
+.howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.how{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.how h3{font-size:14px;margin:0 0 4px}
+.how p{margin:0;font-size:14px;color:var(--mut)}
+.how b{color:var(--ink)}
+.backup{width:100%;min-height:160px;font:12px ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px}
+.okmsg{color:#2fae74;font-size:13px}
+.errmsg{color:#e0484d;font-size:13px}

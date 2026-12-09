@@ -1,0 +1,11 @@
+{
+  "name": "basecamp-learning-hub",
+  "private": true,
+  "description": "Basecamp, a gamified learning hub published as a Claude artifact. No dependencies: Node, plus Playwright and Chrome for the browser tests.",
+  "scripts": {
+    "build": "node build.js",
+    "check": "node test/all.js --quick",
+    "test": "node test/all.js",
+    "update-baseline": "node test/all.js --update-baseline"
+  }
+}

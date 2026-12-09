@@ -1,0 +1,40 @@
+/* VOICE everyday learning, calm and playful like a climbing game's pause screen
+   IDEA a trail map of one mountain: camps, refuges, obstacles, and you on the route
+   COLOUR one theme per window (Basecamp dawn dark, 42 alpine, Blender canyon, Unity aurora, Tamagotchi dawn); skill colours mark camps; one accent is you
+   TYPE Unbounded for altitude and titles + Inter for text
+   LAYOUT laptop: skills | mountain + route | guide; tablet: skills row on top; phone: stacked, guide as a sheet */
+:root{color-scheme:light;--bg:#fbe8e2;--panel:#fff5f1;--ink:#2a1633;--mut:#7a5f78;--line:#ecc9c6;--sky1:#f5a8bd;--sky2:#ffe1c4;--far1:#e9bccd;--far2:#d595b6;--mtn:#7a4a8a;--shade:#5a3168;--snow:#fff3f6;--route:#2a1633;--acc:#ff4f6d;--on-acc:#1a0d14;--sky0:#a66aa6;--glow:#ffd6b0;--sun:#fff4e0;--rim:#ffdcc0;--stars:0;--aurora:0;--aur1:#ffffff;--aur2:#ffffff;--glass:color-mix(in srgb,var(--panel) 82%,transparent);--shadow:0 12px 32px rgba(40,10,40,.16)}
+:root[data-mood=alpine]{color-scheme:light;--bg:#edf3f6;--panel:#ffffff;--ink:#12222d;--mut:#587080;--line:#cfdde5;--sky1:#a9cfe6;--sky2:#eaf4f9;--far1:#c9dbe6;--far2:#9db8c9;--mtn:#46657a;--shade:#2f4a5c;--snow:#ffffff;--route:#12222d;--acc:#f0582a;--on-acc:#1b0a03;--sky0:#6f9fc6;--glow:#fff3df;--sun:#ffffff;--rim:#fff4dc;--stars:0;--shadow:0 12px 32px rgba(10,30,45,.14)}
+:root[data-mood=dawndark]{color-scheme:dark;--bg:#1e1425;--panel:#2a1c33;--ink:#ffeef2;--mut:#c9a3bb;--line:#43304f;--sky1:#f5a8bd;--sky2:#ffe1c4;--far1:#e9bccd;--far2:#d595b6;--mtn:#7a4a8a;--shade:#5a3168;--snow:#fff3f6;--route:#2a1633;--acc:#ff4f6d;--sky0:#3b2457;--glow:#ffc29a;--sun:#fff1e6;--rim:#ffc9a8;--stars:.5;--sink:#2a1633;--shadow:0 14px 36px rgba(0,0,0,.4)}
+:root[data-mood=canyon]{color-scheme:dark;--bg:#1b0f0b;--panel:#261611;--ink:#ffeadb;--mut:#c99c84;--line:#45271d;--sky1:#2a1430;--sky2:#ef8a4b;--far1:#a14d31;--far2:#7a3a2a;--mtn:#5e2a1f;--shade:#421c15;--snow:#ffcf9e;--route:#ffeadb;--acc:#ffd36b;--on-acc:#241405;--sky0:#160a1d;--glow:#ffb36b;--sun:#ffe1b0;--rim:#ffb27a;--stars:.4;--halo:#1b0f0b;--shadow:0 14px 36px rgba(0,0,0,.45)}
+:root[data-mood=aurora]{color-scheme:dark;--bg:#0a181b;--panel:#11252a;--ink:#e2fff5;--mut:#8db6ab;--line:#22413e;--sky1:#061113;--sky2:#1e5a51;--far1:#16393b;--far2:#1e4949;--mtn:#233e4c;--shade:#172b37;--snow:#d8ffef;--route:#d8ffef;--acc:#c78dff;--on-acc:#170826;--sky0:#02080a;--glow:#2d7f6f;--sun:#e9fff6;--rim:#9ff5d8;--stars:.9;--aurora:.6;--aur1:#5cf2b0;--aur2:#c78dff;--halo:#0a181b;--shadow:0 14px 36px rgba(0,0,0,.45)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;transition:background-color .35s,color .35s;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.55}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;letter-spacing:-.02em;margin:0}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;height:59px;padding:0 max(2vw,16px);border-bottom:1px solid var(--line);position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px Unbounded,sans-serif;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px 5px 10px;min-height:34px;font-size:13px;color:var(--mut);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}
+.chip[data-s=saved] i{background:#3ccf8e}
+.chip[data-s=saving] i,.chip[data-s=loading] i,.chip[data-s=slow] i{background:var(--acc);animation:blink 1s ease-in-out infinite alternate}
+.chip[data-s=error] i,.chip[data-s=full] i,.chip[data-s=lost] i,.chip[data-s=memory] i{background:#ff5a5a}
+.chip[data-s=local] i{background:#f5b324}
+@keyframes blink{from{opacity:.35}to{opacity:1}}
+.ibtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;padding:0;flex:none}
+.ibtn svg{width:18px;height:18px}
+.ghost{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 14px;min-height:40px}
+.ghost:hover,.ibtn:hover,.chip:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+.go{border:0;background:var(--acc);color:var(--on-acc,#14141f);border-radius:12px;padding:0 16px;min-height:42px;font-weight:600}
+.go:hover{filter:brightness(1.06)}
+.link{border:0;background:none;padding:0;color:var(--mut);text-decoration:underline;text-underline-offset:3px;font-size:13px}

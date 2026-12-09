@@ -1,0 +1,56 @@
+/* route list and overview */
+.route h2,.chat h2{font-size:18px;line-height:1.2}
+.route .goal{color:var(--mut);margin:4px 0 8px}
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.camp{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.camp .nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.camp .n{font-weight:600}
+.camp .d{color:var(--mut);font-size:13px}
+.camp .m{white-space:nowrap;color:var(--mut);font-size:13px;text-align:right}
+.camp .open{border:0;background:none;padding:0;text-align:left;cursor:pointer}
+.camp .open:hover .n{text-decoration:underline;text-underline-offset:3px}
+.camp.next{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 70%);border-radius:0 0 12px 12px}
+.nx{color:var(--acc);font-size:12px;font-weight:600}
+.nx.lk{color:var(--mut,#8a8fa3);font-weight:500}
+.chk{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font-weight:700;padding:0}
+.chk:hover{border-color:var(--c)}
+.chk[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#14141f}
+.more{margin-top:10px}
+.stghd{margin:18px 0 2px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.camp.msc{border-top:1px dashed color-mix(in srgb,var(--c) 55%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 75%);border-radius:0 0 12px 12px}
+.camp.msc .chk{border-color:color-mix(in srgb,var(--c) 70%,var(--line));color:var(--c)}
+.camp.msc .chk[aria-pressed=true]{color:#14141f}
+.chk[data-lock]{border-style:dashed;opacity:.6;cursor:not-allowed}
+.chk[data-lock]:hover{border-color:var(--line)}
+.camp.msc .n{font-weight:700}
+.camp .mk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c);width:100%}
+.pchk{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,var(--c) 70%,var(--panel));color:#14141f}
+.camp.pre .open .d{color:var(--mut)}
+.camp.inner{padding-left:22px;grid-template-columns:34px minmax(0,1fr) auto}
+.camp.inner .chk{width:30px;height:30px;font-size:13px}
+.camp.inner .n{font-weight:500}
+details.sync{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.sync summary{cursor:pointer;font-weight:600;font-size:14px}
+details.sync small{display:block;margin:6px 0 8px;color:var(--mut)}
+details.sync textarea{min-height:170px}
+#card .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.panel h3{font-size:15px;margin:0 0 8px}
+.ov{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ov:first-of-type{border-top:0}
+.ov button{border:0;background:none;padding:0;text-align:left;font-weight:600;display:flex;align-items:center;gap:8px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;margin-top:4px}
+.strip div{display:flex;flex-direction:column-reverse;gap:3px;align-items:center;min-height:52px;justify-content:flex-start}
+.strip i{width:10px;height:10px;border-radius:50%;display:block}
+.strip i.e{background:var(--line);width:6px;height:6px;margin-bottom:2px}
+.strip small{font-size:10.5px;color:var(--mut);margin-top:2px}
+.strip .td small{color:var(--ink);font-weight:600}
+.loglist{list-style:none;margin:0;padding:0}
+.loglist li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.loglist li:first-child{border-top:0}
+.loglist .dot{width:10px;height:10px;border-radius:50%;transform:translateY(1px)}
+.loglist span{color:var(--mut);font-size:13px;white-space:nowrap}
+.empty{color:var(--mut);font-size:14px;margin:6px 0}

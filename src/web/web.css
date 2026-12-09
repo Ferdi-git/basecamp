@@ -1,0 +1,22 @@
+/* ---------- Web app (node build.js --web) ----------
+   No guide: its column and button are hidden, the mountain gets the room, and "Log a work session" sits under the stats. */
+.chat,.fab{display:none!important}
+.app,.app.chatmin{grid-template-columns:252px minmax(0,1fr)}
+@media(max-width:1100px){.app,.app.chatmin{grid-template-columns:minmax(0,1fr)}}
+.main>.log10{align-self:flex-start;min-width:min(100%,320px)}
+.main>.log10[hidden]{display:none}
+.chip[data-s=offline] i{background:#f5b324}
+.toasts{bottom:max(18px,env(safe-area-inset-bottom))}
+@media(max-width:760px){.toasts{bottom:calc(14px + env(safe-area-inset-bottom))}.main{padding-bottom:40px}}
+@media(display-mode:standalone){.top{padding-top:max(10px,env(safe-area-inset-top))}}
+
+/* sign-in sheet */
+.signin{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 90% at 50% 0%,var(--sky0) 0%,var(--bg) 70%)}
+.sibox{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.sibox .brand{font-size:22px;margin:0}
+.sibox .ck{margin:0;line-height:1.5;font-size:14px}
+.sibox form{display:flex;flex-direction:column;gap:10px}
+.sibox input{font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sibox input#si-code{letter-spacing:.3em;font-variant-numeric:tabular-nums;text-align:center;font-size:22px}
+.sibox .links{display:flex;justify-content:space-between;gap:10px;margin:0}
+.sibox p.errmsg,.sibox p.okmsg{margin:0}
