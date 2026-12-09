@@ -502,7 +502,7 @@ function frWinHtml() {
   if (!FR.loaded) o += `<p class="frw-note">Loading your friends…</p>`;
   if (inc.length)
     o += `<section class="frw-sec"><h3>Asking to be your friend</h3>${inc
-      .map(f => `<div class="frw-card"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b></div><div class="frw-acts"><button class="go" data-fracc="${esc(f.id)}">Accept</button><button class="ghost" data-frdel="${esc(f.id)}">Decline</button></div></div>`)
+      .map(f => `<div class="frw-card"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b></div><div class="frw-acts h"><button class="go" data-fracc="${esc(f.id)}">Accept</button><button class="ghost" data-frdel="${esc(f.id)}">Decline</button></div></div>`)
       .join('')}</section>`;
   if (acc.length)
     o += `<section class="frw-sec">${acc

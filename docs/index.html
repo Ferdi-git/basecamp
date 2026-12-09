@@ -782,7 +782,7 @@ body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.wa
 .frw-acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 .frw-acts .link{font-size:12px;color:color-mix(in srgb,#fff 62%,transparent);background:none;border:0;padding:2px 4px}
 .frw-me{flex-direction:row;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:20px;background:color-mix(in srgb,#fff 7%,transparent);border:1px dashed color-mix(in srgb,#fff 28%,transparent)}
-.frw-me .frw-acts{flex-direction:row}
+.frw-me .frw-acts,.frw-acts.h{flex-direction:row;align-items:center}
 .frw-code{display:flex;flex-direction:column;gap:2px}
 .frw-code small{font-size:11.5px;color:color-mix(in srgb,#fff 66%,transparent)}
 .frw-add{display:flex;gap:8px}
@@ -6917,7 +6917,7 @@ function frWinHtml() {
   if (!FR.loaded) o += `<p class="frw-note">Loading your friends…</p>`;
   if (inc.length)
     o += `<section class="frw-sec"><h3>Asking to be your friend</h3>${inc
-      .map(f => `<div class="frw-card"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b></div><div class="frw-acts"><button class="go" data-fracc="${esc(f.id)}">Accept</button><button class="ghost" data-frdel="${esc(f.id)}">Decline</button></div></div>`)
+      .map(f => `<div class="frw-card"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b></div><div class="frw-acts h"><button class="go" data-fracc="${esc(f.id)}">Accept</button><button class="ghost" data-frdel="${esc(f.id)}">Decline</button></div></div>`)
       .join('')}</section>`;
   if (acc.length)
     o += `<section class="frw-sec">${acc
