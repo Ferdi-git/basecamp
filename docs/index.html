@@ -7414,6 +7414,8 @@ const FFI = {
   down: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>',
   back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>',
 };
+/* quiet time before the controls fade and the view recentres (his rule: the same, 10 s) */
+const FF_WAIT = 10000;
 const FF_TITLES = { skills: 'Mountains', did: 'I just did…', friends: 'Friends' };
 
 /* the camera: the whole mountain; a phone held upright gets closer so the mountain fills the screen, while
@@ -7463,7 +7465,7 @@ function ffIdle() {
     }
     const t = ffTarget();
     if (Math.abs(cam.k / t.k - 1) > 0.02 || Math.hypot(cam.c[0] - t.c[0], cam.c[1] - t.c[1]) > 4) ffCam(true);
-  }, window.__BC_IDLE || 10000);
+  }, window.__BC_IDLE || FF_WAIT);
 }
 
 function ffShow(on) {
@@ -7486,7 +7488,7 @@ function ffPoke() {
   FF.timer = setTimeout(() => {
     if (FF.sheet || WALL.open || !$('modal').hidden || $('moment').hidden === false) return ffPoke();
     ffShow(false);
-  }, 7000);
+  }, FF_WAIT);
 }
 
 function ffSheet(k) {
@@ -7660,14 +7662,14 @@ if (FF.on) {
     },
     true
   );
-  document.addEventListener('pointerdown', () => FF.show && ffPoke(), true);
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) document.addEventListener(ev, () => FF.show && ffPoke(), { capture: true, passive: true });
   for (const ev of ['pointerdown', 'wheel', 'keydown']) document.addEventListener(ev, ffIdle, { capture: true, passive: true });
   document.addEventListener('pointermove', e => e.buttons && (FF.moved = performance.now()), { capture: true, passive: true });
   /* back in the app after a while (phone app left in the background): start from the middle again */
   let away = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) away = Date.now();
-    else if (away && Date.now() - away > 10000 && !FF.sheet && !WALL.open && $('modal').hidden) ffCam();
+    else if (away && Date.now() - away > FF_WAIT && !FF.sheet && !WALL.open && $('modal').hidden) ffCam();
     if (!document.hidden) ffIdle();
   });
   ffIdle();
