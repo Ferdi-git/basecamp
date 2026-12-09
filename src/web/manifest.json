@@ -16,6 +16,7 @@
   "web/did.js",
   "web/wall.js",
   "web/ff.js",
+  "web/native.js",
   "web/app.js"
  ],
  "css": [

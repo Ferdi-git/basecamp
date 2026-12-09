@@ -1,0 +1,11 @@
+{
+  "name": "basecamp-native",
+  "private": true,
+  "description": "Wraps the web app (../docs) into an Android app with Capacitor. Built by .github/workflows/android.yml.",
+  "devDependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.1.1",
+    "@capacitor/core": "9.1.1"
+  }
+}

@@ -27,7 +27,8 @@ $('ctl').addEventListener(
   true
 );
 /* offline: the page, icons and fonts come from the service worker */
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+/* (not inside the Android app: its files are already on the phone) */
+if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 /* the Account tab's password form */
 $('sheet').addEventListener('submit', e => {

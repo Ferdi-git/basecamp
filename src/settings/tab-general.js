@@ -7,6 +7,7 @@ SETTINGS_TABS.push({
       foot = '';
     const lim = LIMIT();
     body = `${IS_WEB ? `<div class="field"><span>Layout on this device</span><div class="row"><div class="seg"><button data-layout="ff" aria-pressed="${!!UI.ff}">Full screen</button><button data-layout="classic" aria-pressed="${!UI.ff}">Classic</button></div></div><small>Full screen: only the mountain, tap it for the controls. Classic: the page with the skills column.</small></div>
+    ${SC.genExtra ? SC.genExtra() : ''}
     <div class="field"><span>Refresh the page</span><div class="row"><button class="ghost" data-reload>Refresh</button></div><small>Saves your changes, then reloads Basecamp with the latest version of the site.</small></div>
     ` : ''}<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${lim} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>
     <div class="field"><span>Overview theme</span><select data-home aria-label="Theme of the overview">${Object.entries(THEMES)
@@ -19,6 +20,7 @@ SETTINGS_TABS.push({
     return { body, foot };
   },
   click(b, d, e) {
+    if (SC.genClick && SC.genClick(d)) return;
     if ('reload' in d) {
       b.disabled = true;
       b.textContent = 'Refreshing…';
