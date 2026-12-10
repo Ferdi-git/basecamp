@@ -15,6 +15,7 @@
   "web/friends.js",
   "web/did.js",
   "web/wall.js",
+  "web/milestones.js",
   "web/ff.js",
   "web/native.js",
   "web/settings-tabs.js",

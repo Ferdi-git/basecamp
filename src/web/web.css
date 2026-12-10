@@ -172,17 +172,23 @@ body.ff #stage{position:fixed;inset:0;z-index:5;margin:0;background:var(--sky2)}
 body.ff .fig{height:100vh;height:100dvh;border-radius:0;box-shadow:none;border:0}
 body.ff .gl{background:color-mix(in srgb,#fff 13%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;border:1px solid color-mix(in srgb,#fff 28%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent),0 8px 30px rgba(10,5,25,.28);color:#fff}
 #ffui,#ffmini{display:none}
-body.ff #ffui{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;color:#fff;opacity:0;transition:opacity .25s}
-body.ff.ffon #ffui{opacity:1}
+body.ff #ffui{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;color:#fff;opacity:0;visibility:hidden;transition:opacity .9s cubic-bezier(.4,0,.2,1),visibility 0s linear .9s}
+body.ff.ffon #ffui{opacity:1;visibility:visible;transition:opacity .3s ease-out,visibility 0s}
 body.ff.ffon #ffui button{pointer-events:auto}
-body.ff:not(.ffon) #ffui *{visibility:hidden}
-body.ff #ffmini{display:flex;flex-direction:column;gap:3px;position:fixed;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;pointer-events:none;color:#fff;text-shadow:0 2px 18px rgba(20,8,40,.55),0 1px 3px rgba(20,8,40,.35);transition:opacity .25s}
+/* idle fade: the bars drift a little away from the middle as they fade, and come back on touch */
+body.ff #ffui .fftop,body.ff #ffui .ffdock,body.ff #ffui .ffalt,body.ff #ffui .ffrail,body.ff #ffui .ffgear{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+body.ff.ffon #ffui .fftop,body.ff.ffon #ffui .ffdock,body.ff.ffon #ffui .ffalt,body.ff.ffon #ffui .ffrail,body.ff.ffon #ffui .ffgear{transition-duration:.35s}
+body.ff:not(.ffon) #ffui .fftop,body.ff:not(.ffon) #ffui .ffrail,body.ff:not(.ffon) #ffui .ffgear{transform:translateY(-10px)}
+body.ff:not(.ffon) #ffui .ffalt{transform:translateY(-6px)}
+body.ff:not(.ffon) #ffui .ffdock{transform:translateY(14px)}
+body.ff #ffmini{display:flex;flex-direction:column;gap:3px;position:fixed;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;pointer-events:none;color:#fff;text-shadow:0 2px 18px rgba(20,8,40,.55),0 1px 3px rgba(20,8,40,.35);transition:opacity 1.1s cubic-bezier(.4,0,.2,1) .55s,transform 1.1s cubic-bezier(.4,0,.2,1) .55s}
 body.ff #ffmini b{font:700 38px/1 Unbounded,Inter,sans-serif;letter-spacing:-.02em}
 body.ff #ffmini b small{font-size:17px;font-weight:500;margin-left:4px;opacity:.9}
 body.ff #ffmini span{font-size:13.5px;font-weight:600;opacity:.88;letter-spacing:.01em}
 @media(min-width:761px){body.ff #ffmini{left:32px;bottom:30px}body.ff #ffmini b{font-size:48px}body.ff #ffmini span{font-size:15px}}
 body.ff #ffmini em{font-style:normal;font-size:12.5px;opacity:.6;margin-top:4px}
-body.ff.ffon #ffmini{opacity:0}
+body.ff.ffon #ffmini{opacity:0;transform:translateY(6px);transition-duration:.25s;transition-delay:0s}
+@media(prefers-reduced-motion:reduce){body.ff #ffui,body.ff #ffui *,body.ff #ffmini{transition-duration:.01s!important;transition-delay:0s!important;transform:none!important}}
 .fftop{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:10px}
 .ffcap{display:flex;align-items:center;gap:9px;border-radius:999px;padding:6px 14px 6px 6px;font:600 15px Inter,sans-serif;max-width:100%}
 .ffcap b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -330,3 +336,18 @@ body.ff.walling .ffgear,body.ff.walling .fftop,body.ff.walling .ffalt,body.ff.wa
 .frw-more small{display:block;color:color-mix(in srgb,#fff 66%,transparent);font-size:12px}
 /* section titles inside the folded settings tabs */
 .sbody .sset{margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line);font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+/* milestone pictures (web/milestones.js) */
+.msp-card{margin:12px 0 4px}
+.msp-big{display:block;width:100%;padding:0;border:0;border-radius:18px;overflow:hidden;background:none;cursor:zoom-in;position:relative}
+.msp-big img{display:block;width:100%;max-height:260px;object-fit:cover}
+.msp-big .wspin{position:absolute;right:10px;top:10px}
+.msp-card .links{display:flex;gap:16px;margin:8px 0 0}
+.msp-pick{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.msp-pick button{flex:none;width:56px;height:56px;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:none;cursor:pointer}
+.msp-pick img{width:100%;height:100%;object-fit:cover;display:block}
+.msnote{margin-top:10px}
+#marks .msp{cursor:pointer}
+#marks .msp image{filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+/* friends' mountains ease in when they're redrawn (going to rest, coming back, zooming out) */
+@keyframes frq{from{opacity:1}}@keyframes frin{from{opacity:.5}}
+@media(prefers-reduced-motion:no-preference){#r2 .frq{animation:frq 1.2s ease-out}#r2>.frmt{animation:frin .4s ease-out}}

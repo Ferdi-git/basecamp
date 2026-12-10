@@ -36,6 +36,9 @@ function open() {
       if (/^https?:/.test(url)) shell.openExternal(url);
     }
   });
+  /* no camera, microphone, location or notifications: the app only asks to copy your friend code */
+  win.webContents.session.setPermissionRequestHandler((wc, perm, done) => done(perm === 'clipboard-sanitized-write'));
+  win.webContents.on('will-attach-webview', e => e.preventDefault());
   win.loadURL('app://basecamp/index.html');
 }
 app.on('second-instance', () => {
@@ -50,7 +53,7 @@ app.whenReady().then(() => {
     let p = decodeURIComponent(new URL(req.url).pathname);
     if (p === '/' || p === '') p = '/index.html';
     const f = path.normalize(path.join(root, p));
-    if (!f.startsWith(root)) return new Response('Not found', { status: 404 });
+    if (!f.startsWith(root + path.sep)) return new Response('Not found', { status: 404 });
     return net.fetch(pathToFileURL(f).toString());
   });
   open();

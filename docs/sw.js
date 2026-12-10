@@ -2,7 +2,7 @@
    - the page, manifest and icons: network first (a new version shows as soon as you are online), cached copy offline.
    - fonts and showcase pictures: from the cache once seen (they never change).
    - Supabase sign-in and data: never cached (the page keeps its own copy of your documents). */
-const VERSION = 'basecamp-0fe5a54f55';
+const VERSION = 'basecamp-d3d3747b80';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

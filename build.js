@@ -39,8 +39,19 @@ catch (e) { const m = /bundle\.js:(\d+)/.exec(e.stack || ''); fail('Syntax error
 if (js.includes('</script')) fail('A JS file contains "</script", which would end the page\'s script early.');
 
 const css = manifest.css.map(read).join('\n');
+/* the web app ships minified JS when esbuild is around (npm i --no-save esbuild, or BC_ESBUILD=<its folder>): about a
+   quarter less to download. The artifact stays readable, and lint and error lines always use the readable bundle. */
+let shipJs = js;
+if (WEB && !process.argv.includes('--no-min')) {
+  let esb = null;
+  for (const p of [process.env.BC_ESBUILD, 'esbuild', '/root/tools/node_modules/esbuild'].filter(Boolean))
+    try { esb = require(p); break; } catch (e) {}
+  if (esb) shipJs = esb.transformSync(js, { minify: true, target: 'es2020', legalComments: 'none' }).code;
+  else console.warn('esbuild not found: the web app is built unminified.');
+  if (shipJs.includes('</script')) fail('The minified JS contains "</script".');
+}
 let html = read('page.html');
-html = html.replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
+html = html.replace('/*CSS*/', () => css).replace('/*JS*/', () => shipJs);
 if (WEB) html = require('./src/web/page.js')(html, { read, root: __dirname, js, css });
 
 /* names the browser provides; anything else must be defined in src/ */

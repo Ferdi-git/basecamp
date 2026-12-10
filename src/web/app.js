@@ -79,7 +79,7 @@ $('sheet').addEventListener('submit', e => {
   });
 }
 /* friends: their climbers on the mountain, your summary kept up to date */
-SC.extraMarks = frMarks;
+SC.extraMarks = (C, g, ms, off) => msMarks(C, g, ms, off) + frMarks(C, g, ms, off);
 SC.extraCard = frCard;
 SC.extraBack = frBack;
 SC.backKey = frBackKey;

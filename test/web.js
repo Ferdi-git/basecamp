@@ -96,6 +96,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await ctx.addInitScript("localStorage.setItem('basecamp:layout','classic')");
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
+  p.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP ' + m.text().slice(0, 160)));
   const chip = () => p.$eval('#save', e => e.dataset.s);
 
   /* 1. create an account (email confirmation on), then sign in */
@@ -299,6 +300,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await ph.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   const q = await ph.newPage();
   q.on('pageerror', e => errs.push('PAGEERROR phone ' + e.message));
+  q.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP phone ' + m.text().slice(0, 160)));
   await q.goto(URL0);
   await q.screenshot({ path: shots + '/5-phone-signin.png' });
   await q.fill('#si-email', 'me@test.dev'); await q.fill('#si-pw', 'newsummit99'); await q.click('#signin .go');
@@ -322,6 +324,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await fc2.addInitScript('window.__BC_TEST = 1');
   const f = await fc2.newPage();
   f.on('pageerror', e => errs.push('PAGEERROR full screen ' + e.message));
+  f.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP full screen ' + m.text().slice(0, 160)));
   await f.goto(URL0);
   await f.fill('#si-email', 'me@test.dev'); await f.fill('#si-pw', 'newsummit99'); await f.click('#signin .go');
   await f.waitForSelector('#signin', { state: 'detached' });
@@ -384,7 +387,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.keyboard.press('Escape');
   check(await f.isHidden('#wv'), 'Esc closes the wall');
   await f.keyboard.press('Escape');
-  await f.waitForTimeout(400);
+  await f.waitForTimeout(1100);
   check(!(await f.isVisible('.ffdock')) && !(await f.$('#marks [data-k^="camp:"]')), 'Esc hides the controls again');
   await f.mouse.click(195, 230);
   await f.waitForTimeout(300);
@@ -409,7 +412,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
       svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 77, bubbles: true, clientX: 200, clientY: 400, isPrimary: true }));
       document.body.dispatchEvent(new PointerEvent('pointerup', { pointerId: 77, bubbles: true }));
     });
-    await f.waitForTimeout(3000);
+    await f.waitForTimeout(3600);
     check(Math.abs((await f.evaluate(() => window.__bc.cam.k)) / k0 - 1) < 0.02, 'left alone, the view glides back to the middle (even after a finger lifted over a panel)');
     await f.evaluate(() => (window.__BC_IDLE = 0));
   }

@@ -52,9 +52,14 @@ function marks(v) {
   let o = '';
   /* zone lines and labels (one line when zoomed far out) */
   /* SC.lite (web app full screen): only the route, the summit flag and you */
-  const lite = !!SC.lite;
+  /* SC.fade (web app full screen) eases the details in and out between 0 and 1 instead of switching them */
+  const fade = SC.lite ? 0 : SC.fade == null ? 1 : SC.fade,
+    lite = fade <= 0,
+    fo = fade < 1 ? `<g opacity="${fade.toFixed(2)}">` : '',
+    fc = fo ? '</g>' : '';
   const gap = (g.sp * v.k) / 5;
   /* SC.zoneDraw (web app full screen) draws the zones its own way, on the mountain itself */
+  o += fo;
   if (!lite && SC.zoneDraw) o += SC.zoneDraw(C, g, W, H, TOP);
   for (let i = 0; i <= 5 && !lite && !SC.zoneDraw; i++) {
     const f = i / 5,
@@ -69,6 +74,7 @@ function marks(v) {
     else
       o += `<text x="12" y="${(i < 5 ? yy - 20 : yy + 4).toFixed(1)}" class="big">${nm}</text><text x="12" y="${(i < 5 ? yy - 6 : yy + 18).toFixed(1)}">${al}</text>`;
   }
+  o += fc;
   /* route and the part you've climbed */
   const dp = SC.rp.filter((q, i) => i / 600 <= cf);
   dp.push(g.pt(a));
@@ -86,6 +92,7 @@ function marks(v) {
       ]
     )}" style="fill:var(--acc)"/>`;
   /* refuges between zones */
+  o += fo;
   for (let i = 1; i < 5 && !lite; i++) {
     const [x, y] = C(g.pt((TOP * i) / 5));
     if (off(x, y)) continue;
@@ -170,6 +177,7 @@ function marks(v) {
   }
   /* friends' climbers (web app: SC.extraMarks) */
   if (SC.extraMarks) o += SC.extraMarks(C, g, ms, off);
+  o += fc;
   /* you (not while visiting a friend) */
   if (VIEWX.on) return o;
   const [cx, cy] = C(g.pt(a));

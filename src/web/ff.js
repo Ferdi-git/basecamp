@@ -61,7 +61,7 @@ function ffCam(anim) {
     c0 = cam.c.slice(),
     t0 = performance.now(),
     step = now => {
-      const p = Math.min(1, (now - t0) / 900),
+      const p = Math.min(1, (now - t0) / (anim > 1 ? anim : 900)),
         e = p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
       cam.k = k0 * Math.pow(t.k / k0, e);
       cam.c = [c0[0] + (t.c[0] - c0[0]) * e, c0[1] + (t.c[1] - c0[1]) * e];
@@ -82,7 +82,7 @@ function ffIdle() {
       SC.pinch = SC.drag = null;
     }
     const t = ffTarget();
-    if (Math.abs(cam.k / t.k - 1) > 0.02 || Math.hypot(cam.c[0] - t.c[0], cam.c[1] - t.c[1]) > 4) ffCam(true);
+    if (Math.abs(cam.k / t.k - 1) > 0.02 || Math.hypot(cam.c[0] - t.c[0], cam.c[1] - t.c[1]) > 4) ffCam(1600);
   }, window.__BC_IDLE || FF_WAIT);
 }
 
@@ -91,7 +91,7 @@ function ffShow(on) {
   if (FF.show === on) return;
   FF.show = on;
   document.body.classList.toggle('ffon', on);
-  SC.lite = !on;
+  ffFade(on);
   if (on) {
     try {
       localStorage.setItem('basecamp:fftap', '1');
@@ -100,7 +100,30 @@ function ffShow(on) {
   ffRender();
   frame();
 }
-/* the controls fade after 7 quiet seconds, unless a sheet or a window is open */
+/* the camps, zones and obstacles ease out (slowly, going to rest) and back in (quickly, on a touch) */
+function ffFade(on) {
+  cancelAnimationFrame(FF.fadeRaf);
+  const to = on ? 1 : 0,
+    from = SC.lite ? 0 : SC.fade == null ? 1 : SC.fade,
+    ms = reduced() ? 0 : on ? 350 : 900,
+    t0 = performance.now();
+  SC.lite = false;
+  const step = now => {
+    const p = ms ? Math.min(1, (now - t0) / ms) : 1,
+      e = 1 - (1 - p) ** 3;
+    SC.fade = from + (to - from) * e;
+    if (p >= 1) {
+      SC.fade = null;
+      SC.lite = !on;
+    }
+    frame();
+    if (p < 1) FF.fadeRaf = requestAnimationFrame(step);
+  };
+  if (!ms) return step(t0);
+  SC.fade = from;
+  FF.fadeRaf = requestAnimationFrame(step);
+}
+/* the controls fade after 10 quiet seconds, unless a sheet or a window is open */
 function ffPoke() {
   clearTimeout(FF.timer);
   FF.timer = setTimeout(() => {

@@ -11,7 +11,7 @@ const mediaTag = (x, cls, big) =>
     ? `<video class="${cls}" src="${esc(assetSrc(x.id))}" preload="metadata" playsinline ${big ? 'controls' : 'muted'}></video>`
     : `<img class="${cls}" src="${esc(assetSrc(x.id))}" alt="${big ? esc(x.t) : ''}" loading="lazy" decoding="async">`;
 const linkTag = (x, cls) =>
-  `<a class="${cls}" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${isRepo(x.u) ? SHI.code : SHI.link}<span>${esc(x.t)}</span><small>${esc(linkHost(x.u))}</small></a>`;
+  `<a class="${cls}" href="${esc(safeUrl(x.u) || '#')}" target="_blank" rel="noopener noreferrer">${isRepo(x.u) ? SHI.code : SHI.link}<span>${esc(x.t)}</span><small>${esc(linkHost(x.u))}</small></a>`;
 
 /* the card section, for a milestone */
 function showSection(sid, cp) {

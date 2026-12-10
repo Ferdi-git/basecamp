@@ -104,7 +104,7 @@ function renderCard() {
           h += `<div class="think"><span class="dots3"><i></i><i></i><i></i></span> The guide is breaking it into steps <button class="link" data-a="cancelsteps">Cancel</button></div>`;
         h += `<form class="addstep" data-add="1"><input name="t" maxlength="160" placeholder="Add a step" aria-label="Add a step to ${esc(cp.n)}"><button class="ghost" aria-label="Add step">Add</button></form>`;
       }
-      if (cp.ms) h += showSection(sid, cp);
+      if (cp.ms) h += SC.msCard ? SC.msCard(sid, cp) : showSection(sid, cp);
       h +=
         `<div class="acts">` +
         (d

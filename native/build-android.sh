@@ -11,7 +11,13 @@ npm install --no-audit --no-fund
 rm -rf www android out && mkdir -p out
 cp -r ../docs www && rm -rf www/sw.js www/404.html www/download
 printf '{"build":%s}\n' "$BUILD_NO" > www/native.json
+# Capacitor adds its own inline bridge script to the page, which the web page's script hashes would block:
+# inside the app, scripts are allowed inline (the other rules, where data and pictures may go, stay)
+sed -i -E "s/script-src [^;]*;/script-src 'self' 'unsafe-inline';/" www/index.html
+grep -q "script-src 'self' 'unsafe-inline';" www/index.html
 npx cap add android
+# no Android backup of the app's storage: it holds your sign-in
+sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
 npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#1e1425' --iconBackgroundColorDark '#1e1425' --splashBackgroundColor '#1e1425' --splashBackgroundColorDark '#1e1425'
 # version: one build number per GitHub run, so each build updates the one before
 sed -i -E "s/versionCode [0-9]+/versionCode $((BUILD_NO + 1))/; s/versionName \"[^\"]*\"/versionName \"1.${BUILD_NO}\"/" android/app/build.gradle

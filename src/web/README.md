@@ -18,11 +18,46 @@ The artifact stays the model and the backup; both builds come from the same `src
 - Sign-in: email + password (`/auth/v1/token?grant_type=password`), sign-up confirms the email by link, "Forgot password"
   emails a sign-in link (`/auth/v1/otp`); Settings > Account sets a new password. Supabase's free plan cannot edit email
   templates, so there are no codes.
-- Data: table `public.docs (user_id, name, data jsonb)`, one row per document, row level security. Read in full on
-  start, when the page comes back into view, when the network returns, and every minute. Offline: a copy of the
+- Data: table `public.docs (user_id, name, data jsonb)`, one row per document, row level security. Checked on start,
+  when the page comes back into view, when the network returns, and every 90 s while it's visible: a cheap request
+  for names and dates first, then only the documents that changed. Friends: every 5 minutes, your summary at most
+  every 4 s and only when it changed. Offline: a copy of the
   documents and an outbox of changes live in localStorage (`basecamp:cache:<uid>`, `basecamp:outbox:<uid>`).
 - Showcase uploads: public bucket `showcase`, path `<uid>/<random>.<ext>`; `SHOWX.srcOf` shows them.
 - `IS_WEB` (core/util.js) switches the few texts that talk about Claude.
 - `web/page.js` adds the head tags (manifest, icons, `BC_CFG` from `web/config.json`) and writes `sw.js`, the manifest,
   icons, `404.html` and `.nojekyll`. `sw.js` is named after a hash of the page, so each build replaces the cache.
 - Database setup: `web/setup.sql` (run once in the Supabase SQL editor).
+- Database security fixes: `web/security.sql` (run once after `setup.sql` and `friends.sql`).
+- Content Security Policy: `web/page.js` adds a `<meta http-equiv="Content-Security-Policy">` to the page and to
+  `download/`, with the SHA-256 of each inline script. Only those scripts run; data goes only to Supabase and
+  `api.github.com`; pictures load only from Supabase. A new outside host must be added to `csp()` there, and
+  `test/web.js` fails on any CSP violation. The Android build swaps `script-src` for `'self' 'unsafe-inline'`
+  (Capacitor injects its bridge inline).
+- Minified: when esbuild can be loaded (`npm i --no-save esbuild`, or `BC_ESBUILD=<path>`), the web page ships
+  minified JS (about 30% less to download). The artifact, lint and error lines use the readable bundle.
+
+## The web files, and where to add a feature
+
+Each `web/*.js` file is one feature, appended after the shared code in the order of `web/manifest.json`
+(friends, did, wall, milestones, ff, native, settings-tabs, app). They all share one scope: a file can use what an
+earlier file defines. The shared code (scene/, ui/, settings/) never names a web function (lint would fail in the
+artifact build): it calls an optional hook on `SC` instead, and the web file sets it.
+
+| Hook | Called by | Set by | For |
+|---|---|---|---|
+| `SC.extraMarks(C, g, ms, off)` | scene/frame.js | app.js | SVG drawn on the mountain (friends' climbers, milestone pictures) |
+| `SC.extraBack(W, H)` / `SC.backKey()` | scene/draw.js | app.js | background layer (friends' mountains); rebuilt only when the key changes |
+| `SC.extraPick(k)` / `SC.extraCard(k)` | scene/input.js, ui/card.js | friends.js, app.js | clicks on `data-k="x:…"` marks and their cards |
+| `SC.zoneDraw` / `SC.zoneText` / `SC.sunAt` | scene/frame.js, draw.js | ff.js | the full-screen layout's zones and sun |
+| `SC.lite` / `SC.fade` | scene/frame.js | ff.js | rest view: details hidden (`lite`) or easing in and out (`fade` 0 to 1) |
+| `SC.msCard(sid, camp)` | ui/card.js | milestones.js | the milestone section of a camp card |
+| `SC.genExtra()` / `SC.genClick(d)` | settings/tab-general.js | native.js | extra rows (app version, updates) in Settings |
+
+Recipes:
+- A new panel in full screen: add a dock button in `ff.js` (`data-ffd=…`, `FF_TITLES`) and render into `#ffsheet`.
+- A new Settings section: `settings-tabs.js` builds the tabs (Look, Mountains, Friends, Account) from parts; add a part
+  there and route its clicks with `many(...)`.
+- Something new on the mountain: draw it in a function `(C, g, ms, off) => svg` and add it to `SC.extraMarks` in `app.js`.
+- New data per user: a new document name in `Store` (one row of `docs`, synced like the others; keep it well under 1 MB).
+- Anything shown from another user (friends) is untrusted: `esc()` every text, check colours with `/^#[0-9a-f]{6}$/i`.
