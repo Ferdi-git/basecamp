@@ -11,7 +11,8 @@ function msCard(sid, cp) {
   const key = msKey(sid, cp.id),
     pic = msPic(key),
     here = vSkill() && vSkill().id === sid;
-  if (!here) return pic ? `<p class="ck msnote">This milestone has a picture: open the ${esc(sk(sid).name)} mountain to see it.</p>` : '';
+  if (!here)
+    return `<p class="ck msnote">${pic ? 'This milestone has a picture.' : 'Milestone picture: add it on its own mountain.'} <button class="link" data-msgo="${esc(sid)}" data-c="${esc(cp.id)}">Open the ${esc(sk(sid).name)} mountain</button></p>`;
   if (pic)
     return `<div class="msp-card"><button class="msp-big" data-msview="${esc(pic.id)}" aria-label="Open the picture on the wall"><img src="${esc(wallSrc(pic.id))}" alt="${esc(pic.t || cp.n)}">${pic.up ? '<span class="wspin"></span>' : ''}</button><p class="links"><button class="link" data-msadd="${esc(key)}">Change picture</button><button class="link" data-msunlink="${esc(key)}">Unlink</button></p></div>`;
   const free = wallItems()
@@ -109,4 +110,33 @@ function msMarks(C, g, ms, off) {
     }
   });
 }
+/* the wall's big view: which cleared milestone of the picture's skill it belongs to */
+function msWallPick(x) {
+  const s = sk(x.s);
+  if (!s || x.up) return '';
+  const p = P(),
+    ms = s.camps.filter(c => c.ms && (isDone(s.id, c.id, p) || x.m === msKey(s.id, c.id)));
+  if (!ms.length) return `<p class="ck wms-none">Clear a ${esc(s.name)} milestone to link this picture to it.</p>`;
+  return `<label class="wms"><span>Milestone</span><select data-wms="${esc(x.id)}"><option value="">Not linked</option>${ms
+    .map(c => `<option value="${esc(msKey(s.id, c.id))}"${x.m === msKey(s.id, c.id) ? ' selected' : ''}>${esc(c.n)}</option>`)
+    .join('')}</select></label>`;
+}
+document.addEventListener('change', e => {
+  const w = e.target.closest('[data-wms]');
+  if (!w) return;
+  if (w.value) msLink(w.value, w.dataset.wms);
+  else {
+    const it = wallItems().find(x => x.id === w.dataset.wms);
+    if (it && it.m) msUnlink(it.m);
+  }
+  if (WALL.open) wallRender();
+});
+/* "Open the <skill> mountain" on another mountain's card: go there, with the same milestone's card open */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-msgo]');
+  if (!b) return;
+  selectSkill(b.dataset.msgo);
+  UI.focus = { t: 'camp', s: b.dataset.msgo, c: b.dataset.c };
+  renderAll();
+});
 SC.msCard = msCard;

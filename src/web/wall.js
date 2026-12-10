@@ -119,7 +119,7 @@ function wallRenderView(shown) {
     `<div class="wvbig">${n > 1 ? `<button class="wnav" data-wstep="-1" aria-label="Previous">&lsaquo;</button>` : ''}<img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}">${n > 1 ? `<button class="wnav r" data-wstep="1" aria-label="Next">&rsaquo;</button>` : ''}</div>` +
     `<div class="wvedit"><input class="wcap" data-wcap="${esc(x.id)}" maxlength="80" placeholder="Add a caption" value="${esc(x.t || '')}" aria-label="Caption">` +
     `<div class="wchips" role="group" aria-label="Skill of this picture">${SK.map(k => `<button class="wchip2" data-wset="${esc(k.id)}" data-id="${esc(x.id)}" aria-pressed="${x.s === k.id}"><i style="background:${esc(k.col)}"></i>${esc(k.name)}</button>`).join('')}</div>` +
-    `<div class="wvfoot"><span class="ck">${x.up ? '<span class="wspin"></span>Uploading…' : x.at ? 'Added ' + esc(fmtDate(x.at)) : ''}</span>${x.up ? '' : `<button class="link wdel" data-wdel="${esc(x.id)}">${WALL.armed === x.id ? 'Click again to remove' : 'Remove from the wall'}</button>`}</div></div>`;
+    `${msWallPick(x)}<div class="wvfoot"><span class="ck">${x.up ? '<span class="wspin"></span>Uploading…' : x.at ? 'Added ' + esc(fmtDate(x.at)) : ''}</span>${x.up ? '' : `<button class="link wdel" data-wdel="${esc(x.id)}">${WALL.armed === x.id ? 'Click again to remove' : 'Remove from the wall'}</button>`}</div></div>`;
 }
 
 function wallSet(id, fn) {
