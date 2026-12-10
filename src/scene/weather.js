@@ -84,10 +84,10 @@ function weather(W, H, zn, k) {
   }
   if (zn === 1) {
     let ray = '';
-    const sx = W * 0.12,
-      sy = H * 0.12;
+    const [sx, sy] = sunPos(W, H),
+      flip = sx > W / 2;
     for (let i = 0; i < 7; i++) {
-      const a1 = 0.15 + i * 0.17,
+      const a1 = flip ? Math.PI - (0.15 + i * 0.17) - 0.1 : 0.15 + i * 0.17,
         a2 = a1 + 0.05 + rnd() * 0.05,
         L2 = W * 1.6;
       ray += `<polygon points="${n0(sx)},${n0(sy)} ${n0(sx + Math.cos(a1) * L2)},${n0(sy + Math.sin(a1) * L2)} ${n0(sx + Math.cos(a2) * L2)},${n0(sy + Math.sin(a2) * L2)}"/>`;
@@ -156,7 +156,8 @@ function weather(W, H, zn, k) {
       cl += `<ellipse cx="${n0((W * i) / 17)}" cy="${n0(H * 0.97 - rnd() * 20)}" rx="${n0(W * 0.09 + rnd() * 44)}" ry="${n0(26 + rnd() * 22)}"/>`;
     for (let i = 0; i < 12; i++)
       cl2 += `<ellipse cx="${n0((W * i) / 11 + 20)}" cy="${n0(H * 0.9 - rnd() * 16)}" rx="${n0(W * 0.08 + rnd() * 30)}" ry="${n0(18 + rnd() * 14)}"/>`;
-    o += `<circle cx="${n0(W * 0.2)}" cy="${n0(H * 0.16)}" r="${n0(H * 0.4)}" fill="url(#glow2)"/><circle cx="${n0(W * 0.2)}" cy="${n0(H * 0.16)}" r="${n0(H * 0.045)}" fill="#fff6dc"/><g class="twinkle" fill="#ffffff">${dots(40, 0.5, 1.2).replace(/cy="(\d+)"/g, (m, v) => `cy="${Math.round(v * 0.5)}"`)}</g><g fill="#ffffff" opacity=".8">${up(dots(26, 0.6, 1.3), 26)}</g><g class="drift" fill="#ffffff" opacity=".7">${cl2}</g><g class="drift slow2" fill="#ffffff" opacity=".95">${cl}</g>`;
+    const [sx, sy] = sunPos(W, H);
+    o += `<circle cx="${n0(sx)}" cy="${n0(sy)}" r="${n0(H * 0.4)}" fill="url(#glow2)"/><g class="twinkle" fill="#ffffff">${dots(40, 0.5, 1.2).replace(/cy="(\d+)"/g, (m, v) => `cy="${Math.round(v * 0.5)}"`)}</g><g fill="#ffffff" opacity=".8">${up(dots(26, 0.6, 1.3), 26)}</g><g class="drift" fill="#ffffff" opacity=".7">${cl2}</g><g class="drift slow2" fill="#ffffff" opacity=".95">${cl}</g>`;
   }
   fxl.innerHTML = o;
 }

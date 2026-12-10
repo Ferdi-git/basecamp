@@ -19,6 +19,7 @@
   "web/ff.js",
   "web/native.js",
   "web/settings-tabs.js",
+  "web/onboard.js",
   "web/app.js"
  ],
  "css": [

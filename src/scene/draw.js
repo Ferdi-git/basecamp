@@ -7,6 +7,8 @@ const mixc = (a, b, p) => `color-mix(in srgb,${a},${b} ${p}%)`;
 const R = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
+/* where the sun (or moon) sits; the weather's glow and rays start from the same place, so there is only one */
+const sunPos = (W, H) => (SC.sunAt && SC.sunAt(W, H)) || [W * 0.27, H * 0.17];
 function buildDefs() {
   const stop = (o, c, a) => `<stop offset="${o}" style="stop-color:${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`;
   $('defs').innerHTML =
@@ -376,7 +378,7 @@ function buildBack() {
     rnd = seeded(7);
   let o = `<rect width="${W}" height="${H}" fill="url(#sky)"/>`;
   /* the low sun (or moon in the dark themes) and the glow it leaves on the horizon */
-  const sp = (SC.sunAt && SC.sunAt(W, H)) || [W * 0.27, H * 0.17],
+  const sp = sunPos(W, H),
     sunX = sp[0],
     sunY = sp[1];
   o += `<ellipse cx="${(W * 0.32).toFixed(0)}" cy="${(H * 0.7).toFixed(0)}" rx="${(W * 0.75).toFixed(0)}" ry="${(H * 0.45).toFixed(0)}" fill="url(#hglow)"/>`;

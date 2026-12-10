@@ -391,3 +391,27 @@ body.ff #modal .sfoot{border-top:1px solid var(--line);padding:12px 16px calc(12
 .ffback{border:0;background:color-mix(in srgb,#fff 12%,transparent);color:#fff;border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;margin-right:auto}
 #ffsheet #route .rhead h2{display:none}
 #ffsheet #card [data-a=back]{display:none}
+
+/* first skill (web/onboard.js) */
+#onb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:14px;background:rgba(14,8,26,.55);animation:fi .3s}
+.onb-card{width:min(520px,100%);max-height:calc(100dvh - 28px);overflow:auto;border-radius:28px;padding:22px 20px 18px;color:#fff;background:rgba(32,20,48,.9);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 70px rgba(10,5,25,.5);animation:ffup2 .35s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;gap:12px}
+.onb-k{margin:0;font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.onb-card h2{margin:0;font:700 22px/1.2 Unbounded,Inter,sans-serif;letter-spacing:-.01em}
+.onb-s{margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.75)}
+.onb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:480px){.onb-grid{grid-template-columns:repeat(4,1fr)}}
+.onb-idea{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:600 12.5px Inter,sans-serif;transition:transform .15s,background .15s}
+.onb-idea:hover,.onb-idea:focus-visible{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.onb-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c,#7d86ff);color:#fff}
+.onb-ic svg{width:19px;height:19px}
+.onb-ic.big{width:64px;height:64px}.onb-ic.big svg{width:32px;height:32px}
+.onb-hero{display:grid;place-items:center;padding:6px 0 2px}
+.onb-hero .onb-ic{box-shadow:0 10px 30px color-mix(in srgb,var(--c) 50%,transparent)}
+.onb-own{display:flex;gap:8px}
+.onb-own input,.onb-f input{flex:1;min-width:0;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;padding:11px 13px;font:15px Inter,sans-serif}
+.onb-own input::placeholder,.onb-f input::placeholder{color:rgba(255,255,255,.5)}
+.onb-own .go,.onb-go{border-radius:999px}
+.onb-f{display:flex;flex-direction:column;gap:6px;font:600 13.5px Inter,sans-serif}
+.onb-go{align-self:stretch;min-height:46px;font-size:15px}
+.onb-skip,.onb-back{align-self:center;color:rgba(255,255,255,.65)!important;font-size:13px}
+.onb-back{align-self:flex-start;padding:0}
