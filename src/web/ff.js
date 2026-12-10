@@ -179,7 +179,7 @@ function ffRender() {
     one = vSkill(),
     vf = FR.visit && frAcc().find(f => f.id === FR.visit.id),
     sel = UI.sel,
-    key = [a, T, sel, vf ? vf.id + ':' + FR.visit.si : '', FF.show, FF.sheet, SK.map(s => s.id + s.name + s.col).join()].join('|');
+    key = [a, T, sel, vf ? vf.id + ':' + FR.visit.si : '', FF.show, FF.sheet, frHid(), FR.list.filter(f => f.status === 'pending' && f.dir === 'in').length, SK.map(s => s.id + s.name + s.col).join()].join('|');
   if (!FF.sheet && DID.open) didClose();
   if (FF.sheet === 'did' && !DID.open) ffSheet('');
   if (key === FF.key) return;
@@ -196,6 +196,7 @@ function ffRender() {
           return `<button data-s="${esc(id)}" aria-pressed="${sel === id}" title="${esc(s ? s.name : 'Basecamp, all skills')}" aria-label="${esc(s ? s.name : 'Basecamp, all skills')}">${tile(s)}</button>`;
         })
         .join('')}</div>`;
+  const inc = FR.list.filter(f => f.status === 'pending' && f.dir === 'in').length;
   $('ffui').innerHTML =
     `<div class="fftop">${cap}</div>` +
     `<div class="ffalt"><b>${fmt(a)}<small>m</small></b><div>of ${fmt(T)} m · ${ZN[vZone(a)]}</div></div>` +
@@ -204,9 +205,9 @@ function ffRender() {
     `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
     `<button data-ffd="route" aria-current="${FF.sheet === 'next' || FF.sheet === 'route'}">${FFI.route}<span>Route</span></button>` +
     `<button class="ffplus" data-ffd="did" aria-label="I just did something: add it as a cleared camp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>` +
-    `<button data-ffd="friends" aria-current="${FF.sheet === 'friends'}">${FFI.friends}<span>Friends</span></button>` +
+    `<button data-ffd="friends" class="fftog" aria-pressed="${!frHid()}" aria-label="${frHid() ? 'Show' : 'Hide'} your friends' mountains">${FFI.friends}<span>Friends</span></button>` +
     `<button data-ffd="wall">${SHI.pic}<span>Wall</span></button></nav>` +
-    `<button class="ffgear gl" data-ffd="gear" aria-label="Settings" title="Settings">${FFI.gear}</button>`;
+    `<button class="ffgear gl" data-ffd="gear" aria-label="Settings${inc ? `, ${inc} friend request${inc > 1 ? 's' : ''}` : ''}" title="Settings">${FFI.gear}${inc ? '<i class="ffdot"></i>' : ''}</button>`;
   let seen = '1';
   try {
     seen = localStorage.getItem('basecamp:fftap');
@@ -336,7 +337,13 @@ if (FF.on) {
         ffCam();
       } else if (v === 'route') ffSheet(FF.sheet === 'next' || FF.sheet === 'route' ? '' : 'route');
       else if (v === 'did') ffSheet(FF.sheet === 'did' ? '' : 'did');
-      else if (v === 'friends') ffSheet(FF.sheet === 'friends' ? '' : 'friends');
+      else if (v === 'friends') {
+        const hid = !frHid();
+        putSettings({ frh: hid });
+        frame();
+        ffRender();
+        toast(hid ? "Friends' mountains hidden. Tap Friends again to show them." : "Friends' mountains are back. Add or manage friends in Settings, Account.");
+      }
       else if (v === 'gear') openModal('settings');
       else if (v === 'wall') {
         ffSheet('');

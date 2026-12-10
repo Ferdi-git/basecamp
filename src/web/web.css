@@ -415,3 +415,6 @@ body.ff #modal .sfoot{border-top:1px solid var(--line);padding:12px 16px calc(12
 .onb-go{align-self:stretch;min-height:46px;font-size:15px}
 .onb-skip,.onb-back{align-self:center;color:rgba(255,255,255,.65)!important;font-size:13px}
 .onb-back{align-self:flex-start;padding:0}
+.ffdock .fftog[aria-pressed=false]{opacity:.42}
+.ffdock .fftog[aria-pressed=false] svg{stroke-dasharray:3 2.5}
+.ffgear .ffdot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px rgba(30,18,46,.8)}

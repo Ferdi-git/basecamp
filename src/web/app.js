@@ -89,6 +89,8 @@ try {
 } catch (e) {}
 /* cleared camps fold into one row in the route (his rule) */
 SC.foldDone = true;
+/* the route shows the camp you are on and the next one; "See full route" shows the rest (his rule) */
+SC.shortRoute = true;
 SC.extraCard = frCard;
 SC.extraBack = frBack;
 SC.backKey = frBackKey;

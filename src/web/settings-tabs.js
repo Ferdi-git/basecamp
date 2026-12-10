@@ -1,6 +1,6 @@
 /* ---------- Settings in the web app: three tabs (four on the classic page) instead of five ----------
    Look: layout, themes, weather.  Mountains: your routes, and the rule for obstacles.
-   Friends: only on the classic page (full screen has its own Friends window).
+   Friends: in Account (your code, adding, requests, your friends); the dock's Friends button only shows or hides them.
    Account: sign-in, the app (version, refresh), your data (backup, restore, start over) and help.
    Built from the tabs' own parts and handlers; the old ids (data) still open the tab that now holds them. */
 (() => {
@@ -51,13 +51,12 @@
         MODAL.msg = '';
         const a = acc.render().body;
         MODAL.msg = m;
-        return { body: a + sec('App', gen.parts.app()) + sec('Your data', data.render().body) + sec('Help', gen.parts.help().replace('<span>Help</span>', '')), foot: '' };
+        return { body: a + (fr ? sec('Friends', fr.render().body) : '') + sec('App', gen.parts.app()) + sec('Your data', data.render().body) + sec('Help', gen.parts.help().replace('<span>Help</span>', '')), foot: '' };
       },
     },
-    many(acc, data, gen)
+    many(...[acc, data, gen, fr].filter(Boolean))
   );
   SETTINGS_TABS.length = 0;
   SETTINGS_TABS.push(look, mountains);
-  if (fr && !UI.ff) SETTINGS_TABS.push(fr);
-  SETTINGS_TABS.push(account, { id: 'data', goto: 'account' });
+  SETTINGS_TABS.push(account, { id: 'data', goto: 'account' }, { id: 'friends', goto: 'account' });
 })();

@@ -225,7 +225,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!!profile && /^[A-Z0-9]{6}$/.test(profile.code) && Array.isArray(profile.summary.skills), 'profile published with a friend code');
   check(!!profile && !JSON.stringify(profile.summary).includes('"camps"') && !JSON.stringify(profile.summary).includes('steps'), 'profile holds no camps or steps');
   await p.click('#gear');
-  await p.click('#sheet [data-tab=friends]');
+  await p.click('#sheet [data-tab=account]');
   check((await p.textContent('#sheet')).includes('Asking to be your friend'), 'incoming request listed');
   await p.fill('#sheet [data-frcode]', 'luka22');
   await p.click('#sheet [data-fradd] button');
@@ -256,7 +256,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForTimeout(400);
   check(!(await p.evaluate(() => document.body.classList.contains('visiting'))) && !!(await p.$('#marks [data-k^="camp:"]')), 'back on your own mountain');
   await p.click('#gear');
-  await p.click('#sheet [data-tab=friends]');
+  await p.click('#sheet [data-tab=account]');
   await p.click('#sheet [data-frc]');
   await p.click('#sheet [data-x]');
   await p.click('#ctl [data-v=whole]');
@@ -361,6 +361,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!(await f.isVisible('#ffsheet')) && (await f.textContent('.ffcap')).includes(other[1]), 'picking one shows its mountain');
   await f.click('[data-ffd=route]');
   await f.waitForTimeout(300);
+  check((await f.$$('#ffsheet #route .camp')).length <= 2 && /See full route/.test(await f.textContent('#ffsheet #route .more')), 'the route shows the camp you are on and the next one, then See full route');
   await f.click('#ffsheet #route [data-open]');
   await f.waitForTimeout(400);
   check(await f.isVisible('#ffsheet #card') && !(await f.$('#ffsheet #card .addstep')) && (await f.isVisible('#ffsheet .ffback')), 'a camp opens its card, with no mini steps and a way back');
@@ -397,12 +398,22 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!(await f.isVisible('.ffdock')) && !(await f.$('#marks [data-k^="camp:"]')), 'Esc hides the controls again');
   await f.mouse.click(195, 230);
   await f.waitForTimeout(300);
-  await f.click('[data-ffd=friends]');
-  await f.waitForTimeout(700);
-  check(await f.isVisible('#ffsheet #frwin') && /[A-Z0-9]{6}/.test(await f.textContent('#frwin .frcode')) && !!(await f.$('#frwin [data-frvisit=f1]')) && !!(await f.$('#frwin [data-fradd]')), 'Friends opens its own window: code, add, friends with Visit');
-  await f.click('#frwin [data-frvisit=f1]');
+  {
+    const n0 = (await f.$$('#r2 .frmt, #r2 .frq')).length;
+    await f.click('[data-ffd=friends]');
+    await f.waitForTimeout(500);
+    const hid = (await f.getAttribute('[data-ffd=friends]', 'aria-pressed')) === 'false' && !(await f.$('#ffsheet:not([hidden])')) && (await f.$$('#r2 .frmt, #r2 .frq')).length === 0;
+    await f.click('[data-ffd=friends]');
+    await f.waitForTimeout(500);
+    check(n0 > 0 && hid && (await f.$$('#r2 .frmt, #r2 .frq')).length === n0, "the Friends button hides and shows friends' mountains, no window");
+  }
+  await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
+  await f.click('#sheet [data-tab=account]');
+  await f.waitForTimeout(300);
+  check(/[A-Z0-9]{6}/.test(await f.textContent('#sheet .frcode')) && !!(await f.$('#sheet [data-frvisit=f1]')) && !!(await f.$('#sheet [data-fradd]')), 'Settings > Account holds the friend code, adding and your friends');
+  await f.click('#sheet [data-frvisit=f1]');
   await f.waitForTimeout(600);
-  check(await f.evaluate(() => document.body.classList.contains('visiting')) && (await f.isHidden('#ffsheet')), 'Visit in the Friends window goes to their mountain');
+  check(await f.evaluate(() => document.body.classList.contains('visiting')) && (await f.isHidden('#modal')), 'Visit from Settings goes to their mountain');
   await f.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
   await f.waitForTimeout(400);
   check(!(await f.evaluate(() => document.body.classList.contains('visiting'))), 'Mountain brings you home');

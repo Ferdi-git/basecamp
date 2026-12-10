@@ -63,9 +63,15 @@ function renderRoute() {
   /* the milestone that closes the current stage stays in view, even while it is locked */
   const cm = ni < 0 ? -1 : s.camps.findIndex((c, i) => i >= ni && c.ms),
     shownNow = i => op.has(i) || i === cm;
-  const vis = s.camps
-    .map((c, i) => i)
-    .filter(i => (inFold(i) ? UI.before : UI.ahead || isDone(s.id, s.camps[i].id) || shownNow(i)));
+  /* SC.shortRoute (web app, his rule): only the camp you're on and the next one; "See full route" shows the rest */
+  const todo = s.camps.map((c, i) => i).filter(i => !isDone(s.id, s.camps[i].id)),
+    cur = todo.find(i => op.has(i)) ?? todo[0],
+    short = !!SC.shortRoute && !UI.ahead;
+  const vis = short
+    ? [cur, todo.find(i => i !== cur)].filter(i => i != null)
+    : s.camps
+        .map((c, i) => i)
+        .filter(i => (inFold(i) ? UI.before : UI.ahead || isDone(s.id, s.camps[i].id) || shownNow(i)));
   const hid = UI.ahead ? 0 : s.camps.filter((c, i) => !inFold(i) && !isDone(s.id, c.id) && !shownNow(i)).length;
   const headed = new Set();
   const preRow = fold
@@ -78,7 +84,8 @@ function renderRoute() {
     : '';
   r.innerHTML =
     `<div class="rhead"><div><h2>${esc(s.name)} route</h2><p class="goal">Summit: ${esc(s.summit)}</p></div><span class="ck">${doneCount(s.id)} of ${s.camps.length} camps · ${fmt(m.got)} of ${fmt(m.tot)} m</span></div>` +
-    preRow +
+    (short ? '' : preRow) +
+    (short && !vis.length ? `<p class="empty">Every camp is cleared: you reached the summit.</p>` : '') +
     vis
       .map(i => {
         const c = s.camps[i],
@@ -97,7 +104,9 @@ function renderRoute() {
         );
       })
       .join('') +
-    (hid || UI.ahead
-      ? `<button class="ghost more" data-a="ahead">${UI.ahead ? 'Hide the camps ahead' : `Show the ${hid} camps ahead`}</button>`
-      : '');
+    (SC.shortRoute
+      ? `<button class="ghost more" data-a="ahead">${UI.ahead ? 'Show less' : 'See full route'}</button>`
+      : hid || UI.ahead
+        ? `<button class="ghost more" data-a="ahead">${UI.ahead ? 'Hide the camps ahead' : `Show the ${hid} camps ahead`}</button>`
+        : '');
 }
