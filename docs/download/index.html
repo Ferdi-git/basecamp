@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2bUagVihCJ8916jmpAb0axDGulo1AsaAEPoCsUJaZo8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'  https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+URehR5U/NX6N+yWF9KlAnQ15QINR3n0aT1T1RvNP+w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'  https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Get Basecamp</title>
 <meta name="description" content="Basecamp: every skill you practise moves you up one shared mountain. Get it for Android, Windows, Linux or your browser.">
@@ -62,6 +62,8 @@ code{font:500 13px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.1);
 .feat span{color:var(--mut);font-size:14.5px}
 footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-area-inset-bottom));color:rgba(255,255,255,.5);font-size:13px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;border-top:1px solid rgba(255,255,255,.1)}
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:34px}.shots{height:330px;margin:0 auto;width:330px}.shots .p1{width:160px;right:150px}.shots .p2{width:160px;right:10px}.cta{margin-bottom:24px}.moon{display:none}.sky svg.ranges{height:30%}}
+.card .alt{display:block;margin-top:8px;text-align:center;font-size:12.5px;color:inherit;opacity:.65}
+.how code{user-select:all;word-break:break-all}
 </style>
 </head>
 <body>
@@ -112,9 +114,10 @@ footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-are
       <span class="tag">For this device</span>
       <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m7 9 2.5 2L7 13M12 13h4M9 21h6"/></svg></div>
       <h3>Linux</h3>
-      <p>Runs without installing or admin rights, like on the 42 school computers.</p>
+      <p>No admin rights and no FUSE needed: works on the 42 school computers.</p>
       <div class="meta" data-meta>Looking for the latest build…</div>
-      <a class="btn go" data-dl href="https://github.com/Ferdi-git/basecamp/releases">Download AppImage</a>
+      <a class="btn go" data-dl href="https://github.com/Ferdi-git/basecamp/releases">Download .tar.gz</a>
+      <a class="alt" data-dl2 href="https://github.com/Ferdi-git/basecamp/releases">or the AppImage, where FUSE is installed</a>
     </div>
     <div class="card" data-os="web">
       <span class="tag">For this device</span>
@@ -129,7 +132,7 @@ footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-are
   <div class="how">
     <details data-os="android"><summary>Install on Android</summary><ol><li>Tap <b>Download .apk</b> in Chrome.</li><li>Open the file from your downloads.</li><li>The first time, allow Chrome to install apps, then tap <b>Install</b>.</li><li>Updates install the same way, over the old one. Your climb stays in your account.</li></ol></details>
     <details data-os="windows"><summary>Install on Windows</summary><ol><li>Download <b>Basecamp-Setup.exe</b> and open it.</li><li>If Windows says it doesn't know the publisher: <b>More info</b>, then <b>Run anyway</b>.</li><li>Basecamp opens and gets a desktop and Start menu shortcut.</li></ol></details>
-    <details data-os="linux"><summary>Run on Linux (42)</summary><ol><li>Download <b>Basecamp.AppImage</b>.</li><li>In a terminal: <code>chmod +x ~/Downloads/Basecamp.AppImage && ~/Downloads/Basecamp.AppImage</code></li><li>If it won't start (no FUSE): download <b>Basecamp-linux.tar.gz</b> from <a href="https://github.com/Ferdi-git/basecamp/releases">the releases</a>, extract it and run <code>./basecamp</code> inside.</li></ol></details>
+    <details data-os="linux"><summary>Run on Linux (42)</summary><ol><li>Download <b>Basecamp-linux.tar.gz</b>.</li><li>In a terminal, one line: <code>tar xzf ~/Downloads/Basecamp-linux.tar.gz -C ~ && ~/Basecamp/install.sh && ~/Basecamp/basecamp.sh</code></li><li>Basecamp opens, and is now in your app menu. Next time, open it from the menu or run <code>~/Basecamp/basecamp.sh</code>.</li><li>To update: download the new file and run the same line again.</li></ol></details>
     <details data-os="web"><summary>Add to your iPhone home screen</summary><ol><li>Open <a href="../">Basecamp</a> in Safari.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>It opens full screen, even offline.</li></ol></details>
   </div>
 
@@ -159,7 +162,7 @@ footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-are
     main.href = '../';
     main.querySelector('span').textContent = 'Open Basecamp';
   }
-  const want = { android: [/^android-(\d+)$/, /\.apk$/i], windows: [/^windows-(\d+)$/, /\.exe$/i], linux: [/^linux-(\d+)$/, /\.AppImage$/i] };
+  const want = { android: [/^android-(\d+)$/, /\.apk$/i], windows: [/^windows-(\d+)$/, /\.exe$/i], linux: [/^linux-(\d+)$/, /\.tar\.gz$/i] };
   const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB';
   const day = s => new Date(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   fetch('https://api.github.com/repos/Ferdi-git/basecamp/releases?per_page=30', { headers: { Accept: 'application/vnd.github+json' } })
@@ -178,6 +181,9 @@ footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-are
         c.querySelector('[data-dl]').href = url;
         c.querySelector('[data-meta]').textContent = `Build ${tag.exec(rel.tag_name)[1]} · ${mb(f.size)} · ${day(rel.published_at)}`;
         if (os === mine) main.href = url;
+        const alt = c.querySelector('[data-dl2]'),
+          ai = os === 'linux' && rel.assets.find(a => /\.AppImage$/i.test(a.name));
+        if (alt && ai) alt.href = ai.browser_download_url;
       }
     })
     .catch(() => document.querySelectorAll('[data-meta]').forEach(m => m.textContent.startsWith('Looking') && (m.textContent = 'See all downloads on GitHub')));

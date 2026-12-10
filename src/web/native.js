@@ -4,8 +4,8 @@
    whether a newer build was released and offers to download it. */
 const NAT_OS = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? 'android' : window.basecampDesktop ? (window.basecampDesktop.platform === 'linux' ? 'linux' : 'windows') : '';
 const NATIVE = !!NAT_OS;
-/* each app has its own releases on GitHub: android-<build> (.apk), windows-<build> (.exe), linux-<build> (.AppImage) */
-const NAT_REL = { android: [/^android-(\d+)$/, /\.apk$/i], windows: [/^windows-(\d+)$/, /\.exe$/i], linux: [/^linux-(\d+)$/, /\.AppImage$/i] };
+/* each app has its own releases on GitHub: android-<build> (.apk), windows-<build> (.exe), linux-<build> (.tar.gz, or .AppImage when it runs from one) */
+const NAT_REL = { android: [/^android-(\d+)$/, /\.apk$/i], windows: [/^windows-(\d+)$/, /\.exe$/i], linux: [/^linux-(\d+)$/, window.basecampDesktop && window.basecampDesktop.appimage ? /\.AppImage$/i : /\.tar\.gz$/i] };
 const NAT = { build: 0, latest: 0, url: '', checked: 0, busy: false };
 const NAT_REPO = 'Ferdi-git/basecamp';
 async function natCheck(manual) {

@@ -12,3 +12,38 @@ cp ../assets/icon-only.png icon.png
 npm pkg set version="1.${BUILD_NO}.0"
 npx electron-builder ${TARGET:---win} --publish never
 ls -la out
+# Linux without FUSE or admin rights (the 42 computers): our own Basecamp-linux.tar.gz = a Basecamp/ folder with the
+# app, basecamp.sh (starts it) and install.sh (adds Basecamp to the app menu of this user only).
+if [ "${TARGET:-}" = "--linux" ]; then
+  rm -rf out/pack out/Basecamp-linux.tar.gz && mkdir -p out/pack
+  cp -r out/linux-unpacked out/pack/Basecamp
+  cp icon.png out/pack/Basecamp/basecamp.png
+  cat > out/pack/Basecamp/basecamp.sh <<'SH'
+#!/usr/bin/env bash
+# Starts Basecamp from this folder. No FUSE, no admin rights needed.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/basecamp" --no-sandbox "$@"
+SH
+  cat > out/pack/Basecamp/install.sh <<'SH'
+#!/usr/bin/env bash
+# Adds Basecamp to your app menu (only for you, no admin rights). Run it again if you move this folder.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$HOME/.local/share/applications"
+cat > "$HOME/.local/share/applications/basecamp.desktop" <<DESK
+[Desktop Entry]
+Type=Application
+Name=Basecamp
+Comment=Climb one mountain with every skill you learn
+Exec="$DIR/basecamp.sh" %U
+Icon=$DIR/basecamp.png
+Terminal=false
+Categories=Education;
+DESK
+chmod +x "$HOME/.local/share/applications/basecamp.desktop"
+echo "Basecamp is in your app menu. You can also run: $DIR/basecamp.sh"
+SH
+  chmod +x out/pack/Basecamp/basecamp.sh out/pack/Basecamp/install.sh out/pack/Basecamp/basecamp
+  tar -C out/pack -czf out/Basecamp-linux.tar.gz Basecamp
+  rm -rf out/pack
+  ls -la out/Basecamp-linux.tar.gz
+fi

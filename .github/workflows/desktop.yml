@@ -28,7 +28,7 @@ jobs:
             tag: linux
             target: --linux
             files: native/desktop/out/Basecamp.AppImage native/desktop/out/Basecamp-linux.tar.gz
-            notes: "Download Basecamp.AppImage, then run: chmod +x Basecamp.AppImage && ./Basecamp.AppImage (no install, no admin rights). If it won't start, use Basecamp-linux.tar.gz: extract it and run ./basecamp."
+            notes: "No FUSE needed (42 computers): download Basecamp-linux.tar.gz, then in a terminal: tar xzf ~/Downloads/Basecamp-linux.tar.gz -C ~ && ~/Basecamp/install.sh && ~/Basecamp/basecamp.sh (no admin rights). Basecamp.AppImage also works where FUSE is installed."
     runs-on: ${{ matrix.os }}
     defaults:
       run:
