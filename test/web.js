@@ -295,7 +295,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
 
   /* 7. phone */
   const ph = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-  await ph.addInitScript("localStorage.getItem('basecamp:layout') || localStorage.setItem('basecamp:layout','classic')");
+  await ph.addInitScript("window.__BC_TEST=1;localStorage.getItem('basecamp:layout') || localStorage.setItem('basecamp:layout','classic')");
   await ph.route(SB + '/**', fake);
   await ph.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
   const q = await ph.newPage();
@@ -432,9 +432,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check((await f.evaluate(() => !window.__mark)) && (await f.evaluate(() => document.body.classList.contains('ff'))), 'Settings > Account > Refresh reloads the page');
   await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
   await f.click('#sheet [data-tab=general]');
-  await Promise.all([f.waitForNavigation(), f.click('#sheet [data-layout=classic]')]);
-  await f.waitForTimeout(1200);
-  check(!(await f.evaluate(() => document.body.classList.contains('ff'))) && (await f.isVisible('.tabbar')), 'Settings can switch back to the classic page');
+  check(!(await f.$('#sheet [data-layout]')), 'no Classic layout choice: full screen is the only layout');
 
   console.log('ERRORS:', errs.join('\n') || 'none');
   await b.close();

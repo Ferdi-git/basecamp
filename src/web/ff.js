@@ -5,11 +5,13 @@
    round button at the top right. They fade
    again after a few quiet seconds. Panels open as one glass sheet from the bottom; the skills list, the camp card,
    the route and "I just did…" are the page's own elements moved into it, so they keep all their behaviour.
-   Settings > General > Layout can switch this device back to the classic page (stored in localStorage). */
+   It is the web app's only layout (the classic page was removed from Settings on 2026-12-10). */
 const FF = {
+  /* always on: the classic page is no longer offered in the web app (his choice, 2026-12-10) */
+  /* (the browser tests can still ask for the classic page, to keep checking the shared panels) */
   on: (() => {
     try {
-      return localStorage.getItem('basecamp:layout') !== 'classic';
+      return !(window.__BC_TEST && localStorage.getItem('basecamp:layout') === 'classic');
     } catch (e) {
       return true;
     }

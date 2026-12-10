@@ -82,6 +82,11 @@ $('sheet').addEventListener('submit', e => {
 SC.extraMarks = (C, g, ms, off) => msMarks(C, g, ms, off) + frMarks(C, g, ms, off);
 /* no mini steps inside camps in the web app (his rule): a camp is cleared as a whole */
 SC.noSteps = true;
+/* full screen is the only layout: no Classic choice in Settings */
+SC.oneLayout = true;
+try {
+  if (!window.__BC_TEST) localStorage.removeItem('basecamp:layout');
+} catch (e) {}
 /* cleared camps fold into one row in the route (his rule) */
 SC.foldDone = true;
 SC.extraCard = frCard;

@@ -4,7 +4,7 @@ SETTINGS_TABS.push({
   label: 'General',
   /* the parts, also used one by one by the web app's settings (web/settings-tabs.js) */
   parts: {
-    layout: () => (IS_WEB ? `<div class="field"><span>Layout on this device</span><div class="row"><div class="seg"><button data-layout="ff" aria-pressed="${!!UI.ff}">Full screen</button><button data-layout="classic" aria-pressed="${!UI.ff}">Classic</button></div></div><small>Full screen: only the mountain, tap it for the controls. Classic: the page with the skills column.</small></div>` : ''),
+    layout: () => (IS_WEB && !SC.oneLayout ? `<div class="field"><span>Layout on this device</span><div class="row"><div class="seg"><button data-layout="ff" aria-pressed="${!!UI.ff}">Full screen</button><button data-layout="classic" aria-pressed="${!UI.ff}">Classic</button></div></div><small>Full screen: only the mountain, tap it for the controls. Classic: the page with the skills column.</small></div>` : ''),
     app: () => (IS_WEB ? `${SC.genExtra ? SC.genExtra() : ''}
     <div class="field"><span>Refresh the page</span><div class="row"><button class="ghost" data-reload>Refresh</button></div><small>Saves your changes, then reloads Basecamp with the latest version of the site.</small></div>` : ''),
     rules: () => `<div class="field"><span>Days before a neglected skill blocks you</span><div class="row"><div class="seg"><button data-idle="-1" aria-label="Fewer days">&minus;</button><button disabled aria-live="polite">${LIMIT()} days</button><button data-idle="1" aria-label="More days">+</button></div></div><small>An obstacle blocks the way only if its skill went this many days without a session or a new camp. Default 7.</small></div>`,

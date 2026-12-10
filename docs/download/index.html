@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+URehR5U/NX6N+yWF9KlAnQ15QINR3n0aT1T1RvNP+w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'  https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-f/iMoMMt89M39HepsmpadqAWAPhaUTgzOcfmXP4YE+0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'  https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Get Basecamp</title>
 <meta name="description" content="Basecamp: every skill you practise moves you up one shared mountain. Get it for Android, Windows, Linux or your browser.">
@@ -114,10 +114,10 @@ footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-are
       <span class="tag">For this device</span>
       <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m7 9 2.5 2L7 13M12 13h4M9 21h6"/></svg></div>
       <h3>Linux</h3>
-      <p>No admin rights and no FUSE needed: works on the 42 school computers.</p>
-      <div class="meta" data-meta>Looking for the latest build…</div>
-      <a class="btn go" data-dl href="https://github.com/Ferdi-git/basecamp/releases">Download .tar.gz</a>
-      <a class="alt" data-dl2 href="https://github.com/Ferdi-git/basecamp/releases">or the AppImage, where FUSE is installed</a>
+      <p>Basecamp Lite: under 50 KB, opens in its own window with the Chrome already installed. Made for the 42 computers: no admin rights, no FUSE.</p>
+      <div class="meta">Lite · 2 KB to download · always the newest version</div>
+      <a class="btn go" href="basecamp-lite.sh" download>Download Lite</a>
+      <a class="alt" data-dl href="https://github.com/Ferdi-git/basecamp/releases">or the full app without Chrome (<span data-meta>.tar.gz</span>)</a>
     </div>
     <div class="card" data-os="web">
       <span class="tag">For this device</span>
@@ -132,7 +132,7 @@ footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-are
   <div class="how">
     <details data-os="android"><summary>Install on Android</summary><ol><li>Tap <b>Download .apk</b> in Chrome.</li><li>Open the file from your downloads.</li><li>The first time, allow Chrome to install apps, then tap <b>Install</b>.</li><li>Updates install the same way, over the old one. Your climb stays in your account.</li></ol></details>
     <details data-os="windows"><summary>Install on Windows</summary><ol><li>Download <b>Basecamp-Setup.exe</b> and open it.</li><li>If Windows says it doesn't know the publisher: <b>More info</b>, then <b>Run anyway</b>.</li><li>Basecamp opens and gets a desktop and Start menu shortcut.</li></ol></details>
-    <details data-os="linux"><summary>Run on Linux (42)</summary><ol><li>Download <b>Basecamp-linux.tar.gz</b>.</li><li>In a terminal, one line: <code>tar xzf ~/Downloads/Basecamp-linux.tar.gz -C ~ && ~/Basecamp/install.sh && ~/Basecamp/basecamp.sh</code></li><li>Basecamp opens, and is now in your app menu. Next time, open it from the menu or run <code>~/Basecamp/basecamp.sh</code>.</li><li>To update: download the new file and run the same line again.</li></ol></details>
+    <details data-os="linux"><summary>Run on Linux (42)</summary><ol><li>Download <b>basecamp-lite.sh</b>.</li><li>In a terminal: <code>bash ~/Downloads/basecamp-lite.sh</code></li><li>Basecamp opens in its own window and is now in your app menu. It updates by itself, and works offline once opened online.</li><li>To remove it: <code>bash ~/Downloads/basecamp-lite.sh --remove</code></li><li>No Chrome or Chromium? Take the full app instead (about 120 MB): extract it with <code>tar xzf ~/Downloads/Basecamp-linux.tar.gz -C ~ &amp;&amp; ~/Basecamp/install.sh</code></li></ol></details>
     <details data-os="web"><summary>Add to your iPhone home screen</summary><ol><li>Open <a href="../">Basecamp</a> in Safari.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>It opens full screen, even offline.</li></ol></details>
   </div>
 
@@ -180,7 +180,7 @@ footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-are
         const url = f.browser_download_url;
         c.querySelector('[data-dl]').href = url;
         c.querySelector('[data-meta]').textContent = `Build ${tag.exec(rel.tag_name)[1]} · ${mb(f.size)} · ${day(rel.published_at)}`;
-        if (os === mine) main.href = url;
+        if (os === mine) main.href = os === 'linux' ? 'basecamp-lite.sh' : url;
         const alt = c.querySelector('[data-dl2]'),
           ai = os === 'linux' && rel.assets.find(a => /\.AppImage$/i.test(a.name));
         if (alt && ai) alt.href = ai.browser_download_url;
