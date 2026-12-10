@@ -37,6 +37,8 @@ function revealCard() {
 }
 function selectSkill(id) {
   if (id !== 'all' && !sk(id)) return;
+  UI.one = id === 'all' && SK.length === 1;
+  if (UI.one) id = SK[0].id;
   const hadPreview = SC.preview >= 0;
   UI.sel = id;
   UI.focus = null;

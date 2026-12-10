@@ -94,7 +94,7 @@ function renderCard() {
             return `<li class="${dn ? 'd' : ''}"><span class="stp" aria-hidden="true">${dn ? '&#10003;' : ''}</span><span>${esc(x.n)}</span></li>`;
           })
           .join('')}</ol>`;
-      } else if (!d) {
+      } else if (!d && !SC.noSteps) {
         if (stp && stp.length) {
           const n = stp.filter(x => x.d).length;
           h += `<p class="ck" style="margin-top:10px">Steps, ${n} of ${stp.length} done</p><div class="prog" style="--sc:${s.col}"><i style="width:${((n / stp.length) * 100).toFixed(0)}%"></i></div><ol class="steps" style="--sc:${s.col}">${stp.map((x, j) => `<li class="${x.d ? 'd' : ''}"><button class="stp" data-j="${j}" aria-pressed="${!!x.d}" aria-label="Step ${j + 1}: ${esc(x.t)}">${x.d ? '&#10003;' : j + 1}</button><span>${esc(x.t)}</span><button class="sdel" data-del="${j}" aria-label="Remove step ${j + 1}" title="Remove">&times;</button></li>`).join('')}</ol>`;
@@ -112,14 +112,14 @@ function renderCard() {
           : lk.length
             ? `<button class="go" disabled title="Unlocks once every camp of this stage is done">Clear camp</button>`
             : `<button class="go" data-a="clear">Clear camp</button>`) +
-        (d || cp.gate || G.state === 'off'
+        (d || cp.gate || G.state === 'off' || SC.noSteps
           ? ''
           : `<button class="ghost" data-a="${stp && stp.length ? 'ask' : 'break'}" ${busy ? 'disabled' : ''}>${stp && stp.length ? 'Ask the guide' : 'Break into steps'}</button>`) +
         back +
         `</div>`;
       if (!d && !lk.length) {
         const ln = [];
-        if (!cp.gate && stp && stp.length && G.state !== 'off')
+        if (!cp.gate && !SC.noSteps && stp && stp.length && G.state !== 'off')
           ln.push(
             `<button class="link" data-a="break" ${busy ? 'disabled' : ''}>Make new steps with the guide</button>`
           );

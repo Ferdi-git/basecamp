@@ -80,6 +80,10 @@ $('sheet').addEventListener('submit', e => {
 }
 /* friends: their climbers on the mountain, your summary kept up to date */
 SC.extraMarks = (C, g, ms, off) => msMarks(C, g, ms, off) + frMarks(C, g, ms, off);
+/* no mini steps inside camps in the web app (his rule): a camp is cleared as a whole */
+SC.noSteps = true;
+/* cleared camps fold into one row in the route (his rule) */
+SC.foldDone = true;
 SC.extraCard = frCard;
 SC.extraBack = frBack;
 SC.backKey = frBackKey;

@@ -45,15 +45,21 @@ function renderRoute() {
   const ni = nextIdx(s.id),
     op = new Set(openIdx(s.id)),
     m = skillMetres(s.id);
+  /* camps already cleared fold into one row at the top (his rule: done camps hidden or foldable) */
+  /* SC.foldDone (web app): every cleared camp; otherwise the camps cleared before Basecamp at the start, from 3 */
   const pre = [];
-  for (const c of s.camps) {
-    const d = p.done[ckey(s.id, c.id)];
-    if (d && !d.t) pre.push(c);
-    else break;
-  }
-  const fold = pre.length >= 3,
-    preM = pre.reduce((a, c) => a + metres(c), 0);
-  const inFold = i => fold && i < pre.length;
+  if (SC.foldDone) pre.push(...s.camps.filter(c => isDone(s.id, c.id)));
+  else
+    for (const c of s.camps) {
+      const d = p.done[ckey(s.id, c.id)];
+      if (d && !d.t) pre.push(c);
+      else break;
+    }
+  const fold = SC.foldDone ? pre.length > 0 : pre.length >= 3,
+    preM = pre.reduce((a, c) => a + metres(c), 0),
+    allBefore = pre.every(c => !p.done[ckey(s.id, c.id)].t),
+    inPre = new Set(pre.map(c => c.id));
+  const inFold = i => fold && inPre.has(s.camps[i].id);
   /* the milestone that closes the current stage stays in view, even while it is locked */
   const cm = ni < 0 ? -1 : s.camps.findIndex((c, i) => i >= ni && c.ms),
     shownNow = i => op.has(i) || i === cm;
@@ -63,9 +69,9 @@ function renderRoute() {
   const hid = UI.ahead ? 0 : s.camps.filter((c, i) => !inFold(i) && !isDone(s.id, c.id) && !shownNow(i)).length;
   const headed = new Set();
   const preRow = fold
-    ? `<div class="camp pre" style="--c:${s.col}"><span class="pchk" aria-hidden="true">&#10003;</span><button class="open" data-a="pre" aria-expanded="${!!UI.before}"><span class="nm"><span class="n">Done before Basecamp</span></span><span class="d">${plural(pre.length, 'camp')}: ${esc(
+    ? `<div class="camp pre" style="--c:${s.col}"><span class="pchk" aria-hidden="true">&#10003;</span><button class="open" data-a="pre" aria-expanded="${!!UI.before}"><span class="nm"><span class="n">${allBefore ? 'Done before Basecamp' : 'Done'}</span></span><span class="d">${plural(pre.length, 'camp')}: ${esc(
         pre
-          .slice(0, 3)
+          .slice(SC.foldDone ? -3 : 0, SC.foldDone ? undefined : 3)
           .map(c => c.n)
           .join(', ')
       )}${pre.length > 3 ? '…' : ''} · ${UI.before ? 'Hide them' : 'Show them'}</span></button><div class="m">${fmt(preM)} m</div></div>`
@@ -79,7 +85,7 @@ function renderRoute() {
           d = p.done[ckey(s.id, c.id)],
           st = stageOf(s, i);
         const head =
-          !inFold(i) && !headed.has(st.n)
+          (SC.foldDone || !inFold(i)) && !headed.has(st.n)
             ? (headed.add(st.n),
               `<div class="stghd">${/^Milestone \d+$/.test(st.name) ? esc(st.name) : `Stage ${st.n}${st.name ? ' · ' + esc(st.name) : ''}`}</div>`)
             : '';

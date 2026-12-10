@@ -27,6 +27,7 @@ await p.click('#card [data-a=clear]');await p.waitForTimeout(700);
 console.log('6 moment:',(await p.textContent('#moment')).slice(0,150),'| ms1 done:',await p.evaluate(()=>!!window.__bc.P().done['42~ms1']));
 await p.screenshot({path:require('path').join(__dirname,'..')+'/test/shots/m/ms1-moment.png'});
 await p.click('#moment [data-m=close]');await p.waitForTimeout(300);
+if(!(await p.$('#route .chk[data-c=printf]')))await p.click('#route [data-a=pre]');await p.waitForTimeout(300);
 await p.click('#route .chk[data-c=printf]');await p.waitForTimeout(500);
 console.log('7 undo printf toast:',await toastTxt(),'| ms1 done:',await p.evaluate(()=>!!window.__bc.P().done['42~ms1']),'| log has ms1:',await p.evaluate(()=>window.__bc.P().log.some(e=>e.c==='ms1')));
 console.log('8 route:',await rows());

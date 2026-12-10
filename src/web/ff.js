@@ -161,10 +161,11 @@ function ffSheet(k) {
 }
 function ffHead() {
   const k = FF.sheet,
+    /* one route view (his rule: no "Next camps" tab); a camp's card has a way back to it */
     tabs =
-      k === 'next' || k === 'route'
-        ? `<div class="fftabs" role="tablist"><button role="tab" data-ffsheet="next" aria-selected="${k === 'next'}">Next camps</button><button role="tab" data-ffsheet="route" aria-selected="${k === 'route'}">Full route</button></div>`
-        : `<h2>${esc(FF_TITLES[k] || '')}</h2>`;
+      k === 'next'
+        ? `<button class="ffback" data-ffsheet="route" aria-label="Back to the route">&lsaquo; Route</button>`
+        : `<h2>${esc(k === 'route' ? (vSkill() ? vSkill().name + ' route' : 'Route') : FF_TITLES[k] || '')}</h2>`;
   $('ffhead').innerHTML = `<span class="ffgrab" aria-hidden="true"></span>${tabs}<button class="ffx" data-ffclose aria-label="Close">&times;</button>`;
 }
 
@@ -315,6 +316,8 @@ if (FF.on) {
   });
   ffIdle();
   document.addEventListener('click', e => {
+    /* a camp opened from the route shows its card */
+    if (FF.sheet === 'route' && e.target.closest('[data-open]')) setTimeout(() => ffSheet('next'));
     const s = e.target.closest('[data-ffsheet]');
     if (s) {
       const k = s.dataset.ffsheet;
@@ -329,7 +332,7 @@ if (FF.on) {
         if (UI.sel !== 'all') selectSkill('all');
         ffSheet('');
         ffCam();
-      } else if (v === 'route') ffSheet(FF.sheet === 'next' || FF.sheet === 'route' ? '' : 'next');
+      } else if (v === 'route') ffSheet(FF.sheet === 'next' || FF.sheet === 'route' ? '' : 'route');
       else if (v === 'did') ffSheet(FF.sheet === 'did' ? '' : 'did');
       else if (v === 'friends') ffSheet(FF.sheet === 'friends' ? '' : 'friends');
       else if (v === 'gear') openModal('settings');

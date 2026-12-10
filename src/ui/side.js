@@ -11,7 +11,7 @@ function renderSide() {
       const m = skillMetres(s.id);
       return { got: t.got + m.got, tot: t.tot + m.tot };
     }, { got: 0, tot: 0 });
-  let h = `<button class="sk" data-s="all" aria-pressed="${all}" title="${nd} of ${nt} camps">${tile(null)}<b>Basecamp<em>${pc(tm)}%</em></b><small>All skills</small></button>`;
+  let h = SK.length === 1 ? '' : `<button class="sk" data-s="all" aria-pressed="${all}" title="${nd} of ${nt} camps">${tile(null)}<b>Basecamp<em>${pc(tm)}%</em></b><small>All skills</small></button>`;
   for (const s of SK) {
     const nx = nextCamp(s.id),
       n = doneCount(s.id),

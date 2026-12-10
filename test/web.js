@@ -334,7 +334,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!(await f.$('#marks [data-k^="camp:"]')), 'no camps at rest');
   await f.mouse.click(195, 230);
   await f.waitForTimeout(400);
-  check(await f.isVisible('.ffdock') && (await f.textContent('.ffcap')).includes('Basecamp') && !!(await f.$('#marks [data-k^="camp:"]')), 'a tap shows the glass controls and the camps');
+  check(await f.isVisible('.ffdock') && (await f.evaluate(() => { const sk = window.__bc.SK(), t = document.querySelector('.ffcap').textContent; return sk.length === 1 ? t.includes(sk[0].name) && window.__bc.UI.sel === sk[0].id : t.includes('Basecamp'); })) && !!(await f.$('#marks [data-k^="camp:"]')), 'a tap shows the glass controls and the camps (one skill: its own mountain is the main one)');
   check((await f.$$('#marks .ffz line')).length >= 3 && !(await f.$('#marks .ffz .ffzl')), 'zoomed out, the zones show as lines only');
   await f.evaluate(() => { const b = window.__bc; b.cam.k *= 2.2; b.renderAll(); });
   await f.waitForTimeout(200);
@@ -350,10 +350,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(!(await f.isVisible('#ffsheet')) && JSON.stringify(db.roadmap).includes('Read the ft_printf man page'), 'adding it closes the sheet and saves the camp');
   await f.click('[data-ffd=route]');
   await f.waitForTimeout(300);
-  check(await f.isVisible('#ffsheet #card') && !(await f.isVisible('#ffsheet #route')), 'Route opens the next camps');
-  await f.click('[data-ffsheet=route]');
-  await f.waitForTimeout(300);
-  check(await f.isVisible('#ffsheet #route') && !(await f.isVisible('#ffsheet #card')), 'Full route tab');
+  check(await f.isVisible('#ffsheet #route') && !(await f.isVisible('#ffsheet #card')) && !(await f.$('#ffsheet [role=tab]')), 'Route opens the full route, no Next camps tab');
   await f.click('[data-ffclose]');
   await f.click('.ffcap');
   await f.waitForTimeout(300);
@@ -362,6 +359,15 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.click(`#ffsheet #side .sk[data-s="${other[0]}"]`);
   await f.waitForTimeout(400);
   check(!(await f.isVisible('#ffsheet')) && (await f.textContent('.ffcap')).includes(other[1]), 'picking one shows its mountain');
+  await f.click('[data-ffd=route]');
+  await f.waitForTimeout(300);
+  await f.click('#ffsheet #route [data-open]');
+  await f.waitForTimeout(400);
+  check(await f.isVisible('#ffsheet #card') && !(await f.$('#ffsheet #card .addstep')) && (await f.isVisible('#ffsheet .ffback')), 'a camp opens its card, with no mini steps and a way back');
+  await f.click('#ffsheet .ffback');
+  await f.waitForTimeout(300);
+  check(await f.isVisible('#ffsheet #route'), 'back to the route');
+  await f.click('[data-ffclose]');
   await f.click('[data-ffd=mtn]');
   await f.waitForTimeout(400);
   check((await f.textContent('.ffcap')).includes('Basecamp'), 'Mountain goes back to the global mountain');

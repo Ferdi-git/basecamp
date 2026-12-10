@@ -75,13 +75,22 @@ function saveUIPrefs() {
   try {
     localStorage.setItem(
       'basecamp:ui',
-      JSON.stringify({ cardMin: UI.cardMin, chatMin: UI.chatMin, sel: UI.sel, noFx: UI.noFx })
+      JSON.stringify({ cardMin: UI.cardMin, chatMin: UI.chatMin, sel: UI.one ? 'all' : UI.sel, noFx: UI.noFx })
     );
   } catch (e) {}
 }
 
 function renderAll() {
   if (UI.sel !== 'all' && !sk(UI.sel)) UI.sel = 'all';
+  /* with one skill, its own mountain is the main one (his rule) */
+  if (UI.sel === 'all' && SK.length === 1) {
+    UI.sel = SK[0].id;
+    UI.one = true;
+  } else if (UI.one && SK.length > 1) {
+    /* a second skill arrived: back to the shared mountain */
+    UI.sel = 'all';
+    UI.one = false;
+  }
   document.documentElement.dataset.mood = UI.sel === 'all' ? S().home : sk(UI.sel).theme;
   $('app').classList.toggle('chatmin', UI.chatMin);
   $('chat').classList.toggle('min', UI.chatMin);
