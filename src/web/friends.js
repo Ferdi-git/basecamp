@@ -130,7 +130,8 @@ function frMarks(C, g, ms, off) {
   if (SC.lite || frHid() || (frFar() && !frOn())) return o;
   for (const f of frAcc()) {
     const k = frSkillOf(f);
-    if (vSkill() && !k) continue;
+    /* your only skill is your main mountain: friends climb it at their overall share */
+    if (vSkill() && !k && !UI.one) continue;
     one(f, frFrac(f.summary, k) * TOP, false);
   }
   return o;
@@ -144,7 +145,7 @@ function frVisitMarks(C, g, ms, off) {
     if (off(x, y)) return;
     const col = frCol(f.id),
       nm = esc(String(f.name || 'Friend').slice(0, 14));
-    o += `<g class="frm big" data-k="x:fr:${esc(f.id)}" tabindex="0" role="button" aria-label="${nm}"><title>${nm}</title>${!reduced() ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" class="pulse" style="fill:${col}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" class="frl">${frLetter(f.name)}</text><text x="${(x + 15).toFixed(1)}" y="${(y + 4).toFixed(1)}" class="frn">${nm}</text></g>`;
+    o += `<g class="frm big" data-k="x:fr:${esc(f.id)}" tabindex="0" role="button" aria-label="${nm}"><title>${nm}</title>${!reduced() ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" class="pulse" style="fill:${col}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" class="frl">${frLetter(f.name)}</text>${x > (SC.W || 1e4) - 9 * nm.length - 30 ? `<text x="${(x - 15).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="frn">${nm}</text>` : `<text x="${(x + 15).toFixed(1)}" y="${(y + 4).toFixed(1)}" class="frn">${nm}</text>`}</g>`;
   };
   const f = FR.visit && frAcc().find(x => x.id === FR.visit.id);
   if (!f) return o;
@@ -166,7 +167,10 @@ function frVisitInfo(f) {
     nm = esc(f.name || 'Friend'),
     ok = c => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888'),
     all = Math.round(frFrac(s, null) * 100);
-  let h = `<button data-vs="-1" aria-pressed="${si < 0}"><span class="ic" style="background:${frCol(f.id)}">${ICONS.peak}</span><span class="t"><b>Whole climb</b><small>${fmt(+s.alt || 0)} m</small></span><em>${all}%</em><span class="pb"><i style="width:${all}%;background:${frCol(f.id)}"></i></span></button>`;
+  let h =
+    sks.length === 1
+      ? ''
+      : `<button data-vs="-1" aria-pressed="${si < 0}"><span class="ic" style="background:${frCol(f.id)}">${ICONS.peak}</span><span class="t"><b>Whole climb</b><small>${fmt(+s.alt || 0)} m</small></span><em>${all}%</em><span class="pb"><i style="width:${all}%;background:${frCol(f.id)}"></i></span></button>`;
   sks.forEach((k, i) => {
     const p = clamp(+k.p || 0, 0, 100);
     h += `<button data-vs="${i}" aria-pressed="${si === i}">${tile({ col: ok(k.c), icon: String(k.i || '').slice(0, 12), name: String(k.n || '') })}<span class="t"><b>${esc(k.n)}</b><small>${fmt(k.a != null ? +k.a : Math.round((p / 100) * (+k.t || 100)))} of ${fmt(+k.t || 100)} m</small></span><em>${p}%</em><span class="pb"><i style="width:${p}%;background:${ok(k.c)}"></i></span></button>`;
@@ -267,7 +271,9 @@ function frEnter(id) {
   const f = frAcc().find(x => x.id === id);
   if (!f) return;
   const k = frSkillOf(f);
-  FR.visit = { id, si: k ? f.summary.skills.indexOf(k) : -1 };
+  /* one skill: its mountain is their only mountain (same rule as yours) */
+  const sks = f.summary.skills || [];
+  FR.visit = { id, si: sks.length === 1 ? 0 : k ? sks.indexOf(k) : -1 };
   FR.prevSel = UI.sel;
   VIEWX.on = {
     get sum() {

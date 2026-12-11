@@ -417,10 +417,8 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   check(await f.evaluate(() => document.body.classList.contains('visiting')) && (await f.isHidden('#modal')), 'Visit from Settings goes to their mountain');
   {
     const v = await f.evaluate(() => ({ mood: document.documentElement.dataset.mood, out: !!document.querySelector('#marks .frout, svg .frout'), fvc: document.body.style.getPropertyValue('--fvc'), n: document.querySelectorAll('#ffui .ffvinfo [data-vs]').length }));
-    check(v.mood !== mood0 && v.out && !!v.fvc && v.n >= 2, "a visit shows their theme, their mountain outlined in their colour and their skills with %");
-    await f.evaluate(() => document.querySelector('#ffui .ffvinfo [data-vs="0"]').click());
-    await f.waitForTimeout(500);
-    check(await f.evaluate(() => document.querySelector('#ffui .ffvinfo [data-vs="0"]').getAttribute('aria-pressed') === 'true'), 'tapping one of their skills shows that mountain');
+    check(v.mood !== mood0 && v.out && !!v.fvc && v.n === 1, "a visit shows their theme, their mountain outlined in their colour and their skill with %");
+    check(await f.evaluate(() => !document.querySelector('#ffui [data-vs="-1"]') && document.querySelector('#ffui .ffvinfo [data-vs="0"]').getAttribute('aria-pressed') === 'true' && /Blender/.test(document.querySelector('.ffalt').textContent + document.querySelector('.ffvinfo').textContent)), 'a friend with one skill has one mountain: no "Whole climb", their skill is the mountain');
   }
   await f.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
   await f.waitForTimeout(400);
