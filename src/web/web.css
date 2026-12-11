@@ -439,3 +439,15 @@ body.ff:not(.ffon) #ffui .ffvinfo{transform:translateY(-8px)}
   .ffvl{flex-direction:column;overflow:visible;max-height:calc(100dvh - 330px);overflow-y:auto}
   .ffvl button{max-width:none;min-width:0}
 }
+/* a friend's camps while visiting */
+.ffvc{margin:8px 2px 0;font:13px Inter,sans-serif}
+.ffvc summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none;padding:6px 6px;border-radius:12px;background:color-mix(in srgb,#fff 8%,transparent)}
+.ffvc summary::-webkit-details-marker{display:none}.ffvc summary::after{content:'▾';margin-left:auto;opacity:.7}.ffvc[open] summary::after{content:'▴'}
+.ffvc summary span{opacity:.75}
+.ffvc ol{list-style:none;margin:6px 0 0;padding:0 4px;max-height:min(34dvh,300px);overflow-y:auto}
+.ffvc li{position:relative;padding:5px 0 5px 24px}
+.ffvc li::before{content:'';position:absolute;left:4px;top:8px;width:10px;height:10px;border-radius:50%;border:2px solid color-mix(in srgb,#fff 60%,transparent)}
+.ffvc li.ok{opacity:.62}.ffvc li.ok::before{background:var(--fvc);border-color:var(--fvc)}
+.ffvc li.nx{font-weight:700}.ffvc li.nx::before{border-color:var(--fvc);box-shadow:0 0 0 3px color-mix(in srgb,var(--fvc) 30%,transparent)}
+.ffvc li.more{opacity:.55;font-style:italic}.ffvc li.more::before{display:none}
+.ffvnone{margin:8px 4px 0!important;opacity:.6}

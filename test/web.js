@@ -52,7 +52,7 @@ async function fake(route) {
   if (p === '/rest/v1/rpc/add_friend') {
     const c = JSON.parse(r.postData()).friend_code;
     if (c !== 'LUKA22') return json(200, 'not_found');
-    friends = [{ id: 'f1', name: 'Luka', status: 'accepted', dir: 'in', summary: { alt: 3000, sum: 10000, last: Date.now(), skills: [{ n: 'Blender', i: 'orbit', c: '#f5a524', p: 60, a: 1800, t: 3000 }] } }];
+    friends = [{ id: 'f1', name: 'Luka', status: 'accepted', dir: 'in', summary: { alt: 3000, sum: 10000, last: Date.now(), skills: [{ n: 'Blender', i: 'orbit', c: '#f5a524', p: 60, a: 1800, t: 3000, cd: 1, cl: 2, cs: [['Intro', 1], ['Modeling', 0], ['Render', 0]] }] } }];
     return json(200, 'accepted');
   }
   if (p === '/rest/v1/friends' && m === 'DELETE') { friends = []; return route.fulfill({ status: 204 }); }
@@ -224,6 +224,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await p.waitForTimeout(1800);
   check(!!profile && /^[A-Z0-9]{6}$/.test(profile.code) && Array.isArray(profile.summary.skills), 'profile published with a friend code');
   check(!!profile && !JSON.stringify(profile.summary).includes('"camps"') && !JSON.stringify(profile.summary).includes('steps'), 'profile holds no camps or steps');
+  check(!!profile && profile.summary.skills.every(k => Array.isArray(k.cs) && k.cs.every(c => typeof c[0] === 'string' && (c[1] === 0 || c[1] === 1))), 'profile shares camp names and done/left, nothing more');
   await p.click('#gear');
   await p.click('#sheet [data-tab=account]');
   check((await p.textContent('#sheet')).includes('Asking to be your friend'), 'incoming request listed');
@@ -419,6 +420,9 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     const v = await f.evaluate(() => ({ mood: document.documentElement.dataset.mood, out: !!document.querySelector('#marks .frout, svg .frout'), fvc: document.body.style.getPropertyValue('--fvc'), n: document.querySelectorAll('#ffui .ffvinfo [data-vs]').length }));
     check(v.mood !== mood0 && v.out && !!v.fvc && v.n === 1, "a visit shows their theme, their mountain outlined in their colour and their skill with %");
     check(await f.evaluate(() => !document.querySelector('#ffui [data-vs="-1"]') && document.querySelector('#ffui .ffvinfo [data-vs="0"]').getAttribute('aria-pressed') === 'true' && /Blender/.test(document.querySelector('.ffalt').textContent + document.querySelector('.ffvinfo').textContent)), 'a friend with one skill has one mountain: no "Whole climb", their skill is the mountain');
+    await f.evaluate(() => document.querySelector('#ffui .ffvc summary').click());
+    await f.waitForTimeout(200);
+    check(await f.evaluate(() => /1 done · 2 left/.test(document.querySelector('#ffui .ffvc summary').textContent) && document.querySelector('#ffui .ffvc').open && document.querySelector('#ffui .ffvc li.nx').textContent === 'Modeling' && document.querySelectorAll('#ffui .ffvc li.ok').length === 1), "their camps: what they did and what's left, the next one first");
   }
   await f.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
   await f.waitForTimeout(400);

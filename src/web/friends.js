@@ -38,12 +38,40 @@ function frSummary() {
     sum: SUM,
     last: last || null,
     th: S().home,
-    skills: SK.map(s => ({ n: s.name, i: s.icon || '', c: s.col, th: s.theme, p: Math.round((skillAlt(p, s) / skillSum(s)) * 100), a: Math.round(skillAlt(p, s)), t: skillSum(s) })),
+    skills: SK.map(s => {
+      const k = { n: s.name, i: s.icon || '', c: s.col, th: s.theme, p: Math.round((skillAlt(p, s) / skillSum(s)) * 100), a: Math.round(skillAlt(p, s)), t: skillSum(s) };
+      /* your camps, in route order, done or not (unless you turned sharing off in Settings > Account) */
+      if (frShareCamps()) {
+        const cs = s.camps.map(c => [String(c.n || '').slice(0, 32), isDone(s.id, c.id, p) ? 1 : 0]);
+        k.cd = cs.filter(c => c[1]).length;
+        k.cl = cs.length - k.cd;
+        k.cs = cs;
+      }
+      return k;
+    }),
   };
-  /* the database keeps summaries under 4000 bytes: drop the themes first if it gets close */
-  if (JSON.stringify(o).length > 3800) o.skills.forEach(k => delete k.th);
+  return frFit(o);
+}
+/* the database keeps summaries under 4000 bytes: drop the themes, then keep fewer camps around where each one is */
+function frFit(o) {
+  const fits = () => JSON.stringify(o).length <= 3800;
+  if (fits()) return o;
+  o.skills.forEach(k => delete k.th);
+  const all = o.skills.map(k => k.cs || []);
+  for (const [d, l] of [[4, 10], [3, 6], [2, 4], [1, 3], [1, 1], [0, 0]]) {
+    if (fits()) break;
+    o.skills.forEach((k, i) => {
+      if (!k.cs) return;
+      const done = all[i].filter(c => c[1]),
+        left = all[i].filter(c => !c[1]);
+      k.cs = [...done.slice(Math.max(0, done.length - d)), ...left.slice(0, l)];
+    });
+  }
+  if (!fits()) o.skills.forEach(k => delete k.cs);
   return o;
 }
+/* friends see your camps unless you turn it off (his pick, 2026-12-11) */
+const frShareCamps = () => !(Store.get('settings') || {}).frnc;
 /* the theme of the mountain you visit: theirs, or (from an app too old to share it) one picked from their id
    that differs from yours, so a visit never looks like home */
 function frMood(f) {
@@ -175,8 +203,32 @@ function frVisitInfo(f) {
     const p = clamp(+k.p || 0, 0, 100);
     h += `<button data-vs="${i}" aria-pressed="${si === i}">${tile({ col: ok(k.c), icon: String(k.i || '').slice(0, 12), name: String(k.n || '') })}<span class="t"><b>${esc(k.n)}</b><small>${fmt(k.a != null ? +k.a : Math.round((p / 100) * (+k.t || 100)))} of ${fmt(+k.t || 100)} m</small></span><em>${p}%</em><span class="pb"><i style="width:${p}%;background:${ok(k.c)}"></i></span></button>`;
   });
-  return `<div class="ffvinfo gl" role="group" aria-label="${nm}'s skills"><p>${sks.length} skill${sks.length === 1 ? '' : 's'} · ${s.last ? `last climbed ${esc(ago(+s.last))}` : 'no climb yet'}</p><div class="ffvl">${h}</div></div>`;
+  return `<div class="ffvinfo gl" role="group" aria-label="${nm}'s skills"><p>${sks.length} skill${sks.length === 1 ? '' : 's'} · ${s.last ? `last climbed ${esc(ago(+s.last))}` : 'no climb yet'}</p><div class="ffvl">${h}</div>${frVisitCamps(sks[si])}</div>`;
 }
+/* the camps of the skill you look at: what they did and what's left (if they share them) */
+function frVisitCamps(k) {
+  if (!k) return '';
+  if (!Array.isArray(k.cs)) return `<p class="ffvnone">${esc(k.n)}: camps not shared.</p>`;
+  const cs = k.cs.filter(c => Array.isArray(c)),
+    done = cs.filter(c => c[1]),
+    left = cs.filter(c => !c[1]),
+    cd = +k.cd || done.length,
+    cl = +k.cl || left.length,
+    li = (c, cls) => `<li class="${cls}">${esc(String(c[0] || 'Camp'))}</li>`;
+  let o = '';
+  if (cd > done.length) o += `<li class="more">${cd - done.length} more done</li>`;
+  o += done.map(c => li(c, 'ok')).join('');
+  o += left.map((c, i) => li(c, i ? 'todo' : 'todo nx')).join('');
+  if (cl > left.length) o += `<li class="more">${cl - left.length} more to go</li>`;
+  return `<details class="ffvc" ${FR.cOpen ? 'open' : ''}><summary><b>Camps</b><span>${cd} done · ${cl} left</span></summary><ol>${o || '<li class="more">No camps yet</li>'}</ol></details>`;
+}
+document.addEventListener(
+  'toggle',
+  e => {
+    if (e.target.classList && e.target.classList.contains('ffvc')) FR.cOpen = e.target.open;
+  },
+  true
+);
 document.addEventListener('click', e => {
   const b = FR.visit && FF.on && e.target.closest('#ffui [data-vs]');
   if (b) frVisitSkill(+b.dataset.vs);
@@ -340,7 +392,7 @@ function frVisitRender() {
     vb.className = 'visit';
     $('stats').before(vb);
   }
-  vb.innerHTML = `<span class="frdot" style="background:${col}">${frLetter(f.name)}</span><span class="t">You're visiting <b>${nm}</b>'s mountain.<span class="long"> You only see altitudes and %, never camps or steps.</span></span><button class="go" data-fvexit><span class="long">Back to my mountain</span><span class="short">Back</span></button>`;
+  vb.innerHTML = `<span class="frdot" style="background:${col}">${frLetter(f.name)}</span><span class="t">You're visiting <b>${nm}</b>'s mountain.<span class="long"> You see what they share: altitudes, % and camps.</span></span><button class="go" data-fvexit><span class="long">Back to my mountain</span><span class="short">Back</span></button>`;
   /* their skills */
   let h = `<button class="sk" data-vs="-1" aria-pressed="${si < 0}"><span class="ic" style="background:${col}">${ICONS.peak}</span><b>${nm}</b><small>Whole climb · ${Math.round(frFrac(s, null) * 100)}%</small></button>`;
   sks.forEach((k, i) => {
@@ -444,7 +496,8 @@ SETTINGS_TABS.push({
         .join('');
     const row = (f, acts) =>
       `<div class="frrow"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b>${f.summary ? `<small>${fmt(+f.summary.alt || 0)} m · ${f.summary.last ? 'climbed ' + ago(+f.summary.last) : 'no climb yet'}</small><div class="frsks">${skl(f.summary)}</div>` : ''}</div><div class="row">${acts}</div></div>`;
-    let body = `<p class="ck" style="margin:0 0 14px">Friends see only your name, your altitude, each skill's name and %, and when you last climbed. Never your camps, steps or showcase.</p>`;
+    let body = `<p class="ck" style="margin:0 0 14px">Friends see your name, your altitude, each skill's name and %, and when you last climbed${frShareCamps() ? ', plus the names of your camps and which ones are done' : ''}. Never your steps or pictures.</p>`;
+    body += `<label class="frchk"><input type="checkbox" data-frnc ${frShareCamps() ? 'checked' : ''}> <span>Let friends see my camps</span></label>`;
     body += `<label class="frchk"><input type="checkbox" data-frc ${frOn() ? 'checked' : ''}> <span>Also show their climbers when zoomed out</span></label><p class="ck" style="margin:-6px 0 14px">Zoomed out, their mountains stand behind yours: click one to visit it. Zoomed in, they climb your mountain instead.</p>`;
     body += `<div class="field"><span>Your name for friends</span><div class="row"><input data-frname value="${esc(me ? me.name : '')}" maxlength="24" placeholder="Your name"><button class="ghost" data-frsavename>Save</button></div></div>`;
     body += `<div class="field"><span>Your friend code</span><div class="row"><b class="frcode" id="frcode">${me ? esc(me.code) : '…'}</b><button class="ghost" data-frcopy ${me ? '' : 'disabled'}>Copy</button></div><small>Give it to a friend: they type it below on their side.</small></div>`;
@@ -459,6 +512,11 @@ SETTINGS_TABS.push({
     frAct(b, d);
   },
   input(t, d) {
+    if ('frnc' in d) {
+      putSettings({ frnc: !t.checked });
+      frPublish();
+      return true;
+    }
     if ('frc' in d) {
       putSettings({ frc: t.checked });
       frame();
@@ -591,7 +649,7 @@ function frWinHtml() {
   o += `<section class="frw-sec frw-me"><div class="frw-code"><small>Your friend code</small><b class="frcode">${me ? esc(me.code) : '…'}</b></div><div class="frw-acts"><button class="ghost" data-frcopy ${me ? '' : 'disabled'}>Copy</button>${navigator.share ? `<button class="go" data-frshare ${me ? '' : 'disabled'}>Share</button>` : ''}</div></section>`;
   o += `<section class="frw-sec"><form class="frw-add" data-fradd><input data-frcode value="${esc(FR.code)}" maxlength="6" placeholder="Friend's code" autocapitalize="characters" aria-label="Your friend's code"><button class="go" ${FR.busy ? 'disabled' : ''}>Add</button></form>${FR.msg ? `<p class="${FR.msg[0] === '!' ? 'errmsg' : 'okmsg'}">${esc(FR.msg.replace(/^!/, ''))}</p>` : ''}</section>`;
   if (out.length) o += `<section class="frw-sec"><h3>Waiting for them to accept</h3>${out.map(f => `<div class="frw-card"><span class="frdot" style="background:${frCol(f.id)}">${frLetter(f.name)}</span><div class="frinfo"><b>${esc(f.name || 'Friend')}</b></div><div class="frw-acts"><button class="link" data-frdel="${esc(f.id)}">Cancel</button></div></div>`).join('')}</section>`;
-  o += `<details class="frw-sec frw-more"><summary>Your name and what friends see</summary><div class="row"><input data-frname value="${esc(me ? me.name : '')}" maxlength="24" placeholder="Your name" aria-label="Your name for friends"><button class="ghost" data-frsavename>Save</button></div><label class="frchk"><input type="checkbox" data-frc ${frOn() ? 'checked' : ''}> <span>Show their climbers when zoomed out</span></label><small>Friends see your name, your altitude, each skill's name and %, and when you last climbed. Never your camps, steps or pictures.</small></details>`;
+  o += `<details class="frw-sec frw-more"><summary>Your name and what friends see</summary><div class="row"><input data-frname value="${esc(me ? me.name : '')}" maxlength="24" placeholder="Your name" aria-label="Your name for friends"><button class="ghost" data-frsavename>Save</button></div><label class="frchk"><input type="checkbox" data-frc ${frOn() ? 'checked' : ''}> <span>Show their climbers when zoomed out</span></label><small>Friends see your name, your altitude, each skill's name and %, and when you last climbed. ${frShareCamps() ? 'Also your camps and which are done. ' : ''}Never your steps or pictures.</small></details>`;
   return o;
 }
 function frWinRender() {
