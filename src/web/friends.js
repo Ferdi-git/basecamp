@@ -33,12 +33,28 @@ const frLetter = n => esc((String(n || '?').trim().charAt(0) || '?').toUpperCase
 function frSummary() {
   const p = P(),
     last = Math.max(0, ...Object.values(p.last || {}).map(Number).filter(Boolean));
-  return {
+  const o = {
     alt: Math.round(shownOf(p)),
     sum: SUM,
     last: last || null,
-    skills: SK.map(s => ({ n: s.name, i: s.icon || '', c: s.col, p: Math.round((skillAlt(p, s) / skillSum(s)) * 100), a: Math.round(skillAlt(p, s)), t: skillSum(s) })),
+    th: S().home,
+    skills: SK.map(s => ({ n: s.name, i: s.icon || '', c: s.col, th: s.theme, p: Math.round((skillAlt(p, s) / skillSum(s)) * 100), a: Math.round(skillAlt(p, s)), t: skillSum(s) })),
   };
+  /* the database keeps summaries under 4000 bytes: drop the themes first if it gets close */
+  if (JSON.stringify(o).length > 3800) o.skills.forEach(k => delete k.th);
+  return o;
+}
+/* the theme of the mountain you visit: theirs, or (from an app too old to share it) one picked from their id
+   that differs from yours, so a visit never looks like home */
+function frMood(f) {
+  const s = f.summary || {},
+    k = FR.visit && FR.visit.si >= 0 ? (s.skills || [])[FR.visit.si] : null,
+    th = k ? k.th : s.th;
+  if (THEMES[th]) return th;
+  const mine = UI.sel === 'all' ? S().home : (sk(UI.sel) || {}).theme,
+    ks = Object.keys(THEMES).filter(x => x !== mine),
+    h = [...String(f.id) + (k ? k.n : '')].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 11);
+  return ks[h % ks.length];
 }
 const frCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
@@ -102,11 +118,7 @@ function frMarks(C, g, ms, off) {
       nm = esc(String(f.name || 'Friend').slice(0, 14));
     o += `<g class="frm${big ? ' big' : ''}" data-k="x:fr:${esc(f.id)}" tabindex="0" role="button" aria-label="${nm}"><title>${nm}</title>${big && !reduced() ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" class="pulse" style="fill:${col}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" class="frl">${frLetter(f.name)}</text><text x="${(x + r + 5).toFixed(1)}" y="${(y + 4).toFixed(1)}" class="frn">${nm}</text></g>`;
   };
-  if (FR.visit) {
-    const f = frAcc().find(x => x.id === FR.visit.id);
-    if (f) one(f, vAlt(P()), true);
-    return o;
-  }
+  if (FR.visit) return o;
   /* the name pills of the mountains behind (drawn here, above the zone labels, so they stay readable and clickable) */
   if (FR.pills && FR.pills.length && SC.W) {
     const tx = -((cam.c[0] / GW - 0.5) * SC.W) * 0.14,
@@ -123,6 +135,48 @@ function frMarks(C, g, ms, off) {
   }
   return o;
 }
+
+/* the friend you visit, with their mountain outlined in their colour (frame calls it through SC.visitMarks) */
+function frVisitMarks(C, g, ms, off) {
+  let o = '';
+  const one = (f, alt) => {
+    const [x, y] = C(g.pt(alt));
+    if (off(x, y)) return;
+    const col = frCol(f.id),
+      nm = esc(String(f.name || 'Friend').slice(0, 14));
+    o += `<g class="frm big" data-k="x:fr:${esc(f.id)}" tabindex="0" role="button" aria-label="${nm}"><title>${nm}</title>${!reduced() ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" class="pulse" style="fill:${col}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="${col}" stroke="var(--panel)" stroke-width="2.5"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle" class="frl">${frLetter(f.name)}</text><text x="${(x + 15).toFixed(1)}" y="${(y + 4).toFixed(1)}" class="frn">${nm}</text></g>`;
+  };
+  const f = FR.visit && frAcc().find(x => x.id === FR.visit.id);
+  if (!f) return o;
+  /* their mountain outlined in their colour, like the small peak you clicked to come here */
+  const fs = [];
+  for (let j = 0; j <= 48; j++) fs.push(j / 48);
+  const pts = [...fs.map(t => C([g.lx(t), g.y(t)])), ...fs.slice().reverse().map(t => C([g.rx(t), g.y(t)]))].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '),
+    col = frCol(f.id);
+  o += `<g class="frout" pointer-events="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="9" stroke-linejoin="round" opacity=".22"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/></g>`;
+  one(f, vAlt(P()));
+  return o;
+}
+SC.visitMarks = frVisitMarks;
+/* full screen, while visiting: their skills with their % (tap one to see that mountain) and when they last climbed */
+function frVisitInfo(f) {
+  const s = f.summary || {},
+    sks = s.skills || [],
+    si = FR.visit ? FR.visit.si : -1,
+    nm = esc(f.name || 'Friend'),
+    ok = c => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888'),
+    all = Math.round(frFrac(s, null) * 100);
+  let h = `<button data-vs="-1" aria-pressed="${si < 0}"><span class="ic" style="background:${frCol(f.id)}">${ICONS.peak}</span><span class="t"><b>Whole climb</b><small>${fmt(+s.alt || 0)} m</small></span><em>${all}%</em><span class="pb"><i style="width:${all}%;background:${frCol(f.id)}"></i></span></button>`;
+  sks.forEach((k, i) => {
+    const p = clamp(+k.p || 0, 0, 100);
+    h += `<button data-vs="${i}" aria-pressed="${si === i}">${tile({ col: ok(k.c), icon: String(k.i || '').slice(0, 12), name: String(k.n || '') })}<span class="t"><b>${esc(k.n)}</b><small>${fmt(k.a != null ? +k.a : Math.round((p / 100) * (+k.t || 100)))} of ${fmt(+k.t || 100)} m</small></span><em>${p}%</em><span class="pb"><i style="width:${p}%;background:${ok(k.c)}"></i></span></button>`;
+  });
+  return `<div class="ffvinfo gl" role="group" aria-label="${nm}'s skills"><p>${sks.length} skill${sks.length === 1 ? '' : 's'} · ${s.last ? `last climbed ${esc(ago(+s.last))}` : 'no climb yet'}</p><div class="ffvl">${h}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = FR.visit && FF.on && e.target.closest('#ffui [data-vs]');
+  if (b) frVisitSkill(+b.dataset.vs);
+});
 
 /* friends' mountains behind yours (called by buildBack through SC.extraBack, inside the near far range) */
 /* [x as a share of the width, height as a share of the view]: small, far peaks, so they read as background */
@@ -226,8 +280,13 @@ function frEnter(id) {
         sk2 = fr && FR.visit.si >= 0 && fr.summary.skills[FR.visit.si];
       return fr ? (sk2 ? (sk2.a != null ? +sk2.a : ((+sk2.p || 0) / 100) * (+sk2.t || 100)) : +fr.summary.alt || 0) : 0;
     },
+    get mood() {
+      const fr = frAcc().find(x => x.id === FR.visit.id);
+      return fr ? frMood(fr) : null;
+    },
     render: frVisitRender,
   };
+  document.body.style.setProperty('--fvc', frCol(id));
   UI.focus = null;
   UI.cardMin = false;
   document.body.classList.add('visiting');
@@ -240,6 +299,7 @@ function frExit() {
   VIEWX.on = null;
   UI.focus = null;
   document.body.classList.remove('visiting');
+  document.body.style.removeProperty('--fvc');
   const vb = $('visitbar');
   if (vb) vb.remove();
   renderAll();

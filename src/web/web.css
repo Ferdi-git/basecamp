@@ -418,3 +418,24 @@ body.ff #modal .sfoot{border-top:1px solid var(--line);padding:12px 16px calc(12
 .ffdock .fftog[aria-pressed=false]{opacity:.42}
 .ffdock .fftog[aria-pressed=false] svg{stroke-dasharray:3 2.5}
 .ffgear .ffdot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px rgba(30,18,46,.8)}
+
+/* visiting a friend: their colour frames the screen and the caption, so it never looks like your own mountain */
+body.ff.visiting::after{content:'';position:fixed;inset:0;z-index:39;pointer-events:none;box-shadow:inset 0 0 0 3px var(--fvc),inset 0 0 60px color-mix(in srgb,var(--fvc) 30%,transparent)}
+body.ff.visiting .ffcap{border-color:var(--fvc);box-shadow:0 0 0 1px var(--fvc),0 8px 24px color-mix(in srgb,var(--fvc) 30%,transparent)}
+.ffvis{display:flex;flex-direction:column;line-height:1.15;min-width:0}.ffvis small{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fvc)}
+body.ff.visiting #ffmini{color:#fff}
+.ffvinfo{position:absolute;left:max(12px,calc(50% - 200px));right:max(12px,calc(50% - 200px));top:calc(142px + env(safe-area-inset-top));border-radius:22px;padding:10px 10px 8px;pointer-events:auto;border-color:var(--fvc)!important}
+.ffvinfo p{margin:0 4px 8px;font:600 12px Inter,sans-serif;opacity:.8}
+.ffvl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ffvl::-webkit-scrollbar{display:none}
+.ffvl button{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px;row-gap:6px;min-width:168px;max-width:220px;border:1px solid transparent;border-radius:16px;padding:8px 10px;background:color-mix(in srgb,#fff 10%,transparent);color:#fff;font:13px Inter,sans-serif;text-align:left}
+.ffvl button[aria-pressed=true]{border-color:var(--fvc);background:color-mix(in srgb,var(--fvc) 22%,transparent)}
+.ffvl .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px Unbounded,sans-serif}.ffvl .ic svg{width:16px;height:16px}
+.ffvl .t{min-width:0;display:flex;flex-direction:column}.ffvl .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ffvl .t small{opacity:.7;font-size:11px}
+.ffvl em{font-style:normal;font-weight:700}
+.ffvl .pb{grid-column:1/-1;height:4px;border-radius:4px;background:color-mix(in srgb,#fff 14%,transparent);overflow:hidden}.ffvl .pb i{display:block;height:100%;border-radius:4px}
+body.ff:not(.ffon) #ffui .ffvinfo{transform:translateY(-8px)}
+@media(min-width:761px){
+  .ffvinfo{left:24px;right:auto;top:calc(176px + env(safe-area-inset-top));bottom:auto;width:290px}
+  .ffvl{flex-direction:column;overflow:visible;max-height:calc(100dvh - 330px);overflow-y:auto}
+  .ffvl button{max-width:none;min-width:0}
+}

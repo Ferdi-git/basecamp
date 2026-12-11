@@ -91,7 +91,7 @@ function renderAll() {
     UI.sel = 'all';
     UI.one = false;
   }
-  document.documentElement.dataset.mood = UI.sel === 'all' ? S().home : sk(UI.sel).theme;
+  document.documentElement.dataset.mood = (VIEWX.on && VIEWX.on.mood) || (UI.sel === 'all' ? S().home : sk(UI.sel).theme);
   $('app').classList.toggle('chatmin', UI.chatMin);
   $('chat').classList.toggle('min', UI.chatMin);
   if (VIEWX.on) {

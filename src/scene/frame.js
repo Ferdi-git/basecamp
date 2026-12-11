@@ -179,7 +179,8 @@ function marks(v) {
   if (SC.extraMarks) o += SC.extraMarks(C, g, ms, off);
   o += fc;
   /* you (not while visiting a friend) */
-  if (VIEWX.on) return o;
+  /* web app: the friend you visit stands where you would (SC.visitMarks), outside the idle fade */
+  if (VIEWX.on) return o + (SC.visitMarks ? SC.visitMarks(C, g, ms, off) : '');
   const [cx, cy] = C(g.pt(a));
   o += `<g data-k="me" tabindex="0" role="button" aria-label="You, at ${fmt(a)} m"><title>You, ${fmt(a)} m</title>${reduced() ? '' : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" class="pulse" style="fill:var(--acc)"/>`}<circle class="ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(8 * Math.max(ms, 0.7)).toFixed(1)}" style="fill:var(--acc);stroke:var(--bg)" stroke-width="3"/></g>`;
   return o;

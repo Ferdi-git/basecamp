@@ -179,16 +179,16 @@ function ffRender() {
     one = vSkill(),
     vf = FR.visit && frAcc().find(f => f.id === FR.visit.id),
     sel = UI.sel,
-    key = [a, T, sel, vf ? vf.id + ':' + FR.visit.si : '', FF.show, FF.sheet, frHid(), FR.list.filter(f => f.status === 'pending' && f.dir === 'in').length, SK.map(s => s.id + s.name + s.col).join()].join('|');
+    key = [a, T, sel, vf ? vf.id + ':' + FR.visit.si + ':' + JSON.stringify(vf.summary) : '', FF.show, FF.sheet, frHid(), FR.list.filter(f => f.status === 'pending' && f.dir === 'in').length, SK.map(s => s.id + s.name + s.col).join()].join('|');
   if (!FF.sheet && DID.open) didClose();
   if (FF.sheet === 'did' && !DID.open) ffSheet('');
   if (key === FF.key) return;
   FF.key = key;
   const cap = vf
-    ? `<button class="ffcap gl" data-fvexit aria-label="Back to my mountain">${FFI.back}<span class="frdot" style="background:${frCol(vf.id)}">${frLetter(vf.name)}</span><b>${esc(vf.name || 'Friend')}'s mountain</b></button>`
+    ? `<button class="ffcap gl" data-fvexit aria-label="Back to my mountain">${FFI.back}<span class="frdot" style="background:${frCol(vf.id)}">${frLetter(vf.name)}</span><span class="ffvis"><small>Visiting</small><b>${esc(vf.name || 'Friend')}'s mountain</b></span></button>`
     : `<button class="ffcap gl" data-ffsheet="skills" aria-label="Choose a mountain">${tile(one || null)}<b>${esc(one ? one.name : 'Basecamp')}</b>${FFI.down}</button>`;
   const rail = vf
-    ? ''
+    ? frVisitInfo(vf)
     : `<div class="ffrail gl" role="group" aria-label="Mountains">${[null]
         .concat(SK)
         .map(s => {

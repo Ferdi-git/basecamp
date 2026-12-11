@@ -411,12 +411,20 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.click('#sheet [data-tab=account]');
   await f.waitForTimeout(300);
   check(/[A-Z0-9]{6}/.test(await f.textContent('#sheet .frcode')) && !!(await f.$('#sheet [data-frvisit=f1]')) && !!(await f.$('#sheet [data-fradd]')), 'Settings > Account holds the friend code, adding and your friends');
+  const mood0 = await f.evaluate(() => document.documentElement.dataset.mood);
   await f.click('#sheet [data-frvisit=f1]');
   await f.waitForTimeout(600);
   check(await f.evaluate(() => document.body.classList.contains('visiting')) && (await f.isHidden('#modal')), 'Visit from Settings goes to their mountain');
+  {
+    const v = await f.evaluate(() => ({ mood: document.documentElement.dataset.mood, out: !!document.querySelector('#marks .frout, svg .frout'), fvc: document.body.style.getPropertyValue('--fvc'), n: document.querySelectorAll('#ffui .ffvinfo [data-vs]').length }));
+    check(v.mood !== mood0 && v.out && !!v.fvc && v.n >= 2, "a visit shows their theme, their mountain outlined in their colour and their skills with %");
+    await f.evaluate(() => document.querySelector('#ffui .ffvinfo [data-vs="0"]').click());
+    await f.waitForTimeout(500);
+    check(await f.evaluate(() => document.querySelector('#ffui .ffvinfo [data-vs="0"]').getAttribute('aria-pressed') === 'true'), 'tapping one of their skills shows that mountain');
+  }
   await f.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
   await f.waitForTimeout(400);
-  check(!(await f.evaluate(() => document.body.classList.contains('visiting'))), 'Mountain brings you home');
+  check(!(await f.evaluate(() => document.body.classList.contains('visiting'))) && (await f.evaluate(() => document.documentElement.dataset.mood)) === mood0 && !(await f.evaluate(() => document.body.style.getPropertyValue('--fvc'))), 'Mountain brings you home, in your own theme');
   await f.keyboard.press('Escape');
   await f.waitForTimeout(300);
   {
