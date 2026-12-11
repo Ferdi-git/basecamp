@@ -336,6 +336,11 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.mouse.click(195, 230);
   await f.waitForTimeout(400);
   check(await f.isVisible('.ffdock') && (await f.evaluate(() => { const sk = window.__bc.SK(), t = document.querySelector('.ffcap').textContent; return sk.length === 1 ? t.includes(sk[0].name) && window.__bc.UI.sel === sk[0].id : t.includes('Basecamp'); })) && !!(await f.$('#marks [data-k^="camp:"]')), 'a tap shows the glass controls and the camps (one skill: its own mountain is the main one)');
+  {
+    const r = await f.evaluate(() => ({ n: window.__bc.SK().length, names: window.__bc.SK().map(x => x.name), peaks: document.querySelectorAll('#back .frmt, #r2 .frmt').length }));
+    console.log('one-skill friends check', JSON.stringify(r));
+    check(r.n !== 1 || r.peaks > 0, "with one skill, friends' mountains still stand behind yours (any skill)");
+  }
   check((await f.$$('#marks .ffz line')).length >= 3 && !(await f.$('#marks .ffz .ffzl')), 'zoomed out, the zones show as lines only');
   await f.evaluate(() => { const b = window.__bc; b.cam.k *= 2.2; b.renderAll(); });
   await f.waitForTimeout(200);

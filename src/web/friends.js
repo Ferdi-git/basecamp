@@ -248,7 +248,8 @@ function frBack(W, H) {
   if (FR.visit || !frFar() || frHid()) return '';
   /* full screen at rest: their mountains stay, faint, with no outline, name or climber (his rule) */
   const quiet = !!SC.lite;
-  const fs = frAcc().filter(f => !vSkill() || frSkillOf(f)).slice(0, FR_SLOTS.length);
+  /* your only skill is your main mountain: every friend stands behind it, not only those with the same skill */
+  const fs = frAcc().filter(f => !vSkill() || UI.one || frSkillOf(f)).slice(0, FR_SLOTS.length);
   let o = '';
   fs.forEach((f, i) => {
     const [cx, hh] = FR_SLOTS[i],
@@ -316,7 +317,7 @@ function frPeak(x0, base, h, col, W, i, plain) {
   };
 }
 const frBackKey = () =>
-  FR.visit ? 'v' : [frHid() ? 'h' : '', frFar() ? (SC.lite ? 2 : 1) : 0, vSkill() ? vSkill().name : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
+  FR.visit ? 'v' : [frHid() ? 'h' : '', frFar() ? (SC.lite ? 2 : 1) : 0, vSkill() ? vSkill().name + (UI.one ? '*' : '') : '', frAcc().map(f => f.id + ':' + Math.round(frFrac(f.summary, frSkillOf(f)) * 100) + ':' + f.name).join(',')].join('|');
 
 /* visiting a friend's mountain */
 function frEnter(id) {
