@@ -478,7 +478,11 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     if (await g.isVisible('#modal')) await g.click('#sheet [data-x]');
     const st = () => g.evaluate(() => ({ on: document.body.classList.contains('photo'), img: (document.querySelector('#photo .phbg') || {}).naturalWidth || 0, meter: !!document.querySelector('#photo .phmeter .me'), whole: !!document.querySelector('#photo .phsvg path'), card: (document.querySelector('#photo .phcard b') || {}).textContent || '' }));
     let s0 = await st();
-    check(s0.on && s0.img > 0 && s0.meter, 'photo look by default: the photo of your zone and the altimeter');
+    const restHidden = await g.evaluate(() => ['.phmeter', '.phmini'].every(q => getComputedStyle(document.querySelector('#photo ' + q)).opacity === '0'));
+    check(s0.on && s0.img > 0 && s0.meter && restHidden, 'photo look by default: at rest only the photo of your zone shows');
+    await g.mouse.click(150, 400);
+    await g.waitForTimeout(500);
+    check(await g.evaluate(() => document.body.classList.contains('ffon') && getComputedStyle(document.querySelector('#photo .phmini')).opacity === '1'), 'a tap shows the altimeter and the whole-mountain thumbnail with the controls');
     await g.click('#photo .phmini');
     await g.waitForTimeout(400);
     s0 = await st();

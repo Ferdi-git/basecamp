@@ -485,3 +485,9 @@ body.ffon .phnext{opacity:1;transform:none;pointer-events:auto}
 .phpick span{position:absolute;left:6px;bottom:5px;color:#fff;font:600 12px Inter,sans-serif;text-shadow:0 1px 5px rgba(0,0,0,.8)}
 @media(min-width:761px){.phmeter{top:calc(170px + env(safe-area-inset-top))}.phmini{top:calc(70px + env(safe-area-inset-top))}}
 body.ff .phcard.gl,body.ff .phnext.gl{background:rgba(18,14,24,.5)!important}
+/* at rest (controls hidden) the photo stands alone: altimeter, thumbnail and cards fade out with the other controls */
+.phmeter,.phmini,.phcard{transition:opacity .9s cubic-bezier(.4,0,.2,1),transform .9s cubic-bezier(.4,0,.2,1)}
+body.ff.photo:not(.ffon) .phmeter,body.ff.photo:not(.ffon) .phmini,body.ff.photo:not(.ffon) .phcard{opacity:0;pointer-events:none}
+body.ff.photo:not(.ffon) .phmeter{transform:translateX(10px)}body.ff.photo:not(.ffon) .phmini{transform:translateY(-10px)}body.ff.photo:not(.ffon) .phcard{transform:translateY(14px)}
+body.ff.photo.ffon .phmeter,body.ff.photo.ffon .phmini,body.ff.photo.ffon .phcard{transition-duration:.35s}
+body.ff.photo:not(.ffon) .phsvg .phz text{opacity:0;transition:opacity .9s}
