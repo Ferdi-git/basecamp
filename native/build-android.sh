@@ -11,8 +11,8 @@ npm install --no-audit --no-fund
 rm -rf www android out && mkdir -p out
 cp -r ../docs www && rm -rf www/sw.js www/404.html www/download
 printf '{"build":%s}\n' "$BUILD_NO" > www/native.json
-# Capacitor adds its own inline bridge script to the page, which the web page's script hashes would block:
-# inside the app, scripts are allowed inline (the other rules, where data and pictures may go, stay)
+# Capacitor adds its own inline bridge script to the page, which the web page's script hashes would block, and the app
+# opens newer versions of the page that it downloads from the site (web/update.js): inside the app, scripts are allowed inline (the other rules, where data and pictures may go, stay)
 sed -i -E "s/script-src [^;]*;/script-src 'self' 'unsafe-inline';/" www/index.html
 grep -q "script-src 'self' 'unsafe-inline';" www/index.html
 npx cap add android

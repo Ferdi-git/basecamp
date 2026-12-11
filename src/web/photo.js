@@ -6,6 +6,8 @@
      coordinates), the zones marked on the route, your next camps, you and your friends. Tap a zone to see it.
    Photos: Unsplash (free licence), src/web/photos, about 100 KB each, loaded only when shown.
    Settings: ph = 'drawn' turns it off, phm = which mountain photo. Tests keep the drawn scene (window.__BC_DRAWN). */
+/* an app running a version it downloaded (web/update.js) takes the photos from the site: they may be new */
+const phSrc = n => (window.BC_BASE && window.BC_VER !== window.BC_BASE ? 'https://ferdi-git.github.io/basecamp/' : '') + 'photos/' + n + '.jpg';
 const PH = { view: 'zone', zone: -1, sel: -1, key: '' };
 const PH_ZONES = ['forest', 'cliffs', 'glacier', 'storm', 'summit'];
 const PH_MTS = {
@@ -119,7 +121,7 @@ function phWhole(a, T, cs, col) {
     tr = phTrack(m.path),
     b = phBounds(T),
     me = tr.at(a / T);
-  let g = `<image href="photos/${k0}.jpg" x="0" y="0" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
+  let g = `<image href="${phSrc(k0)}" x="0" y="0" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
   PH_ZONES.forEach((z, i) => {
     const [x, y] = tr.at(Math.max(b[i], T * 0.015) / T),
       lf = x > vx + vw * 0.55,
@@ -174,16 +176,16 @@ function phRender() {
       zc = cs.filter(c => c.a >= b[z] && c.a < (z < 4 ? b[z + 1] : T + 1)).length,
       who = vf ? esc(vf.name || 'Your friend') + ' is' : 'You are';
     h += phWhole(a, T, cs, col);
-    h += `<div class="phcard gl"><img src="photos/${PH_ZONES[z]}.jpg" alt="" class="${locked ? 'lock' : ''}"><div><b>${PH.sel >= 0 && z !== here ? esc(ZN[z]) : `${who} in the ${esc(ZN[here])}`}</b><small>${
+    h += `<div class="phcard gl"><img src="${phSrc(PH_ZONES[z])}" alt="" class="${locked ? 'lock' : ''}"><div><b>${PH.sel >= 0 && z !== here ? esc(ZN[z]) : `${who} in the ${esc(ZN[here])}`}</b><small>${
       PH.sel >= 0 && z !== here ? `${fmt(Math.round(b[z]))} – ${fmt(Math.round(z < 4 ? b[z + 1] : T))} m${zc ? ` · ${zc} camp${zc > 1 ? 's' : ''}` : ''}` : `${fmt(a)} m · ${Math.round((a / T) * 100)}%${nx ? ' · next camp ' + esc(nx.c.n) : ''}`
     }</small>${locked ? `<span class="phlk">${fmt(Math.round(b[z] - a))} m to go</span>` : `<button class="phgo" data-phopen="${z}">Open the ${esc(ZN[z])}</button>`}</div></div>`;
   } else {
     const z = PH.zone >= 0 ? PH.zone : here,
       locked = !vf && b[z] > a;
-    h += `<img class="phbg${locked ? ' lock' : ''}" src="photos/${PH_ZONES[z]}.jpg" alt="${esc(ZN[z])}"><div class="phshade"></div>`;
+    h += `<img class="phbg${locked ? ' lock' : ''}" src="${phSrc(PH_ZONES[z])}" alt="${esc(ZN[z])}"><div class="phshade"></div>`;
     if (locked) h += `<div class="phlock"><b>${esc(ZN[z])}</b><span>From ${fmt(Math.round(b[z]))} m · ${fmt(Math.round(b[z] - a))} m to go</span></div>`;
     h += phMeter(a, T, cs);
-    h += `<button class="phmini gl" data-phv="whole" aria-label="See the whole mountain"><span class="ph" style="background-image:url(photos/${phMt()}.jpg)"></span><span>Whole mountain</span></button>`;
+    h += `<button class="phmini gl" data-phv="whole" aria-label="See the whole mountain"><span class="ph" style="background-image:url(${phSrc(phMt())})"></span><span>Whole mountain</span></button>`;
     if (nx) h += `<div class="phnext gl"><p>Next camp${SK.length > 1 ? ' · ' + esc(nx.s.name) : ''}</p><b>${esc(nx.c.n)}</b><small>+${fmt(metres(nx.c))} m</small></div>`;
   }
   box.innerHTML = h;
@@ -196,7 +198,7 @@ SC.lookExtra = () => {
   return `<div class="field"><span>Mountain</span><div class="row"><div class="seg"><button data-ph="photo" aria-pressed="${on}">Photo</button><button data-ph="drawn" aria-pressed="${!on}">Drawn</button></div></div><small>Photo: a real photo for each zone, and a real mountain for the whole climb. Drawn: the illustrated mountain.</small></div>${
     on
       ? `<div class="field"><span>Whole mountain photo</span><div class="phpick">${Object.entries(PH_MTS)
-          .map(([k, m]) => `<button data-phm="${k}" aria-pressed="${phMt() === k}" style="background-image:url(photos/${k}.jpg)"><span>${esc(m.name)}</span></button>`)
+          .map(([k, m]) => `<button data-phm="${k}" aria-pressed="${phMt() === k}" style="background-image:url(${phSrc(k)})"><span>${esc(m.name)}</span></button>`)
           .join('')}</div><small>Each photo has its own route along a ridge to the summit. Photos: Unsplash.</small></div>`
       : ''
   }`;

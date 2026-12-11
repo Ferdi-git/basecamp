@@ -8,6 +8,10 @@ BUILD_NO="${BUILD_NO:-0}"
 npm install --no-audit --no-fund
 rm -rf www out && cp -r ../../docs www && rm -rf www/sw.js www/404.html www/download
 printf '{"build":%s}\n' "$BUILD_NO" > www/native.json
+# the app opens newer versions of the page that it downloads from the site (web/update.js): their scripts are not the
+# bundled page's, so inside the app scripts are allowed inline (the other rules, where data and pictures may go, stay)
+sed -i -E "s/script-src [^;]*;/script-src 'self' 'unsafe-inline';/" www/index.html
+grep -q "script-src 'self' 'unsafe-inline';" www/index.html
 cp ../assets/icon-only.png icon.png
 npm pkg set version="1.${BUILD_NO}.0"
 npx electron-builder ${TARGET:---win} --publish never

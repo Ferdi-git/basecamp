@@ -5,6 +5,8 @@
      manifest.webmanifest and the icons. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname;
+/* the live site: the apps fetch new versions (and new photos) from it */
+const SITE = 'https://ferdi-git.github.io';
 
 module.exports = (html, { read }) => {
   const cfg = JSON.parse(read('web/config.json'));
@@ -23,8 +25,16 @@ module.exports = (html, { read }) => {
     .replace(/<meta name="claude:search"[^>]*>\n?/, '')
     .replace('<title>Basecamp learning hub</title>', '<title>Basecamp</title>')
     .replace('</head>', head + '\n</head>');
-  return out.replace('<meta charset="utf-8">', m => m + '\n' + csp(out, pub.url));
+  /* the version of this page, and the loader that swaps in a newer version downloaded by the apps (web/update.js) */
+  const ver = crypto.createHash('sha256').update(out).digest('hex').slice(0, 10);
+  const loader = `<meta name="bc-ver" content="${ver}">\n<script>${LOADER.replace('__V__', ver)}</script>`;
+  const out2 = out.replace('<meta charset="utf-8">', m => m + '\n' + loader);
+  return out2.replace('<meta charset="utf-8">', m => m + '\n' + csp(out2, pub.url));
 };
+/* Apps (Android, Windows, Linux) carry the page inside them. When web/update.js has downloaded a newer page from the
+   site, this first script writes it in place of the bundled one, and the rest of the bundled page is swallowed by a
+   hidden <plaintext>. A newer app (another bundle) ignores and drops what an older bundle saved. */
+const LOADER = `(function(){var V='__V__';window.BC_BASE=window.BC_BASE||V;window.BC_VER=V;if(window.__bcOta)return;var n=window.basecampDesktop||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!n)return;try{var o=JSON.parse(localStorage.getItem('basecamp:ota')||'null');if(!o)return;if(o.base!==V){localStorage.removeItem('basecamp:ota');return}if(o.v===V||typeof o.html!=='string')return;window.__bcOta=o.v;document.write(o.html+'<plaintext style="display:none">')}catch(e){}})()`;
 
 /* Content Security Policy: only this page's own two scripts run (by hash), data goes only to Supabase and GitHub's
    releases API, pictures only from Supabase storage. An injected <script> or onclick does nothing, and an injected
@@ -37,9 +47,9 @@ function csp(html, sbUrl) {
     'script-src': `'self' ${hashes.join(' ')}`,
     'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com",
     'font-src': "'self' https://fonts.gstatic.com",
-    'img-src': `'self' data: blob: ${sb}`,
+    'img-src': `'self' data: blob: ${sb} ${SITE}`,
     'media-src': `'self' blob: ${sb}`,
-    'connect-src': `'self' ${sb} https://api.github.com`,
+    'connect-src': `'self' ${sb} https://api.github.com ${SITE}`,
     'worker-src': "'self'",
     'manifest-src': "'self'",
     'object-src': "'none'",
@@ -69,6 +79,9 @@ module.exports.files = (out, html) => {
       fs.writeFileSync(to, page.replace('<meta charset="utf-8">', m => m + '\n' + csp(page, '')));
     }
   }
+  /* the current version, which open pages and the apps compare with their own (web/update.js) */
+  const m = /<meta name="bc-ver" content="([0-9a-f]+)">/.exec(html);
+  fs.writeFileSync(path.join(out, 'version.json'), JSON.stringify({ v: m ? m[1] : ver }) + '\n');
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
   fs.writeFileSync(path.join(out, '404.html'), html);
 };

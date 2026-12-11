@@ -27,7 +27,8 @@ async function natCheck(manual) {
   } catch (e) {}
   NAT.busy = false;
   const fresh = NAT.latest > NAT.build;
-  if (fresh && (manual || natSeen() !== NAT.latest)) {
+  /* the page itself updates without reinstalling (web/update.js): a new app build is only offered from Settings */
+  if (fresh && manual) {
     natSeen(NAT.latest);
     toast(`A new version of Basecamp is ready (build ${NAT.latest}).`, { label: 'Download', fn: natGet }, 15000);
   } else if (manual) toast(NAT.checked ? 'Basecamp is up to date.' : 'Could not reach GitHub. Try again when you are online.');

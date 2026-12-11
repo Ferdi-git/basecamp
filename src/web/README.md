@@ -68,3 +68,10 @@ Zone view: `photos/<zone>.jpg` + altimeter; whole view: `PH_MTS[k].path` is a ha
 coordinates, the zones and camps sit on it by share of its length. To add a mountain photo: put a ~1280px JPEG in
 src/web/photos/, add it to PH_MTS with about 10 points from the foot to the summit (y always going up). Tests keep the drawn
 scene with `window.__BC_DRAWN = 1`. Photos: Unsplash (free licence).
+
+## Updates (web/update.js, web/page.js)
+Each build writes `version.json` and puts its version in `<meta name="bc-ver">` + the first `<script>` (the loader).
+Pages check version.json (start, every 30 min, back on screen). Site: toast "Update" reloads. Apps: download the new
+index.html from the site into localStorage `basecamp:ota` ({base, v, html}); on the next start the loader writes it in
+place of the bundled page (the rest is swallowed by a hidden `<plaintext>`). A newer app bundle drops an older download.
+Both app builds therefore allow inline scripts in their CSP. Manual end-to-end check: /root/scripts/otatest.js.

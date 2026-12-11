@@ -19,6 +19,7 @@
   "web/ff.js",
   "web/photo.js",
   "web/native.js",
+  "web/update.js",
   "web/settings-tabs.js",
   "web/onboard.js",
   "web/app.js"
