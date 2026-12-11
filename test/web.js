@@ -322,7 +322,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   const fc2 = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await fc2.route(SB + '/**', fake);
   await fc2.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
-  await fc2.addInitScript('window.__BC_TEST = 1');
+  await fc2.addInitScript('window.__BC_TEST = 1; window.__BC_DRAWN = 1');
   const f = await fc2.newPage();
   f.on('pageerror', e => errs.push('PAGEERROR full screen ' + e.message));
   f.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP full screen ' + m.text().slice(0, 160)));
@@ -459,6 +459,53 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.evaluate(() => document.querySelector('[data-ffd=gear]').click());
   await f.click('#sheet [data-tab=general]');
   check(!(await f.$('#sheet [data-layout]')), 'no Classic layout choice: full screen is the only layout');
+
+  /* 9. the photo mountain (the default look): a photo per zone, the altimeter, the whole mountain, Look > Drawn */
+  {
+    const pc = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await pc.route(SB + '/**', fake);
+    await pc.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
+    await pc.addInitScript('window.__BC_TEST = 1');
+    const g = await pc.newPage();
+    g.on('pageerror', e => errs.push('PAGEERROR photo ' + e.message));
+    g.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP photo ' + m.text().slice(0, 160)));
+    await g.goto(URL0);
+    if (await g.isVisible('#si-email')) {
+      await g.fill('#si-email', 'me@test.dev'); await g.fill('#si-pw', 'newsummit99'); await g.click('#signin .go');
+      await g.waitForSelector('#signin', { state: 'detached' });
+    }
+    await g.waitForTimeout(1500);
+    if (await g.isVisible('#modal')) await g.click('#sheet [data-x]');
+    const st = () => g.evaluate(() => ({ on: document.body.classList.contains('photo'), img: (document.querySelector('#photo .phbg') || {}).naturalWidth || 0, meter: !!document.querySelector('#photo .phmeter .me'), whole: !!document.querySelector('#photo .phsvg path'), card: (document.querySelector('#photo .phcard b') || {}).textContent || '' }));
+    let s0 = await st();
+    check(s0.on && s0.img > 0 && s0.meter, 'photo look by default: the photo of your zone and the altimeter');
+    await g.click('#photo .phmini');
+    await g.waitForTimeout(400);
+    s0 = await st();
+    check(s0.whole && /You are in the/.test(s0.card) && (await g.$$('#photo [data-phz]')).length === 5, 'the whole mountain: a route to the summit with the 5 zones marked');
+    await g.evaluate(() => document.querySelector('#photo [data-phz="2"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await g.waitForTimeout(300);
+    s0 = await st();
+    check(/Glacier/.test(s0.card) && !!(await g.$('#photo .phlk')), 'tapping a zone shows it, with what is left to climb');
+    await g.evaluate(() => document.querySelector('#photo [data-phz="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await g.waitForTimeout(200);
+    await g.click('#photo .phgo');
+    await g.waitForTimeout(400);
+    s0 = await st();
+    check(s0.img > 0 && !s0.whole, 'Open goes back to the photo of the zone');
+    await g.evaluate(() => document.querySelector('[data-ffd=gear]').click());
+    await g.waitForTimeout(300);
+    await g.click('#sheet [data-phm=ama]');
+    await g.waitForTimeout(300);
+    check((await g.evaluate(() => window.__bc.Store.get('settings').phm)) === 'ama' && !!(await g.$('#sheet [data-phm=ama][aria-pressed=true]')), 'Look: choose the whole mountain photo');
+    await g.click('#sheet [data-ph=drawn]');
+    await g.waitForTimeout(400);
+    check(!(await g.evaluate(() => document.body.classList.contains('photo'))) && !(await g.$('#sheet [data-phm]')), 'Look: Drawn brings the illustrated mountain back');
+    await g.click('#sheet [data-ph=photo]');
+    await g.waitForTimeout(400);
+    check(await g.evaluate(() => document.body.classList.contains('photo')), 'Look: Photo again');
+    await pc.close();
+  }
 
   console.log('ERRORS:', errs.join('\n') || 'none');
   await b.close();

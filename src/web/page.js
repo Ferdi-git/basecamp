@@ -56,6 +56,9 @@ module.exports.files = (out, html) => {
   fs.copyFileSync(path.join(HERE, 'manifest.webmanifest'), path.join(out, 'manifest.webmanifest'));
   fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
   for (const f of fs.readdirSync(path.join(HERE, 'icons'))) if (f.endsWith('.png')) fs.copyFileSync(path.join(HERE, 'icons', f), path.join(out, 'icons', f));
+  /* the photo mountain's pictures (web/photo.js) */
+  fs.mkdirSync(path.join(out, 'photos'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(HERE, 'photos'))) if (f.endsWith('.jpg')) fs.copyFileSync(path.join(HERE, 'photos', f), path.join(out, 'photos', f));
   /* the download page (download/): Android, Windows, Linux and browser */
   fs.mkdirSync(path.join(out, 'download'), { recursive: true });
   for (const f of fs.readdirSync(path.join(HERE, 'download'))) {

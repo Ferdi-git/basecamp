@@ -61,3 +61,10 @@ Recipes:
 - Something new on the mountain: draw it in a function `(C, g, ms, off) => svg` and add it to `SC.extraMarks` in `app.js`.
 - New data per user: a new document name in `Store` (one row of `docs`, synced like the others; keep it well under 1 MB).
 - Anything shown from another user (friends) is untrusted: `esc()` every text, check colours with `/^#[0-9a-f]{6}$/i`.
+
+## Photo mountain (web/photo.js)
+The default look in full screen (Settings > Look > Mountain: Photo / Drawn, setting `ph`; `phm` picks the whole-mountain photo).
+Zone view: `photos/<zone>.jpg` + altimeter; whole view: `PH_MTS[k].path` is a hand-traced ridge route in 1600-wide image
+coordinates, the zones and camps sit on it by share of its length. To add a mountain photo: put a ~1280px JPEG in
+src/web/photos/, add it to PH_MTS with about 10 points from the foot to the summit (y always going up). Tests keep the drawn
+scene with `window.__BC_DRAWN = 1`. Photos: Unsplash (free licence).

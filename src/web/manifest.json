@@ -17,6 +17,7 @@
   "web/wall.js",
   "web/milestones.js",
   "web/ff.js",
+  "web/photo.js",
   "web/native.js",
   "web/settings-tabs.js",
   "web/onboard.js",

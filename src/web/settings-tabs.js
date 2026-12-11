@@ -36,7 +36,7 @@
     {
       id: 'general',
       label: 'Look',
-      render: () => ({ body: gen.parts.layout() + gen.parts.look(), foot: '' }),
+      render: () => ({ body: (SC.lookExtra ? SC.lookExtra() : '') + gen.parts.layout() + gen.parts.look(), foot: '' }),
     },
     many(gen)
   );
