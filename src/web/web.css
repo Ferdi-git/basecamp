@@ -491,3 +491,10 @@ body.ff.photo:not(.ffon) .phmeter,body.ff.photo:not(.ffon) .phmini,body.ff.photo
 body.ff.photo:not(.ffon) .phmeter{transform:translateX(10px)}body.ff.photo:not(.ffon) .phmini{transform:translateY(-10px)}body.ff.photo:not(.ffon) .phcard{transform:translateY(14px)}
 body.ff.photo.ffon .phmeter,body.ff.photo.ffon .phmini,body.ff.photo.ffon .phcard{transition-duration:.35s}
 body.ff.photo:not(.ffon) .phsvg .phz text{opacity:0;transition:opacity .9s}
+/* photo view: friends beside the altimeter, the confetti and the moment above the photo */
+.phfm{position:absolute;right:62px;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:2px solid #fff;background:var(--fc);color:#1b1230;font:700 11px Inter,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:opacity .9s,transform .9s}
+body.ff.photo:not(.ffon) .phfm{opacity:0;pointer-events:none}
+body.ff.photo .phmeter .zl{right:96px}
+body.ff #burst{position:fixed;inset:0;z-index:43;pointer-events:none}
+.phsvg .phc,.phsvg .phme{cursor:pointer}
+.phnext{cursor:pointer}

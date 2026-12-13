@@ -342,7 +342,8 @@ if (FF.on) {
         putSettings({ frh: hid });
         frame();
         ffRender();
-        toast(hid ? "Friends' mountains hidden. Tap Friends again to show them." : "Friends' mountains are back. Add or manage friends in Settings, Account.");
+        if (typeof phRender === 'function') phRender();
+        toast(hid ? 'Friends hidden. Tap Friends again to show them.' : 'Friends are back. Add or manage friends in Settings, Account.');
       }
       else if (v === 'gear') openModal('settings');
       else if (v === 'wall') {

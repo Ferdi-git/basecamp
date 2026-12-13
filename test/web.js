@@ -483,6 +483,25 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     await g.mouse.click(150, 400);
     await g.waitForTimeout(500);
     check(await g.evaluate(() => document.body.classList.contains('ffon') && getComputedStyle(document.querySelector('#photo .phmini')).opacity === '1'), 'a tap shows the altimeter and the whole-mountain thumbnail with the controls');
+    {
+      const nf = await g.$$eval('#photo .phfm', x => x.length);
+      await g.evaluate(() => document.querySelector('[data-ffd=friends]').click());
+      await g.waitForTimeout(300);
+      const hid = await g.$$eval('#photo .phfm', x => x.length);
+      await g.evaluate(() => document.querySelector('[data-ffd=friends]').click());
+      await g.waitForTimeout(300);
+      check(nf > 0 && hid === 0 && (await g.$$eval('#photo .phfm', x => x.length)) === nf, "photo view: friends beside the altimeter, and the Friends button hides and shows them");
+      if (await g.$('#photo .phnext')) {
+        await g.click('#photo .phnext');
+        await g.waitForTimeout(400);
+        check(await g.evaluate(() => !document.getElementById('ffsheet').hidden && !!document.querySelector('#ffsheet #card h3, #ffsheet #card b, #ffsheet #card')), 'photo view: the next camp opens its card');
+        await g.evaluate(() => document.querySelector('[data-ffclose]').click());
+        await g.waitForTimeout(300);
+      }
+    }
+    /* back to the shared mountain (opening a camp chose its skill) */
+    await g.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
+    await g.waitForTimeout(400);
     await g.click('#photo .phmini');
     await g.waitForTimeout(400);
     s0 = await st();
@@ -491,6 +510,10 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     await g.waitForTimeout(300);
     s0 = await st();
     check(/Glacier/.test(s0.card) && !!(await g.$('#photo .phlk')), 'tapping a zone shows it, with what is left to climb');
+    {
+      const fv = await g.$('#photo .phfr');
+      check(!!fv && !!(await g.$('#photo [data-phk^="camp:"]')), 'whole mountain: your next camps and your friends are on the route');
+    }
     await g.evaluate(() => document.querySelector('#photo [data-phz="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await g.waitForTimeout(200);
     await g.click('#photo .phgo');

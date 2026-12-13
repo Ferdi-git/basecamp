@@ -558,7 +558,10 @@ document.addEventListener('submit', e => {
 /* ---------- actions shared by Settings > Friends and the Friends window ---------- */
 function frRedraw() {
   if (MODAL.kind === 'settings' && (MODAL.tab === 'friends' || MODAL.tab === 'account') && !$('modal').hidden) renderModal();
-  if (FF.on) ffRender();
+  if (FF.on) {
+    ffRender();
+    phRender();
+  }
   frWinRender();
 }
 function frAct(b, d) {

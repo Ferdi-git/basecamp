@@ -60,12 +60,12 @@ function phCamps(a, T) {
     for (const c of one.camps) {
       if (isDone(one.id, c.id, p)) continue;
       acc = Math.min(T, acc + metres(c));
-      out.push({ a: acc, n: c.n });
+      out.push({ a: acc, n: c.n, k: 'camp:' + one.id + ':' + c.id });
     }
   } else
     for (const s of SK) {
       const i = nextIdx(s.id, p);
-      if (i >= 0) out.push({ a: Math.min(T, a + metres(s.camps[i])), n: s.camps[i].n, s });
+      if (i >= 0) out.push({ a: Math.min(T, a + metres(s.camps[i])), n: s.camps[i].n, s, k: 'camp:' + s.id + ':' + s.camps[i].id });
     }
   return out;
 }
@@ -93,7 +93,15 @@ function phMeter(a, T, cs) {
     o += `<i class="seg${a >= a0 ? ' on' : ''}" style="top:calc(${y(a1)} + 3px);height:calc((100% - 28px) * ${((a1 - a0) / T).toFixed(4)} - 6px)"></i><span class="zl${i === here ? ' here' : ''}" style="top:${y((a0 + a1) / 2)}">${esc(ZN[i])}</span>`;
   });
   for (const c of cs.slice(0, 40)) o += `<i class="cp" style="top:${y(c.a)}"></i>`;
-  return o + `<i class="me" style="top:${y(a)}"></i></button>`;
+  o += `<i class="me" style="top:${y(a)}"></i></button>`;
+  /* your friends beside the altimeter, at their share of their own climb: tap one to visit their mountain */
+  if (!VIEWX.on && !frHid())
+    for (const f of frAcc()) {
+      const kk = frSkillOf(f);
+      if (vSkill() && !kk && !UI.one) continue;
+      o += `<button class="phfm" data-phfv="${esc(f.id)}" style="--fc:${frCol(f.id)};top:${y(frFrac(f.summary, kk) * T)}" aria-label="Visit ${esc(f.name || 'Friend')}'s mountain" title="${esc(f.name || 'Friend')}">${frLetter(f.name)}</button>`;
+    }
+  return o;
 }
 
 function phWhole(a, T, cs, col) {
@@ -134,7 +142,7 @@ function phWhole(a, T, cs, col) {
   g += `<path d="${phD([...tr.pts.slice(0, me[2]), me])}" fill="none" style="stroke:${col}" stroke-width="${4.5 * k}" stroke-linecap="round"/>`;
   for (const c of cs.slice(0, 40)) {
     const [x, y] = tr.at(c.a / T);
-    g += `<circle cx="${x}" cy="${y}" r="${5.5 * k}" fill="rgba(255,255,255,.95)" stroke="rgba(0,0,0,.35)" stroke-width="${k}"><title>${esc(c.n)}</title></circle>`;
+    g += `<g class="phc" data-phk="${esc(c.k)}" role="button" tabindex="0" aria-label="${esc(c.n)}"><title>${esc(c.n)}</title><circle cx="${x}" cy="${y}" r="${16 * k}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${5.5 * k}" fill="rgba(255,255,255,.95)" stroke="rgba(0,0,0,.35)" stroke-width="${k}"/></g>`;
   }
   g += `<path d="M${pk[0]},${pk[1] - 2 * k} l0,${-18 * k} l${12 * k},${5 * k} l${-12 * k},${5 * k}" fill="#fff" stroke="#fff" stroke-width="${1.5 * k}"/>`;
   /* friends climb your mountain at their share of their own climb (Friends button in the dock hides them) */
@@ -143,9 +151,9 @@ function phWhole(a, T, cs, col) {
       const kk = frSkillOf(f);
       if (vSkill() && !kk && !UI.one) continue;
       const [x, y] = tr.at(frFrac(f.summary, kk));
-      g += `<g class="phfr" data-phfv="${esc(f.id)}" role="button" tabindex="0" aria-label="Visit ${esc(f.name || 'Friend')}'s mountain"><circle cx="${x}" cy="${y}" r="${9 * k}" fill="${frCol(f.id)}" stroke="#fff" stroke-width="${2 * k}"/><text x="${x}" y="${y + 3.6 * k}" text-anchor="middle" font-size="${10 * k}" class="frl">${frLetter(f.name)}</text></g>`;
+      g += `<g class="phfr" data-phfv="${esc(f.id)}" role="button" tabindex="0" aria-label="Visit ${esc(f.name || 'Friend')}'s mountain"><circle cx="${x}" cy="${y}" r="${9 * k}" fill="${frCol(f.id)}" stroke="#fff" stroke-width="${2 * k}"/><text x="${x}" y="${y + 3.6 * k}" text-anchor="middle" font-size="${10 * k}" class="frl">${frLetter(f.name)}</text><text x="${x + 13 * k}" y="${y + 4 * k}" font-size="${11 * k}" style="stroke-width:${3 * k}px">${esc(String(f.name || 'Friend').slice(0, 14))}</text></g>`;
     }
-  g += `<circle cx="${me[0]}" cy="${me[1]}" r="${17 * k}" style="fill:${col}" opacity=".3"/><circle cx="${me[0]}" cy="${me[1]}" r="${9 * k}" style="fill:${col}" stroke="#fff" stroke-width="${3 * k}"/>`;
+  g += `<g class="phme"${VIEWX.on ? '' : ' data-phk="me" role="button" tabindex="0" aria-label="You"'}><circle cx="${me[0]}" cy="${me[1]}" r="${17 * k}" style="fill:${col}" opacity=".3"/><circle cx="${me[0]}" cy="${me[1]}" r="${9 * k}" style="fill:${col}" stroke="#fff" stroke-width="${3 * k}"/></g>`;
   return `<svg class="phsvg" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The whole mountain">${g}</svg>`;
 }
 
@@ -186,7 +194,7 @@ function phRender() {
     if (locked) h += `<div class="phlock"><b>${esc(ZN[z])}</b><span>From ${fmt(Math.round(b[z]))} m · ${fmt(Math.round(b[z] - a))} m to go</span></div>`;
     h += phMeter(a, T, cs);
     h += `<button class="phmini gl" data-phv="whole" aria-label="See the whole mountain"><span class="ph" style="background-image:url(${phSrc(phMt())})"></span><span>Whole mountain</span></button>`;
-    if (nx) h += `<div class="phnext gl"><p>Next camp${SK.length > 1 ? ' · ' + esc(nx.s.name) : ''}</p><b>${esc(nx.c.n)}</b><small>+${fmt(metres(nx.c))} m</small></div>`;
+    if (nx) h += `<div class="phnext gl" data-phk="camp:${esc(nx.s.id)}:${esc(nx.c.id)}" role="button" tabindex="0"><p>Next camp${SK.length > 1 ? ' · ' + esc(nx.s.name) : ''}</p><b>${esc(nx.c.n)}</b><small>+${fmt(metres(nx.c))} m</small></div>`;
   }
   box.innerHTML = h;
   box.dataset.view = PH.view;
@@ -230,6 +238,11 @@ function phInit() {
     }
     const f = e.target.closest('[data-phfv]');
     if (f) return frEnter(f.dataset.phfv);
+    const c = e.target.closest('[data-phk]');
+    if (c) {
+      pick(c.dataset.phk);
+      return setTimeout(() => ffSheet('next'));
+    }
     if (e.target.closest('.phcard')) return;
     /* anywhere else: show or hide the controls, as a tap on the drawn mountain does; a tap on another zone's photo
        goes back to yours */
@@ -256,6 +269,28 @@ function phInit() {
       if (e.target.closest('[data-ffd=mtn]')) {
         PH.view = 'zone';
         PH.zone = PH.sel = -1;
+        setTimeout(phRender);
+      }
+    },
+    true
+  );
+  /* the confetti and the "new camp" moment live in the drawn stage, under the photo: lift them to the page */
+  for (const id of ['burst', 'moment']) document.body.appendChild($(id));
+  SC.burstPt = alt => {
+    if (!phOn()) return null;
+    const el = PH.view === 'whole' ? document.querySelector('#photo .phme circle:last-child') : document.querySelector('#photo .phmeter .me'),
+      r = el && el.getBoundingClientRect();
+    return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2];
+  };
+  /* Settings > Look > "Preview a zone's atmosphere": in the photo view, the zone's photo */
+  document.addEventListener(
+    'click',
+    e => {
+      const b = phOn() && e.target.closest('#modal [data-prevz]');
+      if (b) {
+        PH.view = 'zone';
+        PH.zone = +b.dataset.prevz === vZone(vAlt(P())) ? -1 : +b.dataset.prevz;
+        PH.sel = -1;
         setTimeout(phRender);
       }
     },

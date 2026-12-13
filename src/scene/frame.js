@@ -234,8 +234,9 @@ function obIcon(name, x, y, ms, bl) {
 /* confetti in a skill's colour, from a point on the mountain */
 function burstAt(alt, col) {
   if (reduced() || !SC.W) return;
-  const v = view(),
-    [x, y] = v.C(SC.g.pt(alt));
+  /* web app, photo view: the confetti start from you on the photo (SC.burstPt gives a point on the screen) */
+  const sp = SC.burstPt && SC.burstPt(alt),
+    [x, y] = sp || view().C(SC.g.pt(alt));
   if (x < 0 || y < 0 || x > SC.W || y > SC.H) return;
   const box = $('burst'),
     cols = [col, 'var(--acc)', 'var(--snow)', col];
