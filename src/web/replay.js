@@ -42,8 +42,8 @@ function rpOpen() {
   o.setAttribute('role', 'dialog');
   o.setAttribute('aria-modal', 'true');
   o.setAttribute('aria-label', 'Your climb, played back');
-  const video = typeof window.MediaRecorder === 'function' && NAT_OS !== 'android';
-  o.innerHTML = `<canvas></canvas><div class="rpbar"><button class="ghost" data-rpre>Play again</button>${video ? '<button class="go" data-rpvid>Save the video</button>' : ''}${NAT_OS === 'android' ? '' : '<button class="ghost" data-rppic>Save a picture</button>'}<button class="ffx" data-rpx aria-label="Close">&times;</button></div>`;
+  const video = typeof window.MediaRecorder === 'function' && (NAT_OS !== 'android' || andOn());
+  o.innerHTML = `<canvas></canvas><div class="rpbar"><button class="ghost" data-rpre>Play again</button>${video ? '<button class="go" data-rpvid>Save the video</button>' : ''}${NAT_OS === 'android' && !andOn() ? '' : '<button class="ghost" data-rppic>Save a picture</button>'}<button class="ffx" data-rpx aria-label="Close">&times;</button></div>`;
   document.body.appendChild(o);
   const cv = o.querySelector('canvas'),
     k = innerWidth > innerHeight ? 1280 / innerWidth : 720 / innerWidth;
@@ -152,6 +152,7 @@ function rpPlay(then) {
 }
 /* share sheet where there is one for files, else a download */
 async function rpGive(blob, name) {
+  if (andOn()) return andGive(blob, name);
   const file = new File([blob], name, { type: blob.type });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {

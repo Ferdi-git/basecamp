@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_next">Next camp</string>
+    <string name="w_climb">Your mountain</string>
+    <string name="w_plus">Height and +</string>
+    <string name="s_did">I just did…</string>
+    <string name="s_did_long">Add something I just did</string>
+    <string name="s_photo">Add a picture</string>
+    <string name="s_camp">Today\'s camp</string>
+</resources>

@@ -534,6 +534,76 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     await pc.close();
   }
 
+  /* 11. the Android app's page side (web/android.js), with a pretend phone */
+  {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await c.route(SB + '/**', fake);
+    await c.route(/fonts\.(googleapis|gstatic)\.com|api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    await c.addInitScript(() => {
+      window.__BC_TEST = 1;
+      const calls = (window.__calls = []);
+      window.__go = { go: 'did' };
+      window.Capacitor = {
+        isNativePlatform: () => true,
+        PluginHeaders: [{ name: 'Basecamp' }],
+        nativePromise: async (p, m, o) => {
+          calls.push([m, JSON.parse(JSON.stringify(o))]);
+          if (m === 'take') { const g = window.__go; window.__go = { go: '' }; return g; }
+          return m === 'askNotify' ? { ok: window.__allow !== false } : m === 'listen' ? { text: 'zzqx for 3 hours' } : m === 'pick' ? { image: '' } : {};
+        },
+      };
+    });
+    const g = await c.newPage();
+    g.setDefaultTimeout(8000);
+    g.on('pageerror', e => errs.push('PAGEERROR android ' + e.message));
+    await g.goto(URL0);
+    await g.waitForTimeout(1800);
+    check(!(await g.evaluate(() => window.__calls.some(x => x[0] === 'take'))), 'android: a shortcut waits until you are signed in');
+    await g.fill('#si-email', 'me@test.dev'); await g.fill('#si-pw', 'newsummit99'); await g.click('#signin .go');
+    await g.waitForSelector('#signin', { state: 'detached' });
+    await g.waitForFunction(() => window.__calls.some(x => x[0] === 'take'));
+    await g.waitForTimeout(400);
+    check(await g.isVisible('#did input[name=n]'), 'android: the shortcut opens "I just did…"');
+    const last = () => g.evaluate(() => { const l = window.__calls.filter(x => x[0] === 'sync'); return l[l.length - 1][1]; });
+    let st = await last();
+    check(st.alt >= 0 && st.zn && st.skills.length > 0 && !st.remind && !st.icon && !st.live, 'android: the phone gets the height and camps, every switch off at first');
+    await g.click('[data-didmic]');
+    await g.waitForTimeout(300);
+    check((await g.inputValue('#did input[name=n]')) === 'zzqx for 3 hours' && !!(await g.$('[data-didz=M][aria-pressed=true]')), 'android: dictation fills the line');
+    const go = x => g.evaluate(v => { window.__go = v; window.dispatchEvent(new Event('basecampgo')); }, x);
+    const px = await g.evaluate(() => { const k = document.createElement('canvas'); k.width = k.height = 40; return k.toDataURL('image/jpeg').split(',')[1]; });
+    await go({ go: 'share', image: px });
+    await g.waitForSelector('#wv .wvbig img');
+    check((await g.$$('#wv [data-wset]')).length > 0, 'android: a shared picture lands on the wall, ready to pick its skill');
+    await g.waitForTimeout(800);
+    await go({ go: 'camp' });
+    await g.waitForTimeout(400);
+    check(!(await g.isVisible('#wv')) && (await g.evaluate(() => document.getElementById('ffsheet').dataset.k)) === 'next', "android: today's camp opens its card");
+    await g.evaluate(() => { document.querySelector('[data-ffclose]').click(); document.querySelector('[data-ffd=gear]').click(); });
+    await g.evaluate(() => { window.__allow = false; });
+    await g.click('[data-and=remind][data-on="1"]');
+    await g.waitForTimeout(200);
+    check(!(await last()).remind, 'android: no reminder when notifications are refused');
+    await g.evaluate(() => { window.__allow = true; });
+    await g.click('[data-and=remind][data-on="1"]');
+    await g.waitForTimeout(200);
+    await g.click('[data-and=live][data-on=week]');
+    await g.waitForTimeout(200);
+    await g.click('[data-and=goal][data-on="50"]');
+    st = await last();
+    check(st.remind === true && st.live.k === 'week' && st.live.goal === 250 && Array.isArray(st.live.days), 'android: reminder and weekly line reach the phone');
+    await g.click('[data-and=live][data-on=date]');
+    await g.waitForTimeout(200);
+    await g.fill('[data-andf=name]', 'Exam');
+    await g.fill('[data-andf=day]', '2099-06-01');
+    await g.dispatchEvent('[data-andf=day]', 'change');
+    await g.waitForTimeout(200);
+    st = await last();
+    check(st.live.k === 'date' && st.live.n === 'Exam' && st.live.at > Date.now(), 'android: a date to count down to');
+    if (process.env.BC_SHOT) { await g.locator('[data-and=live]').first().scrollIntoViewIfNeeded(); await g.screenshot({ path: process.env.BC_SHOT }); }
+    await c.close();
+  }
+
   /* 10. December 2026: hold to plant, tree, order, search, guess, your climb, replay, light, own photo, swipe, QR, wide */
   {
     const open = async (w, h, mob, hour, q) => {
