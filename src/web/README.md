@@ -40,7 +40,7 @@ The artifact stays the model and the backup; both builds come from the same `src
 ## The web files, and where to add a feature
 
 Each `web/*.js` file is one feature, appended after the shared code in the order of `web/manifest.json`
-(friends, did, wall, milestones, ff, native, settings-tabs, app). They all share one scope: a file can use what an
+(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, tour, settings-tabs, app). They all share one scope: a file can use what an
 earlier file defines. The shared code (scene/, ui/, settings/) never names a web function (lint would fail in the
 artifact build): it calls an optional hook on `SC` instead, and the web file sets it.
 
@@ -53,6 +53,10 @@ artifact build): it calls an optional hook on `SC` instead, and the web file set
 | `SC.lite` / `SC.fade` | scene/frame.js | ff.js | rest view: details hidden (`lite`) or easing in and out (`fade` 0 to 1) |
 | `SC.msCard(sid, camp)` | ui/card.js | milestones.js | the milestone section of a camp card |
 | `SC.genExtra()` / `SC.genClick(d)` | settings/tab-general.js | native.js | extra rows (app version, updates) in Settings |
+| `SC.onCommit(before, after, ev)` | actions/commit.js | moments.js | change the events of a saved change; sounds; patches |
+| `SC.moment(e)` | actions/events.js | moments.js | a full-screen moment instead of the card (true = handled) |
+| `SC.campCard({...})` | ui/card.js | camps.js | the short camp card |
+| `SC.routeView(el)` / `SC.routeGrip(c)` | ui/route.js | camps.js | the route as a tree / the drag handle |
 
 Recipes:
 - A new panel in full screen: add a dock button in `ff.js` (`data-ffd=…`, `FF_TITLES`) and render into `#ffsheet`.
@@ -75,3 +79,13 @@ Pages check version.json (start, every 30 min, back on screen). Site: toast "Upd
 index.html from the site into localStorage `basecamp:ota` ({base, v, html}); on the next start the loader writes it in
 place of the bundled page (the rest is swallowed by a hidden `<plaintext>`). A newer app bundle drops an older download.
 Both app builds therefore allow inline scripts in their CSP. Manual end-to-end check: /root/scripts/otatest.js.
+
+## December 2026 additions
+- `sky.js`: light by time of day (`body[data-sky]`), night camp (`body.bivouac`), moving clouds and snow. `window.__BC_HOUR` fixes the hour in tests.
+- `ownphoto.js`: settings `own` = [{k:'own:…', id (storage), name, w, h, path}]; `phs` = {skill: photo key}.
+- Photos: `<name>.jpg` (~1280 px) everywhere, `<name>-xl.jpg` (2400 px, `PH_XL`) only on screens 1000 px wide or more, never in the Android app.
+- `camps.js`: camp card, hold to clear (keyboard press clears at once), document `times` {by:{key: start}}, reorder, tree, search (`/`).
+- `patches.js`: worked out from progress, wall and friends; setting `pt` = {id: day won} (1 = earned before patches existed).
+- `replay.js` draws on a canvas: a photo from another host needs CORS (Supabase storage has it).
+- `qr.js`: the link `?f=CODE` fills in a friend's code; the person still presses Add.
+- `did.js`: `didGuess(text)`; voice needs `SpeechRecognition` (Chrome, Edge, Safari; not Electron, not the Android WebView).

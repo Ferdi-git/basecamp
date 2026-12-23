@@ -7,6 +7,14 @@
    full screen layout. */
 const WALL = { open: false, f: '', view: null, armed: '', pend: [], local: {}, cur: '' };
 const WALL_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+/* short clips too: they play by themselves, muted, while they are on screen */
+const WALL_VID = ['video/mp4', 'video/webm'];
+const WALL_VMAX = 20;
+const isVid = id => /\.(mp4|webm)$/i.test(id) || WALL.pend.some(x => x.id === id && x.vid);
+const wallShow = (x, alt, big) =>
+  isVid(x.id)
+    ? `<video src="${esc(wallSrc(x.id))}" muted loop playsinline preload="metadata" ${big ? 'controls autoplay' : 'data-wauto'} aria-label="${esc(alt)}"></video>`
+    : `<img src="${esc(wallSrc(x.id))}" alt="${esc(alt)}"${big ? '' : ' loading="lazy"'}>`;
 
 function wallDoc() {
   const d = Store.get('wall');
@@ -51,7 +59,7 @@ function wallDefaultSkill() {
   const f = document.createElement('input');
   f.type = 'file';
   f.id = 'wfile';
-  f.accept = WALL_TYPES.join(',');
+  f.accept = WALL_TYPES.concat(WALL_VID).join(',');
   f.multiple = true;
   f.hidden = true;
   document.body.appendChild(f);
@@ -92,16 +100,17 @@ function wallRender() {
     ? `<div class="wgrid">${shown
         .map((x, i) => {
           const s = wallSkill(x.s);
-          return `<figure class="wit${x.up ? ' up' : ''}"><button data-wi="${i}" aria-label="Open ${esc(x.t || 'picture')}"><img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}" loading="lazy"></button><figcaption><span class="wdot" style="background:${esc(s.col)}"></span>${esc(s.name)}${x.t ? ` · <b>${esc(x.t)}</b>` : ''}</figcaption></figure>`;
+          return `<figure class="wit${x.up ? ' up' : ''}"><button data-wi="${i}" aria-label="Open ${esc(x.t || 'picture')}">${wallShow(x, x.t || s.name)}</button><figcaption><span class="wdot" style="background:${esc(s.col)}"></span>${esc(s.name)}${x.t ? ` · <b>${esc(x.t)}</b>` : ''}</figcaption></figure>`;
         })
         .join('')}</div>`
-    : `<div class="wempty"><div class="wempty-ic">${SHI.pic}</div><h3>${all.length ? 'Nothing for this skill yet' : 'Your wall is empty'}</h3><p>Add pictures of what you made and link each one to a skill.</p></div>`;
+    : `<div class="wempty"><div class="wempty-ic">${SHI.pic}</div><h3>${all.length ? 'Nothing for this skill yet' : 'Your wall is empty'}</h3><p>Add pictures or short clips of what you made and link each one to a skill.</p></div>`;
   $('wv').innerHTML =
     `<div class="wvhead"><h2>Wall</h2><span class="wcount">${all.length ? plural(all.length, 'picture') : ''}</span>` +
     `<button class="wvadd" data-wadd ${!SHOWX.ns || !canWrite() ? 'disabled' : ''}>+ Add pictures</button>` +
     `<button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
     chips +
     `<div class="wvbody">${grid}</div>`;
+  wallPlay();
 }
 function wallRenderView(shown) {
   const n = shown.length;
@@ -116,10 +125,27 @@ function wallRenderView(shown) {
   WALL.cur = x.id;
   $('wv').innerHTML =
     `<div class="wvhead"><button class="ffx" data-wback aria-label="Back to the wall">&lsaquo;</button><h2>${esc(x.t || s.name)}</h2><span class="wcount">${i + 1} of ${n}</span><button class="ffx" data-wclose aria-label="Close the wall">&times;</button></div>` +
-    `<div class="wvbig">${n > 1 ? `<button class="wnav" data-wstep="-1" aria-label="Previous">&lsaquo;</button>` : ''}<img src="${esc(wallSrc(x.id))}" alt="${esc(x.t || s.name)}">${n > 1 ? `<button class="wnav r" data-wstep="1" aria-label="Next">&rsaquo;</button>` : ''}</div>` +
+    `<div class="wvbig">${n > 1 ? `<button class="wnav" data-wstep="-1" aria-label="Previous">&lsaquo;</button>` : ''}${wallShow(x, x.t || s.name, true)}${n > 1 ? `<button class="wnav r" data-wstep="1" aria-label="Next">&rsaquo;</button>` : ''}</div>` +
     `<div class="wvedit"><input class="wcap" data-wcap="${esc(x.id)}" maxlength="80" placeholder="Add a caption" value="${esc(x.t || '')}" aria-label="Caption">` +
     `<div class="wchips" role="group" aria-label="Skill of this picture">${SK.map(k => `<button class="wchip2" data-wset="${esc(k.id)}" data-id="${esc(x.id)}" aria-pressed="${x.s === k.id}"><i style="background:${esc(k.col)}"></i>${esc(k.name)}</button>`).join('')}</div>` +
     `${msWallPick(x)}<div class="wvfoot"><span class="ck">${x.up ? '<span class="wspin"></span>Uploading…' : x.at ? 'Added ' + esc(fmtDate(x.at)) : ''}</span>${x.up ? '' : `<button class="link wdel" data-wdel="${esc(x.id)}">${WALL.armed === x.id ? 'Click again to remove' : 'Remove from the wall'}</button>`}</div></div>`;
+}
+
+/* clips play only while they are visible (and never with reduced motion) */
+function wallPlay() {
+  if (WALL.io) WALL.io.disconnect();
+  const vs = $('wv').querySelectorAll('[data-wauto]');
+  if (!vs.length || reduced()) return;
+  WALL.io = new IntersectionObserver(
+    l => {
+      for (const e of l) {
+        if (e.isIntersecting) e.target.play().catch(() => {});
+        else e.target.pause();
+      }
+    },
+    { root: $('wv').querySelector('.wvbody'), threshold: 0.4 }
+  );
+  for (const v of vs) WALL.io.observe(v);
 }
 
 function wallSet(id, fn) {
@@ -130,7 +156,7 @@ function wallSet(id, fn) {
 /* phone photos are several MB: send a 2048 px WebP (JPEG where WebP can't be made) instead, usually 10 to 30 times
    smaller. GIFs (maybe animated) and pictures already small go as they are. */
 async function wallShrink(file) {
-  if (file.type === 'image/gif' || file.size < 400 * 1024 || typeof createImageBitmap !== 'function') return file;
+  if (file.type === 'image/gif' || WALL_VID.includes(file.type) || file.size < 400 * 1024 || typeof createImageBitmap !== 'function') return file;
   try {
     const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }),
       k = Math.min(1, 2048 / Math.max(bm.width, bm.height)),
@@ -149,7 +175,10 @@ async function wallShrink(file) {
 async function wallAdd(files) {
   if (!SHOWX.ns || !canWrite()) return;
   const list = [...files].filter(f => {
-    if (!WALL_TYPES.includes(f.type)) toast('Use PNG, JPEG, WebP or GIF pictures.');
+    if (WALL_VID.includes(f.type)) {
+      if (f.size <= WALL_VMAX * 1024 * 1024) return true;
+      toast(`That clip is over ${WALL_VMAX} MB. Trim it to a few seconds and try again.`);
+    } else if (!WALL_TYPES.includes(f.type)) toast('Use PNG, JPEG, WebP or GIF pictures, or MP4 or WebM clips.');
     else if (f.size > 40 * 1024 * 1024) toast('That picture is over 40 MB. Export a smaller version and try again.');
     else return true;
     return false;
@@ -160,7 +189,7 @@ async function wallAdd(files) {
     pend = list.slice(0, 12).map((file, i) => {
       const id = 'up:' + now + ':' + i;
       WALL.local[id] = URL.createObjectURL(file);
-      return { id, s: wallDefaultSkill(), t: cleanTitle(String(file.name || '').replace(/\.[^.]+$/, '')).slice(0, 80), at: now + i, up: true, file };
+      return { id, s: wallDefaultSkill(), t: cleanTitle(String(file.name || '').replace(/\.[^.]+$/, '')).slice(0, 80), at: now + i, up: true, vid: WALL_VID.includes(file.type), file };
     });
   WALL.pend = WALL.pend.concat(pend);
   WALL.f = '';

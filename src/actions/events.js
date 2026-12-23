@@ -89,6 +89,8 @@ function eventText(e) {
   return eventDef(e).toast(e);
 }
 function moment(e) {
+  /* web app: a full-screen moment for some events (web/moments.js) */
+  if (SC.moment && SC.moment(e)) return;
   const m = $('moment');
   const { kick = '', title = '', text = '', btn = '', warn = false } = eventDef(e).moment(e);
   m.className = 'moment' + (warn ? ' warn' : '');

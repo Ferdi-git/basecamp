@@ -30,13 +30,14 @@ const FFI = {
   friends:
     '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7.5" cy="7" r="3"/><path d="M2 17c.6-3 2.8-4.5 5.5-4.5S12.4 14 13 17"/><circle cx="14" cy="6" r="2.3"/><path d="M14 11c2.2 0 3.6 1.4 4 4"/></svg>',
   /* symmetric around the centre (the old one sat 0.7 px high in its circle) */
+  find: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5"/><path d="m12.6 12.6 4 4"/></svg>',
   gear: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8.72 2.31L11.28 2.31L11.45 4.18L13.09 4.86L14.54 3.65L16.35 5.46L15.14 6.91L15.82 8.55L17.69 8.72L17.69 11.28L15.82 11.45L15.14 13.09L16.35 14.54L14.54 16.35L13.09 15.14L11.45 15.82L11.28 17.69L8.72 17.69L8.55 15.82L6.91 15.14L5.46 16.35L3.65 14.54L4.86 13.09L4.18 11.45L2.31 11.28L2.31 8.72L4.18 8.55L4.86 6.91L3.65 5.46L5.46 3.65L6.91 4.86L8.55 4.18Z"/><circle cx="10" cy="10" r="2.6"/></svg>',
   down: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>',
   back: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>',
 };
 /* quiet time before the controls fade and the view recentres (his rule: the same, 10 s) */
 const FF_WAIT = 10000;
-const FF_TITLES = { skills: 'Mountains', did: 'I just did…', friends: 'Friends' };
+const FF_TITLES = { skills: 'Mountains', did: 'I just did…', friends: 'Friends', find: 'Search', you: 'Your climb' };
 
 /* the camera: the whole mountain; a phone held upright gets closer so the mountain fills the screen, while
    friends' mountains (shown up to 1.6 times the whole-mountain zoom) stay in view */
@@ -101,6 +102,7 @@ function ffShow(on) {
   } else ffSheet('');
   ffRender();
   frame();
+  if (on) wideShow();
 }
 /* the camps, zones and obstacles ease out (slowly, going to rest) and back in (quickly, on a touch) */
 function ffFade(on) {
@@ -129,7 +131,8 @@ function ffFade(on) {
 function ffPoke() {
   clearTimeout(FF.timer);
   FF.timer = setTimeout(() => {
-    if (FF.sheet || WALL.open || !$('modal').hidden || $('moment').hidden === false) return ffPoke();
+    /* on a wide screen the route at the left goes with the controls */
+    if ((FF.sheet && !(FF.sheet === 'route' && document.body.classList.contains('wide'))) || WALL.open || !$('modal').hidden || $('moment').hidden === false || $('tour')) return ffPoke();
     ffShow(false);
   }, FF_WAIT);
 }
@@ -156,6 +159,10 @@ function ffSheet(k) {
     FR.msg = '';
     frWinRender();
     frLoad();
+  } else if (k === 'you') youRender();
+  else if (k === 'find') {
+    findRender();
+    setTimeout(() => FF.sheet === 'find' && $('find').querySelector('input').focus({ preventScroll: true }), 60);
   }
   ffHead();
   ffRender();
@@ -167,8 +174,10 @@ function ffHead() {
     tabs =
       k === 'next'
         ? `<button class="ffback" data-ffsheet="route" aria-label="Back to the route">&lsaquo; Route</button>`
+        : k === 'route' && vSkill() && !VIEWX.on
+          ? `<h2>${esc(vSkill().name)}</h2><div class="seg ffseg" role="group" aria-label="Show the route as"><button data-tree="0" aria-pressed="${!TREE.on}">List</button><button data-tree="1" aria-pressed="${TREE.on}">Tree</button></div>`
         : `<h2>${esc(k === 'route' ? (vSkill() ? vSkill().name + ' route' : 'Route') : FF_TITLES[k] || '')}</h2>`;
-  $('ffhead').innerHTML = `<span class="ffgrab" aria-hidden="true"></span>${tabs}<button class="ffx" data-ffclose aria-label="Close">&times;</button>`;
+  $('ffhead').innerHTML = `<span class="ffgrab" aria-hidden="true"></span>${tabs}${k === 'route' || k === 'skills' || k === 'next' ? `<button class="ffx fffind" data-ffsheet="find" aria-label="Search">${FFI.find}</button>` : ''}<button class="ffx" data-ffclose aria-label="Close">&times;</button>`;
 }
 
 function ffRender() {
@@ -184,6 +193,7 @@ function ffRender() {
   if (FF.sheet === 'did' && !DID.open) ffSheet('');
   if (key === FF.key) return;
   FF.key = key;
+  if (FF.sheet === 'route') ffHead();
   const cap = vf
     ? `<button class="ffcap gl" data-fvexit aria-label="Back to my mountain">${FFI.back}<span class="frdot" style="background:${frCol(vf.id)}">${frLetter(vf.name)}</span><span class="ffvis"><small>Visiting</small><b>${esc(vf.name || 'Friend')}'s mountain</b></span></button>`
     : `<button class="ffcap gl" data-ffsheet="skills" aria-label="Choose a mountain">${tile(one || null)}<b>${esc(one ? one.name : 'Basecamp')}</b>${FFI.down}</button>`;
@@ -199,7 +209,7 @@ function ffRender() {
   const inc = FR.list.filter(f => f.status === 'pending' && f.dir === 'in').length;
   $('ffui').innerHTML =
     `<div class="fftop">${cap}</div>` +
-    `<div class="ffalt"><b>${fmt(a)}<small>m</small></b><div>of ${fmt(T)} m · ${ZN[vZone(a)]}</div></div>` +
+    `<${vf ? 'div' : 'button data-ffsheet="you" aria-label="Your climb: profile, days and patches"'} class="ffalt"><b>${fmt(a)}<small>m</small></b><span>of ${fmt(T)} m · ${ZN[vZone(a)]}</span></${vf ? 'div' : 'button'}>` +
     rail +
     `<nav class="ffdock gl" aria-label="Basecamp">` +
     `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
@@ -319,6 +329,12 @@ if (FF.on) {
   });
   ffIdle();
   document.addEventListener('click', e => {
+    const tr = e.target.closest('[data-tree]');
+    if (tr) {
+      TREE.on = tr.dataset.tree === '1';
+      renderRoute();
+      return ffHead();
+    }
     /* a camp opened from the route shows its card */
     if (FF.sheet === 'route' && e.target.closest('[data-open]')) setTimeout(() => ffSheet('next'));
     const s = e.target.closest('[data-ffsheet]');
@@ -370,7 +386,8 @@ if (FF.on) {
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('modal').hidden) {
-      if (FF.sheet) ffSheet('');
+      if ($('tour')) $('tour').remove();
+      else if (FF.sheet) ffSheet('');
       else if (FF.show) ffShow(false);
     }
   });

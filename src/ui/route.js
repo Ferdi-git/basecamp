@@ -2,10 +2,12 @@
 function renderRoute() {
   const r = $('route'),
     p = P();
+  /* web app: another view of the route (the tree, web/camps.js) */
+  if (SC.routeView && SC.routeView(r)) return;
   if (UI.sel === 'all') {
     const bars = SK.map(s => {
       const m = skillMetres(s.id);
-      return `<div class="ov"><button data-goto="${esc(s.id)}">${tile(s)}${esc(s.name)}</button><div class="bar" role="img" aria-label="${esc(s.name)}: ${fmt(m.got)} of ${fmt(m.tot)} m"><i style="width:${((m.got / m.tot) * 100).toFixed(1)}%;background:${s.col}"></i></div><span class="ck">${doneCount(s.id)}/${s.camps.length}</span></div>`;
+      return `<div class="ov"><button data-goto="${esc(s.id)}">${tile(s)}${esc(s.name)}</button><div class="bar" role="img" aria-label="${esc(s.name)}: ${fmt(m.got)} of ${fmt(m.tot)} m"><i style="width:${((m.got / m.tot) * 100).toFixed(1)}%;background:${s.col}"></i></div><span class="ck"${IS_WEB ? ` title="${doneCount(s.id)} of ${s.camps.length} camps"` : ''}>${IS_WEB ? Math.round((m.got / Math.max(1, m.tot)) * 100) + '%' : doneCount(s.id) + '/' + s.camps.length}</span></div>`;
     }).join('');
     const days = [];
     const t0 = dayStart(Date.now());
@@ -25,7 +27,7 @@ function renderRoute() {
               .join('')
           : '<i class="e"></i>';
         const wd = new Date(t).getDay();
-        return `<div class="${i === 13 ? 'td' : ''}">${dots}<small>${i === 13 ? 'Today' : 'SMTWTFS'[wd]}</small></div>`;
+        return `<div class="${i === 13 ? 'td' : ''}">${dots}<small>${i === 13 ? 'Today' : IS_WEB && i === 12 ? '' : 'SMTWTFS'[wd]}</small></div>`;
       })
       .join('');
     const recent = p.log
@@ -37,7 +39,7 @@ function renderRoute() {
         return `<li><span class="dot" style="background:${s.col}"></span><div>${e.k === 's' ? `Session on ${esc(s.name)}${e.via ? ' (from a chat)' : ''}${e.n ? ': ' + esc(e.n) : ''}` : `Cleared ${esc(campName(e.s, e.c))}`}</div><span>+${e.m} m · ${fmtDate(e.t)}</span></li>`;
       })
       .join('');
-    r.innerHTML = `<div class="rhead"><div><h2>All skills</h2><p class="goal">The summit is every skill's big goal: ${fmt(SUM)} m in all.</p></div></div><div class="ovgrid"><div class="panel"><h3>Progress by skill</h3>${bars}</div><div class="panel"><h3>Last 14 days</h3><div class="strip">${strip}</div><p class="ck" style="margin:10px 0 0">${streak() ? `${plural(streak(), 'day')} in a row. Keep the streak alive.` : 'Log a session or clear a camp to start a streak.'}</p></div><div class="panel"><h3>Climb log</h3>${recent ? `<ul class="loglist">${recent}</ul>` : '<p class="empty">Nothing yet. Your sessions and camps will show up here.</p>'}</div></div>`;
+    r.innerHTML = `<div class="rhead"><div><h2>All skills</h2><p class="goal">The summit is every skill's big goal: ${fmt(SUM)} m in all.</p></div></div><div class="ovgrid"><div class="panel"><h3>Progress by skill</h3>${bars}</div><div class="panel"><h3>Last 14 days</h3><div class="strip">${strip}</div><p class="ck" style="margin:10px 0 0">${streak() ? `${plural(streak(), 'day')} in a row. Keep the streak alive.` : IS_WEB ? 'Clear a camp to start a streak.' : 'Log a session or clear a camp to start a streak.'}</p></div><div class="panel"><h3>Climb log</h3>${recent ? `<ul class="loglist">${recent}</ul>` : '<p class="empty">Nothing yet. ' + (IS_WEB ? 'The camps you clear' : 'Your sessions and camps') + ' will show up here.</p>'}</div></div>`;
     return;
   }
   const s = sk(UI.sel);
@@ -100,7 +102,7 @@ function renderRoute() {
           lk = sc.filter(x => !isDone(s.id, x.id)).length;
         return (
           head +
-          `<div class="camp${op.has(i) ? ' next' : ''}${inFold(i) ? ' inner' : ''}${c.ms ? ' msc' : ''}" style="--c:${s.col}"><button class="chk" data-c="${esc(c.id)}" aria-pressed="${!!d}"${lk ? ' data-lock="1"' : ''} aria-label="${d ? 'Undo' : lk ? 'Locked:' : 'Clear'} ${esc(c.n)}" title="${d ? 'Undo this camp' : lk ? 'Unlocks once every camp of its stage is done' : 'Clear this camp'}">${d ? '&#10003;' : c.ms ? ICONS.flag : ''}</button><button class="open" data-open="${esc(c.id)}"><span class="nm">${c.ms ? '<span class="mk">Milestone</span>' : ''}<span class="n">${esc(c.n)}</span>${op.has(i) ? '<span class="nx">Open now</span>' : lk ? `<span class="nx lk">${sc.length - lk} of ${sc.length} done</span>` : ''}</span><span class="d">${d ? (d.t ? 'Cleared ' + fmtDate(d.t) + ' · ' : 'Before Basecamp · ') + esc(c.w) : esc(c.w)}</span></button><div class="m">${c.z}, ${metres(c)} m</div></div>`
+          `<div class="camp${op.has(i) ? ' next' : ''}${inFold(i) ? ' inner' : ''}${c.ms ? ' msc' : ''}" style="--c:${s.col}"><button class="chk" data-c="${esc(c.id)}" aria-pressed="${!!d}"${lk ? ' data-lock="1"' : ''} aria-label="${d ? 'Undo' : lk ? 'Locked:' : 'Clear'} ${esc(c.n)}" title="${d ? 'Undo this camp' : lk ? 'Unlocks once every camp of its stage is done' : 'Clear this camp'}">${d ? '&#10003;' : c.ms ? ICONS.flag : ''}</button>${SC.routeGrip && !short && !d ? SC.routeGrip(c) : ''}<button class="open" data-open="${esc(c.id)}"><span class="nm">${c.ms ? '<span class="mk">Milestone</span>' : ''}<span class="n">${esc(c.n)}</span>${op.has(i) ? '<span class="nx">Open now</span>' : lk ? `<span class="nx lk">${sc.length - lk} of ${sc.length} done</span>` : ''}</span><span class="d">${d ? (d.t ? 'Cleared ' + fmtDate(d.t) + ' · ' : 'Before Basecamp · ') + esc(c.w) : esc(c.w)}</span></button><div class="m">${c.z}, ${metres(c)} m</div></div>`
         );
       })
       .join('') +

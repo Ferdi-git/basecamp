@@ -82,51 +82,55 @@ function renderCard() {
         if (near) reach += metres(cp);
         else for (let j = 0; j <= i; j++) if (!isDone(sid, s.camps[j].id)) reach += metres(s.camps[j]);
       }
-      h = `<p class="ck">${d ? 'Cleared' : near ? 'Open now' : lk.length ? 'Locked' : 'Later'} · ${esc(s.name)} camp ${i + 1} of ${s.camps.length}${cp.ms ? ` · milestone of stage ${stageNum(stageOf(s, i))}` : ''}${near && op.length > 1 ? ` · ${op.length} open, any order` : ''}</p><h3>${esc(cp.n)}</h3>`;
-      h += `<div class="dw"><b>Done when:</b> ${esc(cp.w || 'you decide it is done')}</div>`;
-      h += `<p class="ck">Size ${cp.z}, worth ${metres(cp)} m.${d ? (d.t ? ` Cleared ${fmtDate(d.t)}.` : ' Cleared before Basecamp.') : ` About ${fmt(Math.min(reach, VSUM()))} m once you get there.`}</p>`;
-      if (cp.gate) {
-        const sc = stageCamps(s, i),
-          nd = sc.filter(x => isDone(sid, x.id)).length;
-        h += `<p class="ck" style="margin-top:10px">This stage: ${nd} of ${sc.length} done.${d ? '' : lk.length ? ` It unlocks when all ${sc.length} are.` : ` It's unlocked: clear it when you're ready.`}</p><div class="prog" style="--sc:${s.col}"><i style="width:${((nd / Math.max(1, sc.length)) * 100).toFixed(0)}%"></i></div><ol class="steps" style="--sc:${s.col}">${sc
-          .map(x => {
-            const dn = isDone(sid, x.id);
-            return `<li class="${dn ? 'd' : ''}"><span class="stp" aria-hidden="true">${dn ? '&#10003;' : ''}</span><span>${esc(x.n)}</span></li>`;
-          })
-          .join('')}</ol>`;
-      } else if (!d && !SC.noSteps) {
-        if (stp && stp.length) {
-          const n = stp.filter(x => x.d).length;
-          h += `<p class="ck" style="margin-top:10px">Steps, ${n} of ${stp.length} done</p><div class="prog" style="--sc:${s.col}"><i style="width:${((n / stp.length) * 100).toFixed(0)}%"></i></div><ol class="steps" style="--sc:${s.col}">${stp.map((x, j) => `<li class="${x.d ? 'd' : ''}"><button class="stp" data-j="${j}" aria-pressed="${!!x.d}" aria-label="Step ${j + 1}: ${esc(x.t)}">${x.d ? '&#10003;' : j + 1}</button><span>${esc(x.t)}</span><button class="sdel" data-del="${j}" aria-label="Remove step ${j + 1}" title="Remove">&times;</button></li>`).join('')}</ol>`;
-        } else if (!busy)
-          h += `<p class="ck" style="margin:10px 0 6px">${near && G.state !== 'off' ? 'No steps yet. Add your own, or let the guide break this camp down.' : 'No steps yet. Add your own below.'}</p>`;
-        if (busy)
-          h += `<div class="think"><span class="dots3"><i></i><i></i><i></i></span> The guide is breaking it into steps <button class="link" data-a="cancelsteps">Cancel</button></div>`;
-        h += `<form class="addstep" data-add="1"><input name="t" maxlength="160" placeholder="Add a step" aria-label="Add a step to ${esc(cp.n)}"><button class="ghost" aria-label="Add step">Add</button></form>`;
-      }
-      if (cp.ms) h += SC.msCard ? SC.msCard(sid, cp) : showSection(sid, cp);
-      h +=
-        `<div class="acts">` +
-        (d
-          ? `<button class="ghost" data-a="undo">Undo camp</button>`
-          : lk.length
-            ? `<button class="go" disabled title="Unlocks once every camp of this stage is done">Clear camp</button>`
-            : `<button class="go" data-a="clear">Clear camp</button>`) +
-        (d || cp.gate || G.state === 'off' || SC.noSteps
-          ? ''
-          : `<button class="ghost" data-a="${stp && stp.length ? 'ask' : 'break'}" ${busy ? 'disabled' : ''}>${stp && stp.length ? 'Ask the guide' : 'Break into steps'}</button>`) +
-        back +
-        `</div>`;
-      if (!d && !lk.length) {
-        const ln = [];
-        if (!cp.gate && !SC.noSteps && stp && stp.length && G.state !== 'off')
+      /* web app: a shorter card (web/camps.js) */
+      if (SC.campCard) h = SC.campCard({ s, sid, cp, i, d, near, lk, reach: Math.min(reach, VSUM()), back });
+      else {
+        h = `<p class="ck">${d ? 'Cleared' : near ? 'Open now' : lk.length ? 'Locked' : 'Later'} · ${esc(s.name)} camp ${i + 1} of ${s.camps.length}${cp.ms ? ` · milestone of stage ${stageNum(stageOf(s, i))}` : ''}${near && op.length > 1 ? ` · ${op.length} open, any order` : ''}</p><h3>${esc(cp.n)}</h3>`;
+        h += `<div class="dw"><b>Done when:</b> ${esc(cp.w || 'you decide it is done')}</div>`;
+        h += `<p class="ck">Size ${cp.z}, worth ${metres(cp)} m.${d ? (d.t ? ` Cleared ${fmtDate(d.t)}.` : ' Cleared before Basecamp.') : ` About ${fmt(Math.min(reach, VSUM()))} m once you get there.`}</p>`;
+        if (cp.gate) {
+          const sc = stageCamps(s, i),
+            nd = sc.filter(x => isDone(sid, x.id)).length;
+          h += `<p class="ck" style="margin-top:10px">This stage: ${nd} of ${sc.length} done.${d ? '' : lk.length ? ` It unlocks when all ${sc.length} are.` : ` It's unlocked: clear it when you're ready.`}</p><div class="prog" style="--sc:${s.col}"><i style="width:${((nd / Math.max(1, sc.length)) * 100).toFixed(0)}%"></i></div><ol class="steps" style="--sc:${s.col}">${sc
+            .map(x => {
+              const dn = isDone(sid, x.id);
+              return `<li class="${dn ? 'd' : ''}"><span class="stp" aria-hidden="true">${dn ? '&#10003;' : ''}</span><span>${esc(x.n)}</span></li>`;
+            })
+            .join('')}</ol>`;
+        } else if (!d && !SC.noSteps) {
+          if (stp && stp.length) {
+            const n = stp.filter(x => x.d).length;
+            h += `<p class="ck" style="margin-top:10px">Steps, ${n} of ${stp.length} done</p><div class="prog" style="--sc:${s.col}"><i style="width:${((n / stp.length) * 100).toFixed(0)}%"></i></div><ol class="steps" style="--sc:${s.col}">${stp.map((x, j) => `<li class="${x.d ? 'd' : ''}"><button class="stp" data-j="${j}" aria-pressed="${!!x.d}" aria-label="Step ${j + 1}: ${esc(x.t)}">${x.d ? '&#10003;' : j + 1}</button><span>${esc(x.t)}</span><button class="sdel" data-del="${j}" aria-label="Remove step ${j + 1}" title="Remove">&times;</button></li>`).join('')}</ol>`;
+          } else if (!busy)
+            h += `<p class="ck" style="margin:10px 0 6px">${near && G.state !== 'off' ? 'No steps yet. Add your own, or let the guide break this camp down.' : 'No steps yet. Add your own below.'}</p>`;
+          if (busy)
+            h += `<div class="think"><span class="dots3"><i></i><i></i><i></i></span> The guide is breaking it into steps <button class="link" data-a="cancelsteps">Cancel</button></div>`;
+          h += `<form class="addstep" data-add="1"><input name="t" maxlength="160" placeholder="Add a step" aria-label="Add a step to ${esc(cp.n)}"><button class="ghost" aria-label="Add step">Add</button></form>`;
+        }
+        if (cp.ms) h += SC.msCard ? SC.msCard(sid, cp) : showSection(sid, cp);
+        h +=
+          `<div class="acts">` +
+          (d
+            ? `<button class="ghost" data-a="undo">Undo camp</button>`
+            : lk.length
+              ? `<button class="go" disabled title="Unlocks once every camp of this stage is done">Clear camp</button>`
+              : `<button class="go" data-a="clear">Clear camp</button>`) +
+          (d || cp.gate || G.state === 'off' || SC.noSteps
+            ? ''
+            : `<button class="ghost" data-a="${stp && stp.length ? 'ask' : 'break'}" ${busy ? 'disabled' : ''}>${stp && stp.length ? 'Ask the guide' : 'Break into steps'}</button>`) +
+          back +
+          `</div>`;
+        if (!d && !lk.length) {
+          const ln = [];
+          if (!cp.gate && !SC.noSteps && stp && stp.length && G.state !== 'off')
+            ln.push(
+              `<button class="link" data-a="break" ${busy ? 'disabled' : ''}>Make new steps with the guide</button>`
+            );
           ln.push(
-            `<button class="link" data-a="break" ${busy ? 'disabled' : ''}>Make new steps with the guide</button>`
+            `<button class="link" data-a="before" title="Counts its metres without counting a climb today">Already done before Basecamp</button>`
           );
-        ln.push(
-          `<button class="link" data-a="before" title="Counts its metres without counting a climb today">Already done before Basecamp</button>`
-        );
-        h += `<p class="links">${ln.join('')}</p>`;
+          h += `<p class="links">${ln.join('')}</p>`;
+        }
       }
       c.dataset.s = sid;
       c.dataset.c = cp.id;

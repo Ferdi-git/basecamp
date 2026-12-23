@@ -60,7 +60,7 @@ const BROWSER = ['window', 'document', 'navigator', 'location', 'localStorage', 
   'innerWidth', 'innerHeight', 'scrollTo', 'AbortController', 'Blob', 'URL', 'FileReader', 'MouseEvent', 'KeyboardEvent', 'Event',
   'ResizeObserver', 'MutationObserver', 'createImageBitmap', 'Image', 'Intl', 'structuredClone', 'alert', 'confirm', 'prompt', 'atob', 'btoa', 'TextEncoder', 'TextDecoder',
   'HTMLElement', 'Element', 'Node', 'CSS', 'fetch', 'claude', 'addEventListener', 'removeEventListener', 'devicePixelRatio',
-  'crypto', 'sessionStorage', 'history', 'Response', 'Headers', 'URLSearchParams'];
+  'IntersectionObserver', 'XMLSerializer', 'MediaRecorder', 'File', 'AudioContext', 'crypto', 'sessionStorage', 'history', 'Response', 'Headers', 'URLSearchParams'];
 
 async function lint() {
   let ESLint;

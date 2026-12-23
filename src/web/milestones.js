@@ -16,7 +16,7 @@ function msCard(sid, cp) {
   if (pic)
     return `<div class="msp-card"><button class="msp-big" data-msview="${esc(pic.id)}" aria-label="Open the picture on the wall"><img src="${esc(wallSrc(pic.id))}" alt="${esc(pic.t || cp.n)}">${pic.up ? '<span class="wspin"></span>' : ''}</button><p class="links"><button class="link" data-msadd="${esc(key)}">Change picture</button><button class="link" data-msunlink="${esc(key)}">Unlink</button></p></div>`;
   const free = wallItems()
-    .filter(x => !x.up && !x.m && x.s === sid)
+    .filter(x => !x.up && !x.m && x.s === sid && !isVid(x.id))
     .slice(0, 8);
   return `<div class="msp-card"><p class="ck" style="margin:10px 0 6px">Milestone picture</p><div class="row"><button class="ghost" data-msadd="${esc(key)}" ${MSP.busy === key ? 'disabled' : ''}>${MSP.busy === key ? 'Uploading…' : 'Add a picture'}</button></div>${
     free.length
@@ -113,7 +113,7 @@ function msMarks(C, g, ms, off) {
 /* the wall's big view: which cleared milestone of the picture's skill it belongs to */
 function msWallPick(x) {
   const s = sk(x.s);
-  if (!s || x.up) return '';
+  if (!s || x.up || isVid(x.id)) return '';
   const p = P(),
     ms = s.camps.filter(c => c.ms && (isDone(s.id, c.id, p) || x.m === msKey(s.id, c.id)));
   if (!ms.length) return `<p class="ck wms-none">Clear a ${esc(s.name)} milestone to link this picture to it.</p>`;

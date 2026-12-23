@@ -1,24 +1,55 @@
 /* ---------- Photo mountain (web app, full screen; his pick 2026-12-11: the default, the drawn one stays in Look) ----------
    Two views over the drawn scene, which stays underneath:
    - zone: the photo of the zone you are in (or one you opened), an altimeter on the right (the 5 zones, the next
-     camps, you), a "Whole mountain" thumbnail and, with the controls, your next camp.
+     camps, you; a tap on it opens the whole mountain) and, with the controls, your next camp.
    - whole: a real mountain photo with a route hand-traced along a ridge to the summit (PH_MTS, in 1600-wide image
      coordinates), the zones marked on the route, your next camps, you and your friends. Tap a zone to see it.
    Photos: Unsplash (free licence), src/web/photos, about 100 KB each, loaded only when shown.
-   Settings: ph = 'drawn' turns it off, phm = which mountain photo. Tests keep the drawn scene (window.__BC_DRAWN). */
+   Large screens get a 2400 px version (PH_XL). Your own pictures (settings own, web/ownphoto.js) work like PH_MTS.
+   Settings: ph = 'drawn' turns it off, phm = the shared mountain's photo, phs = { skill: photo }. Tests keep the drawn scene (window.__BC_DRAWN). */
 /* an app running a version it downloaded (web/update.js) takes the photos from the site: they may be new */
-const phSrc = n => (window.BC_BASE && window.BC_VER !== window.BC_BASE ? 'https://ferdi-git.github.io/basecamp/' : '') + 'photos/' + n + '.jpg';
-const PH = { view: 'zone', zone: -1, sel: -1, key: '' };
+const phFile = n => (window.BC_BASE && window.BC_VER !== window.BC_BASE ? 'https://ferdi-git.github.io/basecamp/' : '') + 'photos/' + n + '.jpg';
+const PH_XL = new Set(['forest', 'cliffs', 'glacier', 'storm', 'sierra', 'ama', 'night', 'fuji', 'alps']);
+const phOwn = () => ((Store.get('settings') || {}).own || []).filter(o => o && o.k && o.id && Array.isArray(o.path) && o.path.length > 1);
+const phSrc = n => {
+  const o = String(n).startsWith('own:') && phOwn().find(x => x.k === n);
+  return o ? wallSrc(o.id) : phFile(n);
+};
+/* the photo behind everything: the large version on a computer screen, the light one on phones */
+const phBig = n => (innerWidth >= 1000 && NAT_OS !== 'android' ? (PH_XL.has(n) ? phFile(n + '-xl') : n === 'annapurna' ? phFile('storm-xl') : phSrc(n)) : phSrc(n));
+const PH = { view: 'zone', zone: -1, sel: -1, key: '', forS: '' };
 const PH_ZONES = ['forest', 'cliffs', 'glacier', 'storm', 'summit'];
 const PH_MTS = {
   sierra: { name: 'Sierra', w: 1280, h: 854, path: [[900, 762], [980, 702], [1080, 642], [1170, 582], [1222, 522], [1180, 448], [1122, 378], [1052, 312], [982, 256], [902, 224], [826, 170]] },
-  ama: { name: 'Himalaya', w: 1280, h: 848, path: [[640, 920], [700, 860], [760, 800], [820, 742], [866, 682], [880, 622], [866, 566], [836, 528], [798, 494], [758, 458], [716, 416]] },
-  night: { name: 'Night ridge', w: 1280, h: 854, path: [[560, 990], [580, 905], [600, 825], [612, 752], [602, 692], [596, 642], [624, 604], [662, 582], [704, 558], [744, 534], [780, 520]] },
+  ama: { name: 'Himalaya', w: 1280, h: 848, pad: '#2b2a30', path: [[640, 920], [700, 860], [760, 800], [820, 742], [866, 682], [880, 622], [866, 566], [836, 528], [798, 494], [758, 458], [716, 416]] },
+  night: { name: 'Night ridge', w: 1280, h: 854, pad: '#0a1420', path: [[560, 990], [580, 905], [600, 825], [612, 752], [602, 692], [596, 642], [624, 604], [662, 582], [704, 558], [744, 534], [780, 520]] },
+  /* pad: the colour that continues the photo below its edge, so a low mountain can sit higher on the screen */
+  fuji: { name: 'Fuji', w: 1280, h: 853, pad: '#0c4f86', path: [[700, 1015], [760, 975], [830, 940], [905, 905], [960, 868], [985, 825], [960, 785], [925, 750], [890, 715], [836, 682]] },
+  annapurna: { name: 'Annapurna', w: 1280, h: 848, pad: '#12262d', path: [[640, 960], [700, 925], [770, 890], [845, 850], [920, 815], [985, 775], [1010, 735], [985, 690], [955, 645], [925, 600], [895, 565], [855, 541]] },
+  alps: { name: 'Sea of clouds', w: 1280, h: 853, zoom: 0.62, path: [[650, 562], [592, 546], [542, 522], [506, 497], [472, 470], [442, 445], [425, 415], [415, 385], [405, 355], [392, 325], [378, 297]] },
 };
 const phOn = () => FF.on && !window.__BC_DRAWN && (Store.get('settings') || {}).ph !== 'drawn';
+const phMts = () => Object.assign({}, PH_MTS, Object.fromEntries(phOwn().map(o => [o.k, { name: o.name || 'My mountain', w: o.w, h: o.h, path: o.path, pad: '#120c1a' }])));
+/* every mountain has its own photo: the shared one (phm), then one per skill (phs, or the next unused photo) */
+function phMtOf(sid) {
+  const st = Store.get('settings') || {},
+    all = phMts(),
+    home = all[st.phm] ? st.phm : 'sierra',
+    s = sid && sk(sid);
+  if (!s) return home;
+  const own = st.phs && st.phs[sid];
+  if (all[own]) return own;
+  if (SK.length === 1) return home;
+  const free = Object.keys(PH_MTS).filter(k => k !== home);
+  return free[SK.indexOf(s) % free.length];
+}
 const phMt = () => {
-  const k = (Store.get('settings') || {}).phm;
-  return PH_MTS[k] ? k : 'sierra';
+  if (VIEWX.on && FR.visit) {
+    /* a friend's mountain: always the same photo for that friend and skill */
+    const ks = Object.keys(PH_MTS);
+    return ks[[...FR.visit.id + FR.visit.si].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 5) % ks.length];
+  }
+  return phMtOf(vSkill() ? vSkill().id : '');
 };
 
 /* the route as a smooth line, and the point at a share of its length */
@@ -104,39 +135,47 @@ function phMeter(a, T, cs) {
   return o;
 }
 
+/* the part of a mountain photo that fits a W x H screen, in 1600-wide image units: summit in the upper part, foot
+   above the card at the bottom */
+function phWindow(m, W, H) {
+  const iw = 1600,
+    ih = Math.round((1600 * m.h) / m.w),
+    xs = m.path.map(p => p[0]),
+    ys = m.path.map(p => p[1]),
+    cx = (Math.min(...xs) + Math.max(...xs)) / 2,
+    top = Math.min(...ys),
+    foot = Math.max(...ys);
+  let vh = Math.min(ih, (iw * H) / W);
+  if (m.zoom) vh *= m.zoom;
+  else if (m.pad) vh = Math.min(vh, Math.max(vh * 0.8, (foot - top) / 0.5));
+  const vw = (vh * W) / H,
+    vy = m.pad || m.zoom ? Math.max(0, foot - vh * 0.75) : clamp(top - vh * 0.18, 0, ih - vh);
+  /* on a phone a little to the right of the altitude, with the whole path inside */
+  let vx = cx - vw * (H > W ? 0.57 : 0.5);
+  if (H > W) vx = Math.max(vx, Math.max(...xs) - vw * 0.95);
+  return { iw, ih, vw, vh, vx: clamp(vx, 0, Math.max(0, iw - vw)), vy };
+}
 function phWhole(a, T, cs, col) {
   const k0 = phMt(),
-    m = PH_MTS[k0],
+    m = phMts()[k0],
     W = innerWidth,
     H = innerHeight,
-    iw = 1600,
-    ih = Math.round((1600 * m.h) / m.w),
-    pk = m.path[m.path.length - 1],
-    xs = m.path.map(p => p[0]),
-    bc = (Math.min(...xs) + Math.max(...xs)) / 2;
-  let vw = iw,
-    vh = ih,
-    vx = 0,
-    vy = 0;
-  if (W / H < iw / ih) {
-    vw = (ih * W) / H;
-    vx = clamp(bc - vw / 2, 0, iw - vw);
-  } else {
-    vh = (iw * H) / W;
-    vy = clamp(pk[1] - vh * 0.18, 0, ih - vh);
-  }
+    { iw, ih, vw, vh, vx, vy } = phWindow(m, W, H),
+    pk = m.path[m.path.length - 1];
   const k = vw / W,
     tr = phTrack(m.path),
     b = phBounds(T),
     me = tr.at(a / T);
-  let g = `<image href="${phSrc(k0)}" x="0" y="0" width="${iw}" height="${ih}" preserveAspectRatio="none"/>`;
+  const box = `viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice"`,
+    img = `<image href="${phBig(k0)}" x="0" y="0" width="${iw}" height="${ih}" preserveAspectRatio="none"/>${m.pad ? `<defs><linearGradient id="phpad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.pad}" stop-opacity="0"/><stop offset="1" stop-color="${m.pad}"/></linearGradient></defs><rect x="0" y="${ih - 90}" width="${iw}" height="91" fill="url(#phpad)"/><rect x="0" y="${ih}" width="${iw}" height="600" fill="${m.pad}"/>` : ''}`;
+  let g = '';
   PH_ZONES.forEach((z, i) => {
     const [x, y] = tr.at(Math.max(b[i], T * 0.015) / T),
       lf = x > vx + vw * 0.55,
       dim = a < b[i];
     g += `<g class="phz${PH.sel === i ? ' sel' : ''}" data-phz="${i}" role="button" tabindex="0" aria-label="${esc(ZN[i])}">`;
     g += `<circle cx="${x}" cy="${y}" r="${(PH.sel === i ? 7 : 3.5) * k}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${22 * k}" fill="transparent"/>`;
-    g += `<text text-anchor="${lf ? 'end' : 'start'}" x="${x + (lf ? -16 : 16) * k}" y="${y + 4 * k}" font-size="${11.5 * k}" style="stroke-width:${3 * k}px" class="${dim ? 'dim' : ''}">${esc(ZN[i].toUpperCase())}${i ? ' · ' + fmt(Math.round(b[i])) + ' m' : ''}</text></g>`;
+    g += `<text text-anchor="${lf ? 'end' : 'start'}" x="${x + (lf ? -16 : 16) * k}" y="${y + 4 * k}" font-size="${11.5 * k}" style="stroke-width:${4 * k}px" class="${dim ? 'dim' : ''}">${esc(ZN[i].toUpperCase())}${i ? ' · ' + fmt(Math.round(b[i])) + ' m' : ''}</text></g>`;
   });
   g += `<path d="${phD(tr.pts)}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="${3 * k}" stroke-dasharray="${2 * k} ${8 * k}" stroke-linecap="round"/>`;
   g += `<path d="${phD([...tr.pts.slice(0, me[2]), me])}" fill="none" style="stroke:${col}" stroke-width="${4.5 * k}" stroke-linecap="round"/>`;
@@ -154,7 +193,7 @@ function phWhole(a, T, cs, col) {
       g += `<g class="phfr" data-phfv="${esc(f.id)}" role="button" tabindex="0" aria-label="Visit ${esc(f.name || 'Friend')}'s mountain"><circle cx="${x}" cy="${y}" r="${9 * k}" fill="${frCol(f.id)}" stroke="#fff" stroke-width="${2 * k}"/><text x="${x}" y="${y + 3.6 * k}" text-anchor="middle" font-size="${10 * k}" class="frl">${frLetter(f.name)}</text><text x="${x + 13 * k}" y="${y + 4 * k}" font-size="${11 * k}" style="stroke-width:${3 * k}px">${esc(String(f.name || 'Friend').slice(0, 14))}</text></g>`;
     }
   g += `<g class="phme"${VIEWX.on ? '' : ' data-phk="me" role="button" tabindex="0" aria-label="You"'}><circle cx="${me[0]}" cy="${me[1]}" r="${17 * k}" style="fill:${col}" opacity=".3"/><circle cx="${me[0]}" cy="${me[1]}" r="${9 * k}" style="fill:${col}" stroke="#fff" stroke-width="${3 * k}"/></g>`;
-  return `<svg class="phsvg" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The whole mountain">${g}</svg>`;
+  return `<svg class="phsvg phbgs" ${box} aria-hidden="true">${img}</svg>${skyLayers(k0)}<svg class="phsvg" ${box} role="img" aria-label="The whole mountain">${g}</svg>`;
 }
 
 function phRender() {
@@ -173,7 +212,7 @@ function phRender() {
     col = vf ? frCol(vf.id) : 'var(--acc)',
     cs = phCamps(a, T),
     nx = phNext(),
-    key = JSON.stringify([PH.view, PH.zone, PH.sel, a, T, phMt(), vf ? vf.id + FR.visit.si : '', cs.map(c => c.a), nx && nx.c.id, frHid(), frAcc().map(f => f.id + frFrac(f.summary, frSkillOf(f))), innerWidth, innerHeight, UI.sel]);
+    key = JSON.stringify([PH.view, PH.zone, PH.sel, a, T, phMt(), !!(Store.get('settings') || {}).liv, vf ? vf.id + FR.visit.si : '', cs.map(c => c.a), nx && nx.c.id, frHid(), frAcc().map(f => f.id + frFrac(f.summary, frSkillOf(f))), innerWidth, innerHeight, UI.sel]);
   if (key === PH.key) return;
   PH.key = key;
   const b = phBounds(T);
@@ -190,10 +229,9 @@ function phRender() {
   } else {
     const z = PH.zone >= 0 ? PH.zone : here,
       locked = !vf && b[z] > a;
-    h += `<img class="phbg${locked ? ' lock' : ''}" src="${phSrc(PH_ZONES[z])}" alt="${esc(ZN[z])}"><div class="phshade"></div>`;
+    h += `<img class="phbg${locked ? ' lock' : ''}" src="${phBig(PH_ZONES[z])}" style="background-image:url(${phSrc(PH_ZONES[z])})" alt="${esc(ZN[z])}">${skyLayers(PH_ZONES[z], z)}<div class="phshade"></div>`;
     if (locked) h += `<div class="phlock"><b>${esc(ZN[z])}</b><span>From ${fmt(Math.round(b[z]))} m · ${fmt(Math.round(b[z] - a))} m to go</span></div>`;
     h += phMeter(a, T, cs);
-    h += `<button class="phmini gl" data-phv="whole" aria-label="See the whole mountain"><span class="ph" style="background-image:url(${phSrc(phMt())})"></span><span>Whole mountain</span></button>`;
     if (nx) h += `<div class="phnext gl" data-phk="camp:${esc(nx.s.id)}:${esc(nx.c.id)}" role="button" tabindex="0"><p>Next camp${SK.length > 1 ? ' · ' + esc(nx.s.name) : ''}</p><b>${esc(nx.c.n)}</b><small>+${fmt(metres(nx.c))} m</small></div>`;
   }
   box.innerHTML = h;
@@ -205,12 +243,24 @@ SC.lookExtra = () => {
   const on = (Store.get('settings') || {}).ph !== 'drawn';
   return `<div class="field"><span>Mountain</span><div class="row"><div class="seg"><button data-ph="photo" aria-pressed="${on}">Photo</button><button data-ph="drawn" aria-pressed="${!on}">Drawn</button></div></div><small>Photo: a real photo for each zone, and a real mountain for the whole climb. Drawn: the illustrated mountain.</small></div>${
     on
-      ? `<div class="field"><span>Whole mountain photo</span><div class="phpick">${Object.entries(PH_MTS)
-          .map(([k, m]) => `<button data-phm="${k}" aria-pressed="${phMt() === k}" style="background-image:url(${phSrc(k)})"><span>${esc(m.name)}</span></button>`)
-          .join('')}</div><small>Each photo has its own route along a ridge to the summit. Photos: Unsplash.</small></div>`
+      ? `<div class="field"><span>Photo of each mountain</span>${
+          SK.length > 1
+            ? `<div class="seg" role="group" aria-label="Which mountain">${[{ id: '', name: 'Basecamp' }]
+                .concat(SK)
+                .map(s => `<button data-phfor="${esc(s.id)}" aria-pressed="${PH.forS === s.id}">${esc(s.name)}</button>`)
+                .join('')}</div>`
+            : ''
+        }<div class="phpick">${Object.entries(phMts())
+          .map(([k, m]) => `<button data-phm="${esc(k)}" aria-pressed="${phMtOf(PH.forS) === k}" style="background-image:url('${esc(phSrc(k))}')"><span>${esc(m.name)}</span></button>`)
+          .join('')}<button class="phadd" data-ownadd ${SHOWX.ns ? '' : 'disabled'}><b aria-hidden="true">+</b><span>Your own photo</span></button></div>${String(phMtOf(PH.forS)).startsWith('own:') ? `<div class="row"><button class="ghost" data-ownedit="${esc(phMtOf(PH.forS))}">Draw the path again</button><button class="link" data-owndel="${esc(phMtOf(PH.forS))}">Remove this photo</button></div>` : ''}<small>Each photo has its own route to the summit. Photos: Unsplash.</small></div>${skySettings()}`
       : ''
   }`;
 };
+
+function phSetMt(sid, k) {
+  if (sid && SK.length > 1) putSettings({ phs: Object.assign({}, (Store.get('settings') || {}).phs, { [sid]: k }) });
+  else putSettings({ phm: k });
+}
 
 function phInit() {
   if (!FF.on || $('photo')) return;
@@ -253,10 +303,14 @@ function phInit() {
     ffShow(!FF.show);
   });
   document.addEventListener('click', e => {
-    const b = e.target.closest('#modal [data-ph], #modal [data-phm]');
+    const b = e.target.closest('#modal [data-ph], #modal [data-phm], #modal [data-phfor]');
     if (!b) return;
     if (b.dataset.ph) putSettings({ ph: b.dataset.ph });
-    if (b.dataset.phm) putSettings({ phm: b.dataset.phm });
+    if (b.dataset.phfor != null) {
+      PH.forS = b.dataset.phfor;
+      return renderModal();
+    }
+    if (b.dataset.phm) phSetMt(PH.forS, b.dataset.phm);
     PH.view = 'zone';
     PH.zone = PH.sel = -1;
     renderModal();

@@ -478,11 +478,11 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     if (await g.isVisible('#modal')) await g.click('#sheet [data-x]');
     const st = () => g.evaluate(() => ({ on: document.body.classList.contains('photo'), img: (document.querySelector('#photo .phbg') || {}).naturalWidth || 0, meter: !!document.querySelector('#photo .phmeter .me'), whole: !!document.querySelector('#photo .phsvg path'), card: (document.querySelector('#photo .phcard b') || {}).textContent || '' }));
     let s0 = await st();
-    const restHidden = await g.evaluate(() => ['.phmeter', '.phmini'].every(q => getComputedStyle(document.querySelector('#photo ' + q)).opacity === '0'));
+    const restHidden = await g.evaluate(() => ['.phmeter'].every(q => getComputedStyle(document.querySelector('#photo ' + q)).opacity === '0'));
     check(s0.on && s0.img > 0 && s0.meter && restHidden, 'photo look by default: at rest only the photo of your zone shows');
     await g.mouse.click(150, 400);
     await g.waitForTimeout(500);
-    check(await g.evaluate(() => document.body.classList.contains('ffon') && getComputedStyle(document.querySelector('#photo .phmini')).opacity === '1'), 'a tap shows the altimeter and the whole-mountain thumbnail with the controls');
+    check(await g.evaluate(() => document.body.classList.contains('ffon') && getComputedStyle(document.querySelector('#photo .phmeter')).opacity === '1'), 'a tap shows the altimeter with the controls');
     {
       const nf = await g.$$eval('#photo .phfm', x => x.length);
       await g.evaluate(() => document.querySelector('[data-ffd=friends]').click());
@@ -502,7 +502,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     /* back to the shared mountain (opening a camp chose its skill) */
     await g.evaluate(() => document.querySelector('[data-ffd=mtn]').click());
     await g.waitForTimeout(400);
-    await g.click('#photo .phmini');
+    await g.click('#photo .phmeter', { position: { x: 20, y: 30 } });
     await g.waitForTimeout(400);
     s0 = await st();
     check(s0.whole && /You are in the/.test(s0.card) && (await g.$$('#photo [data-phz]')).length === 5, 'the whole mountain: a route to the summit with the 5 zones marked');
@@ -532,6 +532,143 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     await g.waitForTimeout(400);
     check(await g.evaluate(() => document.body.classList.contains('photo')), 'Look: Photo again');
     await pc.close();
+  }
+
+  /* 10. December 2026: hold to plant, tree, order, search, guess, your climb, replay, light, own photo, swipe, QR, wide */
+  {
+    const open = async (w, h, mob, hour, q) => {
+      const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: mob, hasTouch: mob, serviceWorkers: 'block' });
+      await c.route(SB + '/**', fake);
+      await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
+      await c.addInitScript(`window.__BC_TEST = 1; window.__BC_HOUR = ${hour}`);
+      const g = await c.newPage();
+      g.setDefaultTimeout(8000);
+      g.on('pageerror', e => errs.push('PAGEERROR dec ' + e.message));
+      g.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP dec ' + m.text().slice(0, 160)));
+      await g.goto(URL0 + (q || ''));
+      await g.fill('#si-email', 'me@test.dev'); await g.fill('#si-pw', 'newsummit99'); await g.click('#signin .go');
+      await g.waitForSelector('#signin', { state: 'detached' });
+      await g.waitForTimeout(1300);
+      return g;
+    };
+    const ds = (g, s) => g.evaluate(x => document.querySelector(x).click(), s),
+      doneN = g => g.evaluate(() => Object.keys(window.__bc.P().done).length);
+    const g = await open(390, 844, true, 13);
+    if (await g.isVisible('#modal')) await g.click('#sheet [data-x]');
+    const gid = await g.evaluate(() => window.__bc.SK().find(s => s.camps.filter(c => !window.__bc.P().done[s.id + '~' + c.id]).length > 2).id);
+    check(!(await g.$('#ptcoin')) && !!db.settings.pt, 'patches: what was already earned is given quietly');
+    await g.mouse.click(150, 400);
+    await g.waitForTimeout(400);
+    await g.click('.ffcap');
+    await g.click(`#side [data-s="${gid}"]`);
+    await g.waitForTimeout(400);
+    await ds(g, '[data-ffd=route]');
+    await ds(g, '#route .more');
+    check((await g.$$('#route .rgrip')).length > 1, 'full route: camps ahead can be moved');
+    const ids = () => g.evaluate(s => window.__bc.SK().find(x => x.id === s).camps.map(c => c.id).join(), gid);
+    const o0 = await ids();
+    await g.focus('#route .rgrip');
+    await g.keyboard.press('ArrowDown');
+    await g.waitForTimeout(300);
+    check((await ids()) !== o0, 'moving a camp changes the order');
+    await g.click('.toast button');
+    await g.waitForTimeout(300);
+    check((await ids()) === o0, 'and Undo puts it back');
+    {
+      /* the same with a finger */
+      const [a, z] = await g.$$eval('#route .rgrip', x => x.slice(0, 2).map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
+      await g.mouse.move(a[0], a[1]); await g.mouse.down(); await g.mouse.move(z[0], z[1], { steps: 4 }); await g.mouse.move(z[0], z[1] + 14); await g.mouse.up();
+      await g.waitForTimeout(300);
+      check((await ids()) !== o0, 'dragging a camp below another moves it');
+      await ds(g, '.toast button');
+      await g.waitForTimeout(300);
+    }
+    await g.click('[data-tree="1"]');
+    check((await g.$$('#route .tn')).length === o0.split(',').length, 'the tree shows every camp');
+    await g.click('[data-tree="0"]');
+    await ds(g, '#route .chk[aria-pressed=false] ~ [data-open]');
+    await g.waitForTimeout(400);
+    let n0 = await doneN(g);
+    const hold = async ms => {
+      const r = await (await g.$('.cchold')).boundingBox();
+      await g.mouse.move(r.x + 60, r.y + 20); await g.mouse.down(); await g.waitForTimeout(ms); await g.mouse.up(); await g.waitForTimeout(250);
+    };
+    await hold(150);
+    check((await doneN(g)) === n0 && (await g.isVisible('.cchold')), 'a short tap does not clear a camp');
+    await ds(g, '.ccmore summary');
+    await g.fill('[data-tmset]', '2026-01-05');
+    await g.dispatchEvent('[data-tmset]', 'change');
+    await g.waitForTimeout(900);
+    check(!!db.times && Object.keys(db.times.by).length === 1 && /Since 5 Jan/.test(await g.textContent('.cctd')), 'the start date of a camp is kept');
+    await hold(1000);
+    check((await doneN(g)) === n0 + 1, 'holding the button clears it');
+    await g.waitForTimeout(700);
+    if (await g.$('#arrive')) { await g.keyboard.press('Escape'); await g.waitForTimeout(700); }
+    if (await g.$('#ptcoin')) { await g.click('#ptcoin'); await g.waitForTimeout(500); }
+    /* one line, guessed */
+    const open1 = await g.evaluate(() => { const b = window.__bc, p = b.P(); for (const s of b.SK()) for (const c of s.camps) if (!p.done[s.id + '~' + c.id] && !c.gate && c.n.length > 7) return [s.id, c.id, c.n]; });
+    await ds(g, '[data-ffclose]').catch(() => {});
+    await g.waitForTimeout(200);
+    await ds(g, '[data-ffd=did]');
+    await g.fill('#did input[name=n]', 'I just finished ' + open1[2].toLowerCase());
+    check((await g.textContent('.didhit')).includes(open1[2]) && /Clear it/.test(await g.textContent('.didplan .go')), 'the + recognises a camp already on the route');
+    await g.fill('#did input[name=n]', 'zzqx for 3 hours');
+    check(!(await g.$('.didhit')) && !!(await g.$('[data-didz=M][aria-pressed=true]')), 'a new thing: the size is guessed from the time spent');
+    await g.click('[data-didx]');
+    await g.waitForTimeout(300);
+    /* search, your climb, replay */
+    await g.keyboard.press('/');
+    await g.waitForTimeout(200);
+    await g.fill('#find input', open1[2].slice(0, 6));
+    check((await g.textContent('.fres')).includes(open1[2]), 'search finds a camp');
+    await g.click('[data-ffclose]');
+    await ds(g, '.ffalt');
+    check(!!(await g.$('#you .youp .ln')), 'your altitude opens the profile');
+    await g.click('[data-youtab=days]');
+    check((await g.$$('#you [data-day]')).length > 100, 'days: a square per day');
+    await g.click('[data-youtab=patches]');
+    check((await g.$$('#you .ptc:not(.off)')).length > 0 && (await g.$$('#you .ptc.off')).length > 0, 'patches: won and still to win');
+    await g.click('[data-youplay]');
+    await g.waitForTimeout(900);
+    check(await g.evaluate(() => { const c = document.querySelector('#replay canvas'); return c.width >= 700 && c.getContext('2d').getImageData(100, c.height / 2, 1, 1).data[3] === 255; }), 'the replay draws the climb');
+    await g.click('[data-rpx]');
+    /* swipe to the next mountain */
+    const s1 = await g.evaluate(() => window.__bc.UI.sel);
+    await g.evaluate(() => {
+      const f = (t, x) => document.querySelector('#photo .phshade').parentNode.dispatchEvent(new PointerEvent(t, { bubbles: true, isPrimary: true, pointerId: 5, pointerType: 'touch', clientX: x, clientY: 420 }));
+      f('pointerdown', 300); f('pointerup', 120);
+    });
+    check((await g.evaluate(() => window.__bc.UI.sel)) !== s1, 'a swipe goes to the next mountain');
+    /* own photo: pick, draw, saved as this mountain's photo */
+    await ds(g, '[data-ffd=gear]');
+    await g.click('#sheet [data-tab=general]');
+    const pick = path.join(require('os').tmpdir(), 'mount.png');
+    fs.writeFileSync(pick, PNG);
+    const [fc] = await Promise.all([g.waitForEvent('filechooser'), ds(g, '#sheet [data-ownadd]')]);
+    await fc.setFiles(pick);
+    await g.waitForSelector('#ownp .ownsvg');
+    const r = await (await g.$('#ownp .ownsvg')).boundingBox();
+    await g.mouse.move(r.x + 60, r.y + r.height * 0.6); await g.mouse.down(); await g.mouse.move(r.x + 150, r.y + r.height * 0.5, { steps: 6 }); await g.mouse.move(r.x + 200, r.y + r.height * 0.4, { steps: 6 }); await g.mouse.up();
+    await g.click('[data-ownsave]');
+    await g.waitForTimeout(1200);
+    check((db.settings.own || []).length === 1 && db.settings.own[0].path.length === 14 && (await g.evaluate(() => !!document.querySelector('#photo .phbgs image[href*="showcase"]') || !!document.querySelector('#photo .phbgs image[href^="blob:"]'))), 'your own photo with the path you drew');
+    await ds(g, '[data-ffd=gear]');
+    await ds(g, '#sheet [data-big="1"]');
+    check(await g.evaluate(() => document.documentElement.classList.contains('big')), 'A+ makes the text bigger');
+    await g.context().close();
+    /* night on a computer, opened from a friend's QR code */
+    const w = await open(1440, 900, false, 23, '?f=LUKA22');
+    check(await w.evaluate(() => document.body.dataset.sky === 'night' && document.body.classList.contains('bivouac') && !!document.querySelector('.phstars circle')), 'at 23:00: stars and the night camp');
+    await w.waitForTimeout(1500);
+    check((await w.inputValue('#sheet [data-frcode]').catch(() => '')) === 'LUKA22' && !(await w.evaluate(() => location.search)), "a friend's QR code fills in their code");
+    await w.click('#sheet [data-qr]');
+    check(!!(await w.$('.qr path')), 'your own code as a QR code');
+    await w.click('#sheet [data-x]');
+    await w.mouse.click(800, 350);
+    await w.waitForTimeout(400);
+    check(await w.evaluate(() => { const r = document.getElementById('ffsheet').getBoundingClientRect(); return r.left < 40 && r.width < 450 && getComputedStyle(document.querySelector('#ffsheet #route')).display === 'block'; }), 'a wide screen opens the route at the left');
+    check(await w.evaluate(() => /-xl\.jpg$/.test(document.querySelector('#photo .phbg').src) || /summit/.test(document.querySelector('#photo .phbg').src)), 'and shows the detailed photo');
+    await w.context().close();
   }
 
   console.log('ERRORS:', errs.join('\n') || 'none');
