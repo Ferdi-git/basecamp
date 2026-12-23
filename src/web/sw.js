@@ -33,6 +33,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== self.location.origin) return;
+  /* the public mountain and download pages are not the app: never keep them in its place */
+  if (r.mode === 'navigate' && /\/(m|download)\/(index\.html)?$/.test(u.pathname)) return;
   e.respondWith(
     fetch(r)
       .then(res => {

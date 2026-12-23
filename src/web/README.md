@@ -28,6 +28,8 @@ The artifact stays the model and the backup; both builds come from the same `src
 - `web/page.js` adds the head tags (manifest, icons, `BC_CFG` from `web/config.json`) and writes `sw.js`, the manifest,
   icons, `404.html` and `.nojekyll`. `sw.js` is named after a hash of the page, so each build replaces the cache.
 - Database setup: `web/setup.sql` (run once in the Supabase SQL editor).
+- Cheers, wall stickers, public links: `web/social.sql` (run once, last). `bash test/social-sql.sh` checks its access rules
+  on a throwaway Postgres. Until it is run, `web/social.js` hides itself. The public page is `web/m/index.html`.
 - Database security fixes: `web/security.sql` (run once after `setup.sql` and `friends.sql`).
 - Content Security Policy: `web/page.js` adds a `<meta http-equiv="Content-Security-Policy">` to the page and to
   `download/`, with the SHA-256 of each inline script. Only those scripts run; data goes only to Supabase and
@@ -40,7 +42,7 @@ The artifact stays the model and the backup; both builds come from the same `src
 ## The web files, and where to add a feature
 
 Each `web/*.js` file is one feature, appended after the shared code in the order of `web/manifest.json`
-(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, newtab, android, tour, settings-tabs, app). They all share one scope: a file can use what an
+(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, social, newtab, android, tour, settings-tabs, app). They all share one scope: a file can use what an
 earlier file defines. The shared code (scene/, ui/, settings/) never names a web function (lint would fail in the
 artifact build): it calls an optional hook on `SC` instead, and the web file sets it.
 

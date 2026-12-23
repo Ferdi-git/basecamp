@@ -15,6 +15,7 @@ const db = {}, dbAt = {}, files = {}, calls = [];
 let down = false, tokenN = 0, profile = null;
 let friends = [{ id: 'f1', name: 'Luka', status: 'pending', dir: 'in', summary: null }];
 const users = {};
+const social = { on: false, cheers: [], link: null };
 const jwt = () => 'h.' + Buffer.from(JSON.stringify({ sub: UID, email: 'me@test.dev' })).toString('base64url') + '.s' + ++tokenN;
 const sess = () => ({ access_token: jwt(), refresh_token: 'r' + tokenN, expires_in: 3600, user: { id: UID, email: 'me@test.dev' } });
 async function fake(route) {
@@ -54,6 +55,19 @@ async function fake(route) {
     if (c !== 'LUKA22') return json(200, 'not_found');
     friends = [{ id: 'f1', name: 'Luka', status: 'accepted', dir: 'in', summary: { alt: 3000, sum: 10000, last: Date.now(), skills: [{ n: 'Blender', i: 'orbit', c: '#f5a524', p: 60, a: 1800, t: 3000, cd: 1, cl: 2, cs: [['Intro', 1], ['Modeling', 0], ['Render', 0]] }] } }];
     return json(200, 'accepted');
+  }
+  /* cheers, stickers, public link (src/web/social.sql; its rules are checked by test/social-sql.sh) */
+  if (social.on && p.startsWith('/rest/v1/rpc/')) {
+    const fn = p.slice(13), a = JSON.parse(r.postData() || '{}');
+    if (fn === 'public_climb') return json(200, social.link && a.link === social.link.token ? { name: social.link.name ? 'Me <b>' : '', alt: 3000, sum: 10000, skills: [{ n: 'Blender', c: '#f5a524', p: 60, a: 1800, t: 3000, ...(social.link.camps ? { cd: 1, cl: 1, cs: [['Intro', 1], ['Render', 0]] } : {}) }] } : null);
+    if (!authed()) return json(401, {});
+    if (fn === 'take_cheers') { const c = social.cheers; social.cheers = []; return json(200, c); }
+    if (fn === 'my_reactions') return json(200, []);
+    if (fn === 'my_public_link') return json(200, social.link);
+    if (fn === 'set_public_link') { social.link = a.is_on ? { token: (social.link && social.link.token) || a.fresh, name: a.with_name, camps: a.with_camps } : null; return json(200, social.link); }
+    if (fn === 'send_cheer') { social.sent = a.friend; return json(200, 'sent'); }
+    if (fn === 'friend_wall') return json(200, [{ id: 'f1/a.png', t: 'First render', at: 1, r: [{ s: 'star', me: false }] }, { id: 'evil/b.png', t: 'x', at: 2, r: [] }]);
+    if (fn === 'react') { social.react = a; return json(200, true); }
   }
   if (p === '/rest/v1/friends' && m === 'DELETE') { friends = []; return route.fulfill({ status: 204 }); }
   if (p.startsWith('/storage/v1/object/public/showcase/')) {
@@ -532,6 +546,83 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     await g.waitForTimeout(400);
     check(await g.evaluate(() => document.body.classList.contains('photo')), 'Look: Photo again');
     await pc.close();
+  }
+
+  /* 12. between friends: cheers, stickers on walls, public link */
+  {
+    social.on = true;
+    social.cheers = [{ id: 'f1', name: 'Luka <i>', at: '2026-12-23T10:00:00Z' }];
+    const keep = friends;
+    friends = [{ id: 'f1', name: 'Luka', status: 'accepted', dir: 'in', summary: { alt: 3000, sum: 10000, last: Date.now(), skills: [{ n: 'Blender', i: 'orbit', c: '#f5a524', p: 60, a: 1800, t: 3000 }] } }];
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await c.route(SB + '/**', fake);
+    await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
+    await c.addInitScript('window.__BC_TEST = 1');
+    const g = await c.newPage();
+    g.setDefaultTimeout(8000);
+    g.on('pageerror', e => errs.push('PAGEERROR social ' + e.message));
+    g.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP social ' + m.text().slice(0, 160)));
+    const shot = async (q, n) => { if (process.env.BC_SHOTS) await q.screenshot({ path: process.env.BC_SHOTS + '/' + n + '.png' }); };
+    await g.goto(URL0);
+    await g.fill('#si-email', 'me@test.dev'); await g.fill('#si-pw', 'newsummit99'); await g.click('#signin .go');
+    await g.waitForSelector('.fworks', { state: 'attached' });
+    check((await g.textContent('#toasts')).includes('Luka <i> cheered you on'), 'a cheer: fireworks and who sent it');
+    await g.waitForTimeout(500);
+    await shot(g, 'cheer');
+    const ds = s => g.evaluate(x => document.querySelector(x).click(), s);
+    await ds('[data-ffd=gear]');
+    await g.click('#sheet [data-tab=account]');
+    check(!(await g.isChecked('[data-soc=wall]')) && !!(await g.$('[data-soclink=""][aria-pressed=true]')), 'the wall and the public link are off at first');
+    await g.click('[data-soclink="1"]');
+    await g.waitForSelector('[data-soccopy]');
+    check(/^[A-Za-z0-9]{22}$/.test(social.link.token) && !social.link.name && !social.link.camps, 'public link: on, without name or camps');
+    await g.locator('[data-soc=name]').scrollIntoViewIfNeeded();
+    await shot(g, 'link');
+    const pub = await c.newPage();
+    pub.on('pageerror', e => errs.push('PAGEERROR public ' + e.message));
+    pub.on('console', m => /Content Security Policy/i.test(m.text()) && errs.push('CSP public ' + m.text().slice(0, 200)));
+    await pub.goto(URL0 + 'm/?' + social.link.token);
+    await pub.waitForSelector('.k');
+    check((await pub.textContent('#alt')) === '3,000 m' && !(await pub.$('details')) && !/Me/.test(await pub.textContent('#who')), 'the public page shows heights only');
+    await g.click('[data-soc=name]');
+    await g.waitForTimeout(300);
+    await g.click('[data-soc=camps]');
+    await g.waitForTimeout(300);
+    await pub.reload();
+    await pub.waitForSelector('.k details');
+    check((await pub.textContent('#who')) === "Me <b>'s mountain", 'then the name and camps, as plain text');
+    await shot(pub, 'public');
+    await g.click('[data-soclink=""]');
+    await g.waitForTimeout(300);
+    await pub.reload();
+    await pub.waitForFunction(() => /turned off/.test(document.getElementById('who').textContent));
+    check(social.link === null, 'turned off, the link shows nothing');
+    await g.click('[data-soc=wall]');
+    await g.waitForTimeout(1200);
+    check(db.settings.wsh === 'on', 'sharing the wall is a choice');
+    await g.click('[data-frvisit=f1]');
+    await g.waitForTimeout(500);
+    await g.mouse.click(195, 560);
+    await g.waitForSelector('.socv [data-soccheer]', { state: 'visible' });
+    await g.waitForTimeout(500);
+    await shot(g, 'visit');
+    await ds('[data-soccheer]');
+    await g.waitForTimeout(300);
+    check(social.sent === 'f1' && !!(await g.$('[data-soccheer][disabled]')), 'cheering a friend, once');
+    await ds('[data-socwall]');
+    await g.waitForSelector('#fwall .wit');
+    check((await g.$$('#fwall .wit')).length === 1, "a friend's wall: only pictures from their own folder");
+    await g.click('#fwall .wit button');
+    await g.click('[data-socst=fire]');
+    await g.waitForTimeout(200);
+    check(social.react.mark === 'fire' && !!(await g.$('[data-socst=fire][aria-pressed=true]')), 'one sticker on a picture');
+    await shot(g, 'sticker');
+    await g.click('[data-socst=fire]');
+    await g.waitForTimeout(200);
+    check(social.react.mark === null, 'tapped again, it comes off');
+    await c.close();
+    friends = keep;
+    social.on = false;
   }
 
   /* 11. the Android app's page side (web/android.js), with a pretend phone */
