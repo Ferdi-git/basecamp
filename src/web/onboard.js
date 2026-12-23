@@ -82,7 +82,8 @@ function obStart() {
   derive();
   renderAll();
   obDone();
-  toast(`Your ${name} mountain is ready. Clear your first camp from Route.`);
+  toast(`Your ${name} mountain is ready.`);
+  tourStart();
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#onb')) return;

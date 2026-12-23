@@ -10,6 +10,8 @@ BUILD_NO="${BUILD_NO:-0}"
 npm install --no-audit --no-fund
 rm -rf www android out && mkdir -p out
 cp -r ../docs www && rm -rf www/sw.js www/404.html www/download
+# the 2400 px photos are only for computer screens
+rm -f www/photos/*-xl.jpg
 printf '{"build":%s}\n' "$BUILD_NO" > www/native.json
 # Capacitor adds its own inline bridge script to the page, which the web page's script hashes would block, and the app
 # opens newer versions of the page that it downloads from the site (web/update.js): inside the app, scripts are allowed inline (the other rules, where data and pictures may go, stay)

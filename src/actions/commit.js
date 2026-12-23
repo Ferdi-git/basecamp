@@ -16,6 +16,8 @@ function commit(p, ev, msg, undoable) {
   p.wid = uid();
   Store.put('progress', p);
   lastUndo = undoable ? { wid: p.wid, before: before ? clone(before) : null } : null;
+  /* web app: SC.onCommit(before, after, events) may change the events (zones of a skill's own mountain, patches) */
+  if (SC.onCommit) ev = SC.onCommit(before, p, ev || []);
   renderAll();
   if (cam.mode === 'near') goTo('near');
   const shownBig = showEvents(ev || []);
