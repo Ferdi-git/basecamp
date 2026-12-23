@@ -28,6 +28,7 @@
   "web/replay.js",
   "web/you.js",
   "web/qr.js",
+  "web/android.js",
   "web/tour.js",
   "web/update.js",
   "web/settings-tabs.js",

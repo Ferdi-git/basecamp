@@ -126,9 +126,10 @@ function didOpen(focus) {
 }
 
 /* ---- saying it ---- */
-const didCanHear = () => !NATIVE && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+const didCanHear = () => andOn() || (!NATIVE && !!(window.SpeechRecognition || window.webkitSpeechRecognition));
 function didHear() {
   if (DID.rec) return;
+  if (andOn()) return void andHear();
   if (!didCanHear()) return toast('This browser cannot listen. Type it instead.');
   const R = window.SpeechRecognition || window.webkitSpeechRecognition,
     r = new R();

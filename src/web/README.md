@@ -40,7 +40,7 @@ The artifact stays the model and the backup; both builds come from the same `src
 ## The web files, and where to add a feature
 
 Each `web/*.js` file is one feature, appended after the shared code in the order of `web/manifest.json`
-(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, tour, settings-tabs, app). They all share one scope: a file can use what an
+(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, android, tour, settings-tabs, app). They all share one scope: a file can use what an
 earlier file defines. The shared code (scene/, ui/, settings/) never names a web function (lint would fail in the
 artifact build): it calls an optional hook on `SC` instead, and the web file sets it.
 
@@ -65,6 +65,13 @@ Recipes:
 - Something new on the mountain: draw it in a function `(C, g, ms, off) => svg` and add it to `SC.extraMarks` in `app.js`.
 - New data per user: a new document name in `Store` (one row of `docs`, synced like the others; keep it well under 1 MB).
 - Anything shown from another user (friends) is untrusted: `esc()` every text, check colours with `/^#[0-9a-f]{6}$/i`.
+
+## The Android app's own features (web/android.js, native/android-parts/)
+Widgets, app shortcuts, "share to wall", Sunday reminder, lock screen line, zone icon and dictation are Java files that
+`native/build-android.sh` adds to the project Capacitor makes (`android-parts/apply.js`: copies them and edits the manifest).
+The page sends its state with `andSync()`; the phone keeps it, so they work with the app closed. `andOn()` is false in
+builds from before (the page updates by itself, the Java part only with a new .apk): keep every use behind it. The
+launcher entry is the alias `.MainActivity` (the real screen is `AppActivity`): renaming it would remove people's icons.
 
 ## Photo mountain (web/photo.js)
 The default look in full screen (Settings > Look > Mountain: Photo / Drawn, setting `ph`; `phm` picks the whole-mountain photo).
