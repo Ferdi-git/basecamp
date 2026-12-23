@@ -79,6 +79,12 @@ module.exports.files = (out, html) => {
       fs.writeFileSync(to, page.replace('<meta charset="utf-8">', m => m + '\n' + csp(page, '')));
     }
   }
+  /* the public mountain page (m/?<token>, web/social.js) */
+  const cfg = JSON.parse(fs.readFileSync(path.join(HERE, 'config.json'), 'utf8')),
+    pub = { url: String(cfg.url || process.env.BC_SUPABASE_URL || ''), key: String(cfg.key || process.env.BC_SUPABASE_KEY || '') },
+    pg = fs.readFileSync(path.join(HERE, 'm/index.html'), 'utf8').replace('__CFG__', () => JSON.stringify(pub).replace(/</g, '\\u003c'));
+  fs.mkdirSync(path.join(out, 'm'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'm/index.html'), pg.replace('<meta charset="utf-8">', m => m + '\n' + csp(pg, pub.url)));
   /* the current version, which open pages and the apps compare with their own (web/update.js) */
   const m = /<meta name="bc-ver" content="([0-9a-f]+)">/.exec(html);
   fs.writeFileSync(path.join(out, 'version.json'), JSON.stringify({ v: m ? m[1] : ver }) + '\n');

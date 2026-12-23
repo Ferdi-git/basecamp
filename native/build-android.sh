@@ -18,6 +18,8 @@ printf '{"build":%s}\n' "$BUILD_NO" > www/native.json
 sed -i -E "s/script-src [^;]*;/script-src 'self' 'unsafe-inline';/" www/index.html
 grep -q "script-src 'self' 'unsafe-inline';" www/index.html
 npx cap add android
+# widgets, shortcuts, share, reminder, zone icons, lock screen (android-parts/)
+node android-parts/apply.js
 # no Android backup of the app's storage: it holds your sign-in
 sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
 npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#1e1425' --iconBackgroundColorDark '#1e1425' --splashBackgroundColor '#1e1425' --splashBackgroundColorDark '#1e1425'

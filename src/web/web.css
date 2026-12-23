@@ -649,3 +649,16 @@ body.ff.bivouac #ffsheet.gl{background:rgba(44,24,20,.82)!important}
 @media(prefers-reduced-motion:reduce){#arrive,#arrive img,.arrtx,.ptspin .ptc,#photo.swl>*,#photo.swr>*,.hearing .didmic,.hearing .ffdock .ffplus{animation:none!important}}
 .youp text,.youd text,.tree text{stroke:none;paint-order:normal}
 .big .ffalt{zoom:1.06}
+/* between friends (web/social.js) */
+.socv{display:flex;gap:8px;margin:0 4px 10px}
+.socv button{flex:1;min-height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.socv button:disabled{opacity:.6}
+.socst{display:flex;flex-direction:row;justify-content:center;gap:10px}
+.socst button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);font-size:24px}
+.socst button[aria-pressed=true]{background:rgba(255,255,255,.34);border-color:#fff}
+.socmine{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 4px 8px;font-size:14px}
+#fwall .wvhead h2{flex:1}
+.fworks{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.fworks i{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;animation:fwork 1.5s cubic-bezier(.1,.7,.3,1) both}
+@keyframes fwork{0%{opacity:0;transform:scale(.3)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(.5)}}
+.field .frchk{margin:4px 0}

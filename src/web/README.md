@@ -28,6 +28,8 @@ The artifact stays the model and the backup; both builds come from the same `src
 - `web/page.js` adds the head tags (manifest, icons, `BC_CFG` from `web/config.json`) and writes `sw.js`, the manifest,
   icons, `404.html` and `.nojekyll`. `sw.js` is named after a hash of the page, so each build replaces the cache.
 - Database setup: `web/setup.sql` (run once in the Supabase SQL editor).
+- Cheers, wall stickers, public links: `web/social.sql` (run once, last). `bash test/social-sql.sh` checks its access rules
+  on a throwaway Postgres. Until it is run, `web/social.js` hides itself. The public page is `web/m/index.html`.
 - Database security fixes: `web/security.sql` (run once after `setup.sql` and `friends.sql`).
 - Content Security Policy: `web/page.js` adds a `<meta http-equiv="Content-Security-Policy">` to the page and to
   `download/`, with the SHA-256 of each inline script. Only those scripts run; data goes only to Supabase and
@@ -40,7 +42,7 @@ The artifact stays the model and the backup; both builds come from the same `src
 ## The web files, and where to add a feature
 
 Each `web/*.js` file is one feature, appended after the shared code in the order of `web/manifest.json`
-(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, tour, settings-tabs, app). They all share one scope: a file can use what an
+(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, social, newtab, android, tour, settings-tabs, app). They all share one scope: a file can use what an
 earlier file defines. The shared code (scene/, ui/, settings/) never names a web function (lint would fail in the
 artifact build): it calls an optional hook on `SC` instead, and the web file sets it.
 
@@ -65,6 +67,17 @@ Recipes:
 - Something new on the mountain: draw it in a function `(C, g, ms, off) => svg` and add it to `SC.extraMarks` in `app.js`.
 - New data per user: a new document name in `Store` (one row of `docs`, synced like the others; keep it well under 1 MB).
 - Anything shown from another user (friends) is untrusted: `esc()` every text, check colours with `/^#[0-9a-f]{6}$/i`.
+
+## The Android app's own features (web/android.js, native/android-parts/)
+Widgets, app shortcuts, "share to wall", Sunday reminder, lock screen line, zone icon and dictation are Java files that
+`native/build-android.sh` adds to the project Capacitor makes (`android-parts/apply.js`: copies them and edits the manifest).
+The page sends its state with `andSync()`; the phone keeps it, so they work with the app closed. `andOn()` is false in
+builds from before (the page updates by itself, the Java part only with a new .apk): keep every use behind it. The
+launcher entry is the alias `.MainActivity` (the real screen is `AppActivity`): renaming it would remove people's icons.
+
+## New tab extension (web/newtab.js, native/newtab/)
+`node native/newtab/build.js` makes `dist/newtab/`, a Chrome extension to load unpacked. It reads `basecamp:tab`, which the site
+leaves in localStorage, and shows the zone photo, the height and the next camp without any network.
 
 ## Photo mountain (web/photo.js)
 The default look in full screen (Settings > Look > Mountain: Photo / Drawn, setting `ph`; `phm` picks the whole-mountain photo).
