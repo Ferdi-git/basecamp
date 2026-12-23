@@ -40,7 +40,7 @@ The artifact stays the model and the backup; both builds come from the same `src
 ## The web files, and where to add a feature
 
 Each `web/*.js` file is one feature, appended after the shared code in the order of `web/manifest.json`
-(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, android, tour, settings-tabs, app). They all share one scope: a file can use what an
+(friends, did, wall, milestones, native, ff, sound, sky, photo, ownphoto, camps, patches, moments, replay, you, qr, newtab, android, tour, settings-tabs, app). They all share one scope: a file can use what an
 earlier file defines. The shared code (scene/, ui/, settings/) never names a web function (lint would fail in the
 artifact build): it calls an optional hook on `SC` instead, and the web file sets it.
 
@@ -72,6 +72,10 @@ Widgets, app shortcuts, "share to wall", Sunday reminder, lock screen line, zone
 The page sends its state with `andSync()`; the phone keeps it, so they work with the app closed. `andOn()` is false in
 builds from before (the page updates by itself, the Java part only with a new .apk): keep every use behind it. The
 launcher entry is the alias `.MainActivity` (the real screen is `AppActivity`): renaming it would remove people's icons.
+
+## New tab extension (web/newtab.js, native/newtab/)
+`node native/newtab/build.js` makes `dist/newtab/`, a Chrome extension to load unpacked. It reads `basecamp:tab`, which the site
+leaves in localStorage, and shows the zone photo, the height and the next camp without any network.
 
 ## Photo mountain (web/photo.js)
 The default look in full screen (Settings > Look > Mountain: Photo / Drawn, setting `ph`; `phm` picks the whole-mountain photo).

@@ -23,14 +23,11 @@ function andState() {
   if (!Store.ready || !SK.length) return null;
   const p = P(),
     s = AND.set,
-    a = shownOf(p),
     skills = SK.map(k => {
       const c = nextCamp(k.id);
       return { id: k.id, n: k.name, last: +p.last[k.id] || +p.created || Date.now(), nx: c ? c.n : '' };
     }),
-    /* the next camp of the skill climbed last */
-    cur = skills.filter(k => k.nx).sort((x, y) => (+p.last[y.id] || 0) - (+p.last[x.id] || 0))[0],
-    o = { alt: a, pct: Math.round((a / SUM) * 100), zone: zoneOf(a), zn: ZN[zoneOf(a)], camp: cur ? cur.nx : '', skill: cur && SK.length > 1 ? cur.n : '', skills, idle: LIMIT(), remind: !!s.remind, icon: !!s.icon };
+    o = { ...climbNow(), skills, idle: LIMIT(), remind: !!s.remind, icon: !!s.icon };
   if (s.live === 'date' && andDay() > Date.now()) o.live = { k: 'date', n: s.name || 'Your date', at: andDay() };
   else if (s.live === 'week') {
     const by = {},

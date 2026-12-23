@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Basecamp new tab",
+  "version": "1.0",
+  "description": "Your mountain on every new tab: your height and your next camp.",
+  "icons": { "192": "icon.png" },
+  "permissions": ["storage"],
+  "chrome_url_overrides": { "newtab": "tab.html" },
+  "content_scripts": [{ "matches": ["https://ferdi-git.github.io/basecamp/*"], "js": ["read.js"], "run_at": "document_idle" }]
+}
