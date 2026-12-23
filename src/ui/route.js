@@ -7,7 +7,7 @@ function renderRoute() {
   if (UI.sel === 'all') {
     const bars = SK.map(s => {
       const m = skillMetres(s.id);
-      return `<div class="ov"><button data-goto="${esc(s.id)}">${tile(s)}${esc(s.name)}</button><div class="bar" role="img" aria-label="${esc(s.name)}: ${fmt(m.got)} of ${fmt(m.tot)} m"><i style="width:${((m.got / m.tot) * 100).toFixed(1)}%;background:${s.col}"></i></div><span class="ck" title="${doneCount(s.id)} of ${s.camps.length} camps">${IS_WEB ? Math.round((m.got / Math.max(1, m.tot)) * 100) + '%' : doneCount(s.id) + '/' + s.camps.length}</span></div>`;
+      return `<div class="ov"><button data-goto="${esc(s.id)}">${tile(s)}${esc(s.name)}</button><div class="bar" role="img" aria-label="${esc(s.name)}: ${fmt(m.got)} of ${fmt(m.tot)} m"><i style="width:${((m.got / m.tot) * 100).toFixed(1)}%;background:${s.col}"></i></div><span class="ck"${IS_WEB ? ` title="${doneCount(s.id)} of ${s.camps.length} camps"` : ''}>${IS_WEB ? Math.round((m.got / Math.max(1, m.tot)) * 100) + '%' : doneCount(s.id) + '/' + s.camps.length}</span></div>`;
     }).join('');
     const days = [];
     const t0 = dayStart(Date.now());
@@ -27,7 +27,7 @@ function renderRoute() {
               .join('')
           : '<i class="e"></i>';
         const wd = new Date(t).getDay();
-        return `<div class="${i === 13 ? 'td' : ''}">${dots}<small>${i === 13 ? 'Today' : i === 12 ? '' : 'SMTWTFS'[wd]}</small></div>`;
+        return `<div class="${i === 13 ? 'td' : ''}">${dots}<small>${i === 13 ? 'Today' : IS_WEB && i === 12 ? '' : 'SMTWTFS'[wd]}</small></div>`;
       })
       .join('');
     const recent = p.log
