@@ -16,6 +16,7 @@ let down = false, tokenN = 0, profile = null;
 let friends = [{ id: 'f1', name: 'Luka', status: 'pending', dir: 'in', summary: null }];
 const users = {};
 const social = { on: false, cheers: [], link: null };
+const intra = { on: false, login: 'tester', done: [] };
 const jwt = () => 'h.' + Buffer.from(JSON.stringify({ sub: UID, email: 'me@test.dev' })).toString('base64url') + '.s' + ++tokenN;
 const sess = () => ({ access_token: jwt(), refresh_token: 'r' + tokenN, expires_in: 3600, user: { id: UID, email: 'me@test.dev' } });
 async function fake(route) {
@@ -57,6 +58,13 @@ async function fake(route) {
     return json(200, 'accepted');
   }
   /* cheers, stickers, public link (src/web/social.sql; its rules are checked by test/social-sql.sh) */
+  /* the 42 edge function (its own rules are checked by test/services.mjs) */
+  if (intra.on && p === '/functions/v1/intra') {
+    if (!authed()) return json(401, {});
+    const w = JSON.parse(r.postData()).do;
+    if (w === 'off') intra.login = null;
+    return json(200, w === 'sync' ? { ready: true, login: intra.login, done: intra.login ? intra.done : undefined } : { ready: true, login: null });
+  }
   if (social.on && p.startsWith('/rest/v1/rpc/')) {
     const fn = p.slice(13), a = JSON.parse(r.postData() || '{}');
     if (fn === 'public_climb') return json(200, social.link && a.link === social.link.token ? { name: social.link.name ? 'Me <b>' : '', alt: 3000, sum: 10000, skills: [{ n: 'Blender', c: '#f5a524', p: 60, a: 1800, t: 3000, ...(social.link.camps ? { cd: 1, cl: 1, cs: [['Intro', 1], ['Render', 0]] } : {}) }] } : null);
@@ -623,6 +631,52 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
     await c.close();
     friends = keep;
     social.on = false;
+  }
+
+  /* 13. 42 projects clear themselves, and the Discord status of the computer apps */
+  {
+    const keep = db.roadmap, keepP = db.progress;
+    db.roadmap = { seed: (keep && keep.seed) || 1, skills: [{ id: 'q42', name: '42', icon: '42', col: '#13b8b8', theme: 'alpine', summit: 'Core', camps: [
+      { id: 'a', n: 'Libft', w: 'x', z: 'M' }, { id: 'b', n: 'get_next_line', w: 'x', z: 'S' }, { id: 'c', n: 'Python Modules 00 to 02', w: 'x', z: 'S' }, { id: 'd', n: 'push_swap', w: 'x', z: 'M' }] }] };
+    dbAt.roadmap = new Date().toISOString();
+    intra.on = true;
+    const now = new Date().toISOString();
+    intra.done = [{ n: 'Libft', at: Date.parse('2026-01-01') }, { n: 'Get Next Line', at: Date.now() }, { n: 'Python Module 00', at: Date.now() }, { n: 'Python Module 01', at: Date.now() }];
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+    await c.route(SB + '/**', fake);
+    await c.route(/fonts\.(googleapis|gstatic)\.com|api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    await c.addInitScript(() => {
+      window.__BC_TEST = 1;
+      window.__pres = [];
+      window.basecampDesktop = { platform: 'linux', presence: a => window.__pres.push(a) };
+    });
+    const g = await c.newPage();
+    g.setDefaultTimeout(9000);
+    g.on('pageerror', e => errs.push('PAGEERROR 42 ' + e.message));
+    await g.goto(URL0 + '?intra=ok');
+    await g.fill('#si-email', 'me@test.dev'); await g.fill('#si-pw', 'newsummit99'); await g.click('#signin .go');
+    await g.waitForSelector('#signin', { state: 'detached' });
+    const done = () => g.evaluate(() => Object.keys(window.__bc.P().done).filter(k => k.startsWith('q42~')).sort().join());
+    await g.waitForFunction(() => window.__bc.P().done['q42~b'], null, { timeout: 15000 });
+    check((await done()) === 'q42~a,q42~b', '42: validated projects clear their camps, unfinished ones do not');
+    check(await g.evaluate(() => { const p = window.__bc.P(); return p.done['q42~a'].t === 0 && p.done['q42~b'].t > 0; }), '42: an old project counts as done before, a new one as a climb');
+    check(!/intra/.test(g.url()), '42: the address is clean again');
+    check((await g.evaluate(() => window.__pres.length)) === 0, 'discord: nothing is sent while it is off');
+    await g.evaluate(() => { const a = document.getElementById('arrive'); if (a) a.remove(); document.querySelector('[data-ffd=gear]').click(); });
+    await g.click('[data-dsk=on]');
+    check(/^Climbing /.test(await g.evaluate(() => window.__pres[0].details)), 'discord: turned on, it shows the next camp');
+    await g.click('[data-dsk=""]');
+    check((await g.evaluate(() => window.__pres[1])) === null, 'discord: turned off, it goes away');
+    await g.click('#sheet [data-tab=account]');
+    check((await g.textContent('#sheet')).includes('Connected as tester'), '42: Settings shows the connected account');
+    await g.click('[data-ft=off]');
+    await g.waitForSelector('[data-ft=start]');
+    check(intra.login === null, '42: it can be disconnected');
+    await c.close();
+    intra.on = false;
+    db.roadmap = keep; db.progress = keepP;
+    if (!keep) delete db.roadmap;
+    dbAt.roadmap = dbAt.progress = now;
   }
 
   /* 11. the Android app's page side (web/android.js), with a pretend phone */

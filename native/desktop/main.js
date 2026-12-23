@@ -1,7 +1,7 @@
 /* Basecamp for Windows and Linux. The page and its files are inside the app (www/), served from app://basecamp/ so it runs
    offline like any program; your climb syncs with your account when online. Links to other sites open in the
    browser. The page itself checks GitHub for a newer version (web/native.js) and offers the installer. */
-const { app, BrowserWindow, protocol, net, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, shell } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -10,6 +10,15 @@ const { pathToFileURL } = require('url');
 if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
+
+/* Discord status: only in builds that carry an application id (discord.json) */
+const discordId = String(require('./discord.json').id || '');
+if (/^\d{15,22}$/.test(discordId)) {
+  const status = require('./discord.js')(discordId);
+  ipcMain.on('presence', (e, a) => {
+    if (win && e.sender === win.webContents) status.set(a);
+  });
+}
 
 let win;
 function open() {
@@ -22,7 +31,7 @@ function open() {
     title: 'Basecamp',
     icon: path.join(__dirname, 'www', 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: process.platform !== 'linux' },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: process.platform !== 'linux', additionalArguments: /^\d{15,22}$/.test(discordId) ? ['--bc-discord'] : [] },
   });
   win.removeMenu();
   const outside = url => !url.startsWith('app://basecamp/');

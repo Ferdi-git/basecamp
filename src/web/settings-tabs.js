@@ -36,7 +36,7 @@
     {
       id: 'general',
       label: 'Look',
-      render: () => ({ body: (SC.lookExtra ? SC.lookExtra() : '') + bigSettings() + sndSettings() + andSettings() + gen.parts.layout() + gen.parts.look(), foot: '' }),
+      render: () => ({ body: (SC.lookExtra ? SC.lookExtra() : '') + bigSettings() + sndSettings() + andSettings() + dskSettings() + gen.parts.layout() + gen.parts.look(), foot: '' }),
     },
     many(gen)
   );
@@ -51,7 +51,7 @@
         MODAL.msg = '';
         const a = acc.render().body;
         MODAL.msg = m;
-        return { body: a + (fr ? sec('Friends', fr.render().body) : '') + sec('App', gen.parts.app()) + sec('Your data', data.render().body) + sec('Help', gen.parts.help().replace('<span>Help</span>', '')), foot: '' };
+        return { body: a + (fr ? sec('Friends', fr.render().body) : '') + (FT.ready ? sec('42', ftSettings()) : '') + sec('App', gen.parts.app()) + sec('Your data', data.render().body) + sec('Help', gen.parts.help().replace('<span>Help</span>', '')), foot: '' };
       },
     },
     many(...[acc, data, gen, fr].filter(Boolean))
