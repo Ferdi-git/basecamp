@@ -150,13 +150,12 @@ function ffSheet(k) {
   sh.dataset.k = k;
   sh.hidden = !k;
   document.body.classList.toggle('ffsheet', !!k);
-  /* the form first: showing the controls redraws, and a "did" sheet without its form closes */
-  if (k === 'did' && !DID.open) didOpen(false);
   if (k) ffShow(true);
   if (k === 'next') {
     UI.cardMin = false;
     renderCard();
-  } else if (k === 'friends') {
+  } else if (k === 'did' && !DID.open) didOpen(false);
+  else if (k === 'friends') {
     FR.msg = '';
     frWinRender();
     frLoad();
