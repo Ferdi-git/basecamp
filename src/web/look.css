@@ -59,7 +59,7 @@ body.ffon .phshade::after{opacity:1;transition-duration:.35s}
 
 /* ---- the next camp: a trail sign ---- */
 .phnext{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;padding:11px 40px 12px 18px;border-radius:7px 0 0 7px;background:var(--c);color:#10181f;
-  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%);transition:opacity .35s,transform .35s,filter .15s}
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%);transition:opacity .35s,transform .35s,filter .15s,scale .14s var(--ease-out)}
 .phnext p{font:500 14px/1.2 var(--ft);letter-spacing:0;text-transform:none;opacity:.82}
 .phnext b{font:600 27px/1.02 var(--fd);margin:1px 0 0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .phnext small{grid-column:2;grid-row:1/3;font:600 23px/1 var(--fd);opacity:1;white-space:nowrap}
@@ -160,7 +160,7 @@ body.ff #modal .tabs button{font:600 14.5px var(--ft)}
 /* ---- a wide screen: the sheet is as tall as what it holds, and nothing to drag ---- */
 @media(min-width:761px){.ffgrab{display:none}}
 @media(min-width:1100px) and (min-height:620px){
-  body.ff.wide #ffsheet:not([hidden]){left:24px;top:198px;bottom:auto;max-height:calc(100dvh - 222px)}
+  body.ff.wide #ffsheet{left:24px;top:198px;bottom:auto;max-height:calc(100dvh - 222px)}
   body.ff.wide .ffalt{left:28px}
 }
 
@@ -175,3 +175,57 @@ body.ff #modal .tabs button{font:600 14.5px var(--ft)}
 .sibox .link{font-size:14.5px;text-align:left}
 @media(min-width:761px){.signin{place-items:end start}.sibox{width:520px;padding:0 0 64px 64px}.sibox .brand{font-size:104px}.sibox .brand svg{width:72px;height:72px}}
 @media(prefers-reduced-motion:reduce){.phnext{transition:none}}
+
+/* ---------- motion ----------
+   A panel can change its mind: it opens and closes with transitions, from where it is. It leaves the way it came, a
+   little faster. What a finger moves is in web/motion.js. In a browser without @starting-style it opens at once. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+body.ff #ffsheet,.wv,body.ff #modal .sheet{transition:translate .34s var(--ease-drawer),opacity .2s var(--ease-out),display .34s allow-discrete}
+body.ff #ffsheet[hidden],.wv[hidden],body.ff #modal[hidden] .sheet{translate:0 48px;opacity:0;pointer-events:none;transition:translate .2s var(--ease-out),opacity .16s var(--ease-out),display .2s allow-discrete}
+body.ff #modal{animation:none;transition:opacity .2s var(--ease-out),display .2s allow-discrete}
+body.ff #modal[hidden]{opacity:0;pointer-events:none}
+@starting-style{
+  body.ff #ffsheet:not([hidden]),.wv:not([hidden]),body.ff #modal:not([hidden]) .sheet{translate:0 48px;opacity:0}
+  body.ff #modal:not([hidden]){opacity:0}
+}
+.toast{animation:none;transition:opacity .25s ease,translate .25s ease}
+.toast.out{transform:none;opacity:0;translate:0 14px;pointer-events:none;transition:opacity .2s ease,translate .2s ease}
+@starting-style{.toast{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){@starting-style{body.ff #ffsheet:not([hidden]),.wv:not([hidden]),body.ff #modal:not([hidden]) .sheet,.toast{translate:none}}}
+/* the mountain that slides in beside yours */
+.phpeek{position:fixed;inset:0;z-index:6;color:#fff;overflow:hidden;background:#111;pointer-events:none}
+.phpeek *{pointer-events:none!important}
+
+/* ---------- under a finger ----------
+   Every button answers when it is pressed, so the browser's own grey flash can go. A held finger never selects the
+   words on a control; words you may want to copy stay selectable. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.ff,html:has(body.ff){overscroll-behavior:none}
+button,a,summary,[role=button]{touch-action:manipulation}
+button,summary,.phnext,.ffalt,.ffcap,#ffui,#photo,#ffhead,.shead,.wvhead,.frcode+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{transition:scale .14s var(--ease-out)}
+button:active:not(:disabled),.phnext:active{scale:.97}
+/* long rows and the ruler light up instead: shrinking a whole row looks like a mistake */
+.phmeter:active,.sk:active,.camp .open:active,.fr1:active,.rgrip:active,.ov button:active,.wit button:active{scale:1!important}
+#ffbody .side .sk:active,.fr1:active,#ffbody .camp:has(.open:active){background:rgba(236,242,245,.09)}
+.phmeter:active .phtop,.ov button:active{opacity:.7}
+.wit button:active,.phpick button:active{filter:brightness(.86)}
+/* small round buttons: 44 px to touch, the same size to look at */
+.ffx,.phfm,.ffback,.fftabs button,.ffseg button,.mini2{position:relative}
+.phfm{position:absolute}
+.ffx::before,.ffback::before,.fftabs button::before,.ffseg button::before,.mini2::before{content:'';position:absolute;inset:-6px -4px}
+.phfm::before{content:'';position:absolute;inset:-10px}
+/* the top of a panel can be pulled down */
+@media(max-width:760px){
+  #ffhead,.shead,#wv .wvhead{touch-action:none}
+  body.ff #modal .sheet{position:relative}
+  body.ff #modal .sheet::before,#wv::before{content:'';position:absolute;z-index:1;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(236,242,245,.5)}
+  body.ff #modal .shead,#wv .wvhead{padding-top:20px!important}
+}
+/* under 16 px an iPhone zooms the page into the field and stays there */
+@media(pointer:coarse){input,textarea,select{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){
+  /* panels and messages fade in place; a finger still moves them */
+  body.ff #ffsheet[hidden],.wv[hidden],body.ff #modal[hidden] .sheet,.toast.out{translate:none}
+  button:active:not(:disabled),.phnext:active{scale:1}
+}

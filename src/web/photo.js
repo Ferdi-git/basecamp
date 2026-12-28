@@ -175,7 +175,7 @@ function phWhole(a, T, cs, col) {
       dim = a < b[i];
     g += `<g class="phz${PH.sel === i ? ' sel' : ''}" data-phz="${i}" role="button" tabindex="0" aria-label="${esc(ZN[i])}">`;
     g += `<circle cx="${x}" cy="${y}" r="${(PH.sel === i ? 7 : 3.5) * k}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${22 * k}" fill="transparent"/>`;
-    g += `<text text-anchor="${lf ? 'end' : 'start'}" x="${x + (lf ? -16 : 16) * k}" y="${y + 4 * k}" font-size="${15 * k}" style="stroke-width:${4 * k}px" class="${dim ? 'dim' : ''}">${esc(ZN[i])}${i ? ' ' + fmt(Math.round(b[i])) + ' m' : ''}</text></g>`;
+    g += `<text text-anchor="${lf ? 'end' : 'start'}" x="${x + (lf ? -16 : 16) * k}" y="${y + 4 * k}" font-size="${17 * k}" style="stroke-width:${3 * k}px" class="${dim ? 'dim' : ''}">${esc(ZN[i])}${i ? ' ' + fmt(Math.round(b[i])) + ' m' : ''}</text></g>`;
   });
   g += `<path d="${phD(tr.pts)}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="${3 * k}" stroke-dasharray="${2 * k} ${8 * k}" stroke-linecap="round"/>`;
   g += `<path d="${phD([...tr.pts.slice(0, me[2]), me])}" fill="none" style="stroke:${col}" stroke-width="${4.5 * k}" stroke-linecap="round"/>`;
@@ -190,12 +190,23 @@ function phWhole(a, T, cs, col) {
       const kk = frSkillOf(f);
       if (vSkill() && !kk && !UI.one) continue;
       const [x, y] = tr.at(frFrac(f.summary, kk));
-      g += `<g class="phfr" data-phfv="${esc(f.id)}" role="button" tabindex="0" aria-label="Visit ${esc(f.name || 'Friend')}'s mountain"><circle cx="${x}" cy="${y}" r="${9 * k}" fill="${frCol(f.id)}" stroke="#fff" stroke-width="${2 * k}"/><text x="${x}" y="${y + 3.6 * k}" text-anchor="middle" font-size="${10 * k}" class="frl">${frLetter(f.name)}</text><text x="${x + 13 * k}" y="${y + 4 * k}" font-size="${11 * k}" style="stroke-width:${3 * k}px">${esc(String(f.name || 'Friend').slice(0, 14))}</text></g>`;
+      g += `<g class="phfr" data-phfv="${esc(f.id)}" role="button" tabindex="0" aria-label="Visit ${esc(f.name || 'Friend')}'s mountain"><circle cx="${x}" cy="${y}" r="${9 * k}" fill="${frCol(f.id)}" stroke="#fff" stroke-width="${2 * k}"/><text x="${x}" y="${y + 3.6 * k}" text-anchor="middle" font-size="${12 * k}" class="frl">${frLetter(f.name)}</text><text x="${x + 13 * k}" y="${y + 4 * k}" font-size="${15 * k}" style="stroke-width:${3 * k}px">${esc(String(f.name || 'Friend').slice(0, 14))}</text></g>`;
     }
   g += `<g class="phme"${VIEWX.on ? '' : ' data-phk="me" role="button" tabindex="0" aria-label="You"'}><circle cx="${me[0]}" cy="${me[1]}" r="${17 * k}" style="fill:${col}" opacity=".3"/><circle cx="${me[0]}" cy="${me[1]}" r="${9 * k}" style="fill:${col}" stroke="#fff" stroke-width="${3 * k}"/></g>`;
   return `<svg class="phsvg phbgs" ${box} aria-hidden="true">${img}</svg>${skyLayers(k0)}<svg class="phsvg" ${box} role="img" aria-label="The whole mountain">${g}</svg>`;
 }
 
+/* what the photo view shows for the selected mountain, and the key that says when it must be drawn again.
+   sel: another mountain, for the one that slides in under a swipe (web/tour.js) */
+function phPage(sel) {
+  const keep = UI.sel;
+  if (sel) UI.sel = sel;
+  try {
+    return phPageNow();
+  } finally {
+    UI.sel = keep;
+  }
+}
 function phRender() {
   const box = $('photo');
   document.body.classList.toggle('photo', phOn() && SK.length > 0);
@@ -205,6 +216,13 @@ function phRender() {
     PH.key = '';
     return;
   }
+  const pg = phPage();
+  if (pg.key === PH.key) return;
+  PH.key = pg.key;
+  box.innerHTML = pg.html;
+  box.dataset.view = PH.view;
+}
+function phPageNow() {
   const a = vAlt(P()),
     T = VSUM(),
     here = vZone(a),
@@ -213,8 +231,6 @@ function phRender() {
     cs = phCamps(a, T),
     nx = phNext(),
     key = JSON.stringify([PH.view, PH.zone, PH.sel, a, T, phMt(), !!(Store.get('settings') || {}).liv, vf ? vf.id + FR.visit.si : '', cs.map(c => c.a), nx && nx.c.id, frHid(), frAcc().map(f => f.id + frFrac(f.summary, frSkillOf(f))), innerWidth, innerHeight, UI.sel]);
-  if (key === PH.key) return;
-  PH.key = key;
   const b = phBounds(T);
   let h = '';
   if (PH.view === 'whole') {
@@ -234,8 +250,7 @@ function phRender() {
     h += phMeter(a, T, cs);
     if (nx) h += `<div class="phnext" style="--c:${nx.s.col}" data-phk="camp:${esc(nx.s.id)}:${esc(nx.c.id)}" role="button" tabindex="0"><p>Next camp${SK.length > 1 ? ' in ' + esc(nx.s.name) : ''}</p><b>${esc(nx.c.n)}</b><small>+${fmt(metres(nx.c))} m</small></div>`;
   }
-  box.innerHTML = h;
-  box.dataset.view = PH.view;
+  return { key, html: h };
 }
 
 /* Look: photo or drawn, and which mountain */

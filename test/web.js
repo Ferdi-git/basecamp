@@ -420,6 +420,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
   await f.click('#wv [data-wback]');
   check((await f.$$('#wv .wit')).length === 1 && (await f.textContent('#wv .wit figcaption')).includes('My first render'), 'the wall lists it with its skill');
   await f.keyboard.press('Escape');
+  await f.waitForTimeout(300);
   check(await f.isHidden('#wv'), 'Esc closes the wall');
   await f.keyboard.press('Escape');
   await f.waitForTimeout(1100);
@@ -854,6 +855,44 @@ const PNG = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'icons', 'i
       f('pointerdown', 300); f('pointerup', 120);
     });
     check((await g.evaluate(() => window.__bc.UI.sel)) !== s1, 'a swipe goes to the next mountain');
+    /* a finger moves the photo and the panels (web/tour.js, web/motion.js) */
+    {
+      const cdp = await g.context().newCDPSession(g);
+      const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      const drag = async (x, y, dx, dy, rest) => {
+        await touch('touchStart', x, y);
+        for (let i = 1; i <= 8; i++) { await touch('touchMove', x + (dx * i) / 8, y + (dy * i) / 8); await g.waitForTimeout(12); }
+        await g.waitForTimeout(rest);
+      };
+      const sel = () => g.evaluate(() => window.__bc.UI.sel);
+      const s2 = await sel();
+      await drag(300, 420, -120, 0, 120);
+      const under = await g.evaluate(() => [new DOMMatrix(getComputedStyle(document.getElementById('photo')).transform).m41, !!document.querySelector('.phpeek .phmeter')]);
+      check(under[0] < -90 && under[0] > -121 && under[1], 'the photo follows the finger, with the next mountain beside it');
+      await touch('touchEnd');
+      await g.waitForTimeout(900);
+      check((await sel()) === s2 && !(await g.$('.phpeek')), 'let go early: it comes back');
+      await drag(340, 420, -260, 0, 120);
+      await touch('touchEnd');
+      await g.waitForTimeout(900);
+      check((await sel()) !== s2 && !(await g.$('.phpeek')) && !!(await g.$('#photo .phmeter')), 'past half the screen: it goes there');
+      await drag(60, 420, 260, 0, 120);
+      await touch('touchEnd');
+      await g.waitForTimeout(900);
+      check((await sel()) === s2, 'and back the other way');
+      await ds(g, '[data-ffd=route]');
+      await g.waitForTimeout(500);
+      const hb = await (await g.$('#ffhead')).boundingBox();
+      await drag(hb.x + 150, hb.y + 14, 0, 50, 120);
+      const y1 = (await (await g.$('#ffhead')).boundingBox()).y;
+      await touch('touchEnd');
+      await g.waitForTimeout(700);
+      check(y1 > hb.y + 30 && Math.abs((await (await g.$('#ffhead')).boundingBox()).y - hb.y) < 2, 'a small pull moves the panel, and it comes back');
+      await drag(hb.x + 150, hb.y + 14, 0, 320, 120);
+      await touch('touchEnd');
+      await g.waitForTimeout(900);
+      check(await g.isHidden('#ffsheet'), 'pulled down, the panel closes');
+    }
     /* own photo: pick, draw, saved as this mountain's photo */
     await ds(g, '[data-ffd=gear]');
     await g.click('#sheet [data-tab=general]');

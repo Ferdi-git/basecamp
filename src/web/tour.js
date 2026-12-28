@@ -68,38 +68,119 @@ function tourStep(i) {
   });
 }
 
-/* ---- swipe between mountains ---- */
-const SWIPE = { x: 0, y: 0, t: 0, id: -1, done: 0 };
-function swipeTo(dir) {
+/* ---- swipe between mountains ----
+   The photo is where the finger is, with the next mountain beside it; past half the screen, or on a flick, it goes
+   there (spring() in web/motion.js). It can be caught again while it slides. */
+const SWIPE = { x: 0, y: 0, id: -1, on: false, from: 0, dx: 0, dir: 0, peek: null, spr: null, done: 0 };
+function swipeNext(dir) {
   const ids = SK.length > 1 ? ['all'].concat(SK.map(s => s.id)) : [];
-  if (!ids.length || FR.visit) return false;
-  const n = ids[(ids.indexOf(UI.sel) + dir + ids.length) % ids.length],
-    box = $('photo');
+  if (!ids.length || FR.visit) return '';
+  return ids[(ids.indexOf(UI.sel) + dir + ids.length) % ids.length];
+}
+/* go there at once: nothing slides when it comes from the keyboard */
+function swipeTo(dir) {
+  const n = swipeNext(dir);
+  if (!n) return false;
   PH.zone = PH.sel = -1;
   selectSkill(n);
   phRender();
   ffShow(true);
-  if (!reduced()) {
-    box.classList.remove('swl', 'swr');
-    void box.offsetWidth;
-    box.classList.add(dir > 0 ? 'swl' : 'swr');
-  }
-  buzz(12);
   return true;
 }
+/* the photo at x, and beside it the mountain you are pulling in */
+function swipePut(x) {
+  const box = $('photo'),
+    dir = x < 0 ? 1 : -1;
+  SWIPE.dx = x;
+  if (x && dir !== SWIPE.dir) {
+    if (SWIPE.peek) SWIPE.peek.remove();
+    SWIPE.dir = dir;
+    const zone = PH.zone,
+      sel = PH.sel,
+      pk = document.createElement('div');
+    PH.zone = PH.sel = -1;
+    pk.className = 'phpeek';
+    pk.setAttribute('aria-hidden', 'true');
+    pk.dataset.view = PH.view;
+    pk.innerHTML = phPage(swipeNext(dir)).html;
+    PH.zone = zone;
+    PH.sel = sel;
+    box.after(pk);
+    SWIPE.peek = pk;
+  }
+  /* the altitude stays in its corner: it fades as the ruler passes through it, and comes back with the new number */
+  const al = document.querySelector('.ffalt');
+  if (al) al.style.opacity = x ? clamp(1 - Math.abs(x) / 110, 0, 1).toFixed(2) : '';
+  box.style.transform = x ? `translate3d(${x.toFixed(1)}px,0,0)` : '';
+  if (SWIPE.peek) SWIPE.peek.style.transform = `translate3d(${(x + SWIPE.dir * innerWidth).toFixed(1)}px,0,0)`;
+}
+function swipeEnd(go) {
+  const box = $('photo'),
+    pk = SWIPE.peek,
+    dir = SWIPE.dir;
+  SWIPE.spr = SWIPE.peek = null;
+  SWIPE.dir = SWIPE.dx = 0;
+  if (go && swipeTo(dir)) {
+    /* the same page, already on the screen with its photo loaded: move it in rather than draw it again */
+    if (pk) box.replaceChildren(...pk.childNodes);
+    buzz(12);
+  }
+  const al = document.querySelector('.ffalt');
+  if (al) al.style.opacity = '';
+  box.style.transform = '';
+  if (pk) pk.remove();
+}
 if ($('photo')) {
-  const box = $('photo');
-  box.addEventListener('pointerdown', e => {
-    if (!e.isPrimary) return void (SWIPE.id = -1);
-    Object.assign(SWIPE, { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerType === 'mouse' ? -1 : e.pointerId });
-  });
-  box.addEventListener('pointerup', e => {
+  const box = $('photo'),
+    sp = swipeSpeed('clientX');
+  const down = e => {
+    if (!e.isPrimary) return;
+    if (!SWIPE.spr && !e.target.closest('#photo')) return;
+    Object.assign(SWIPE, { x: e.clientX, y: e.clientY, id: e.pointerType === 'mouse' ? -1 : e.pointerId, on: false, from: 0, t: performance.now() });
+    sp.start(e);
+    if (SWIPE.spr) {
+      SWIPE.spr.stop();
+      SWIPE.spr = null;
+      if (SWIPE.id < 0) return swipeEnd(false);
+      SWIPE.from = SWIPE.dx;
+      SWIPE.on = true;
+    }
+  };
+  const move = e => {
     if (e.pointerId !== SWIPE.id) return;
-    const dx = e.clientX - SWIPE.x,
-      dy = e.clientY - SWIPE.y;
+    const dx = e.clientX - SWIPE.x;
+    if (!SWIPE.on) {
+      if (Math.abs(dx) < 8) return;
+      if (Math.abs(dx) < Math.abs(e.clientY - SWIPE.y) * 1.3 || !swipeNext(1)) return void (SWIPE.id = -1);
+      SWIPE.on = true;
+      SWIPE.x = e.clientX;
+      return sp.move(e);
+    }
+    sp.move(e);
+    swipePut(clamp(SWIPE.from + dx, -innerWidth, innerWidth));
+  };
+  const up = e => {
+    if (e.pointerId !== SWIPE.id) return;
     SWIPE.id = -1;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && performance.now() - SWIPE.t < 700 && swipeTo(dx < 0 ? 1 : -1)) SWIPE.done = performance.now();
-  });
+    const dx = e.clientX - SWIPE.x;
+    if (!SWIPE.on) {
+      /* a flick so fast that no move was seen */
+      if (e.type === 'pointerup' && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - SWIPE.y) * 1.6 && swipeTo(dx < 0 ? 1 : -1)) SWIPE.done = performance.now();
+      return;
+    }
+    SWIPE.on = false;
+    SWIPE.done = performance.now();
+    if (!SWIPE.dx) return swipeEnd(false);
+    const v = e.type === 'pointercancel' ? 0 : sp.get(),
+      x = SWIPE.dx,
+      same = Math.sign(v) === Math.sign(x),
+      go = e.type === 'pointerup' && (Math.abs(v) > 350 ? same : Math.abs(x) > innerWidth * 0.45);
+    SWIPE.spr = spring(x, go ? Math.sign(x) * innerWidth : 0, v, swipePut, () => swipeEnd(go), 420);
+  };
+  /* on the page, not on the photo: the finger may catch the mountain that is sliding in */
+  document.addEventListener('pointerdown', down);
+  document.addEventListener('pointermove', move);
+  for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, up);
   /* the click that may follow a swipe is not a tap */
   box.addEventListener('click', e => performance.now() - SWIPE.done < 350 && e.stopImmediatePropagation(), true);
   document.addEventListener('keydown', e => {
