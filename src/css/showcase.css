@@ -33,7 +33,7 @@
 .wall{display:flex;flex-direction:column;gap:24px}
 .wintro{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;margin:0;color:var(--mut);line-height:1.5}
 .wgrp h3{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 10px}
-.wgrp h3 .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:700 10px Unbounded,sans-serif;flex:none}
+.wgrp h3 .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:700 10px var(--fd);flex:none}
 .wgrp h3 .ic svg{width:16px;height:16px}
 .wgrp h3 small{margin-left:auto;color:var(--mut);font-weight:500;font-size:13px}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}

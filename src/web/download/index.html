@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#1e1425">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#fff;--mut:rgba(255,255,255,.7);--acc:#ff4f6d;--glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18)}
 *{box-sizing:border-box}
-html,body{margin:0;background:#1e1425;color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:#1e1425;color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 /* the scene: dusk sky, moon, layered ranges, like the app */
 .sky{position:relative;overflow:hidden;background:linear-gradient(#2b1b40 0%,#5b3a6e 38%,#c98aa6 72%,#f0b9c4 100%);padding:calc(28px + env(safe-area-inset-top)) 20px 0}
@@ -20,11 +20,11 @@ a{color:inherit}
 .stars{position:absolute;inset:0 0 40% 0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fff,transparent),radial-gradient(1.4px 1.4px at 46% 22%,#fff,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 81% 20%,#fff,transparent),radial-gradient(1px 1px at 92% 6%,#fff,transparent),radial-gradient(1px 1px at 6% 34%,#fff,transparent),radial-gradient(1px 1px at 72% 30%,#fff,transparent);opacity:.8}
 .moon{position:absolute;left:54%;top:9%;width:84px;height:84px;border-radius:50%;background:#fff3e8;box-shadow:0 0 60px 30px rgba(255,236,220,.28)}
 .top{position:relative;z-index:2;max-width:1060px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px Unbounded,sans-serif;text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font:700 26px 'Barlow Condensed',sans-serif;text-decoration:none}
 .brand img{width:34px;height:34px;border-radius:10px}
 .pill{padding:9px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-decoration:none;font-weight:600;font-size:14px}
 .hero{position:relative;z-index:2;max-width:1060px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:end;padding:56px 0 0}
-.hero h1{font:700 clamp(36px,6vw,64px)/1.04 Unbounded,sans-serif;margin:0 0 18px;letter-spacing:-.01em}
+.hero h1{font:700 clamp(50px,8vw,88px)/.96 'Barlow Condensed',sans-serif;margin:0 0 18px;letter-spacing:-.01em}
 .hero p.lead{font-size:clamp(17px,2.2vw,20px);color:rgba(255,255,255,.86);max-width:520px;margin:0 0 26px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:64px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid transparent;cursor:pointer;font-size:15px}
@@ -37,16 +37,16 @@ a{color:inherit}
 .shots .p2{width:210px;right:0;bottom:30px;transform:rotate(5deg)}
 /* below the mountain */
 main{max-width:1060px;margin:0 auto;padding:56px 20px 40px}
-h2{font:700 clamp(24px,3.4vw,32px) Unbounded,sans-serif;margin:0 0 6px}
+h2{font:700 clamp(32px,4.4vw,42px) 'Barlow Condensed',sans-serif;margin:0 0 6px}
 .sub{color:var(--mut);margin:0 0 26px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .card{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid var(--line)}
 .card.mine{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 20px 50px rgba(255,79,109,.18)}
-.card .tag{position:absolute;top:16px;right:16px;font:700 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--acc);padding:4px 9px;border-radius:999px;display:none}
+.card .tag{position:absolute;top:16px;right:16px;font:700 11px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--acc);padding:4px 9px;border-radius:999px;display:none}
 .card.mine .tag{display:block}
 .card .os{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
 .card .os svg{width:24px;height:24px}
-.card h3{margin:4px 0 0;font:700 19px Inter}
+.card h3{margin:4px 0 0;font:700 19px Barlow}
 .card p{margin:0;color:var(--mut);font-size:14.5px}
 .card .meta{font-size:13px;color:rgba(255,255,255,.55);min-height:1.4em}
 .card .btn{justify-content:center;margin-top:auto}
@@ -57,7 +57,7 @@ h2{font:700 clamp(24px,3.4vw,32px) Unbounded,sans-serif;margin:0 0 6px}
 .how li{margin:4px 0}
 code{font:500 13px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;word-break:break-all}
 .feat{margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.feat b{display:block;font:700 16px Inter;margin-bottom:4px}
+.feat b{display:block;font:700 16px Barlow;margin-bottom:4px}
 .feat span{color:var(--mut);font-size:14.5px}
 footer{max-width:1060px;margin:0 auto;padding:30px 20px calc(40px + env(safe-area-inset-bottom));color:rgba(255,255,255,.5);font-size:13px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;border-top:1px solid rgba(255,255,255,.1)}
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:34px}.shots{height:330px;margin:0 auto;width:330px}.shots .p1{width:160px;right:150px}.shots .p2{width:160px;right:10px}.cta{margin-bottom:24px}.moon{display:none}.sky svg.ranges{height:30%}}

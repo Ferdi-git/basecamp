@@ -8,12 +8,12 @@
 [data-k]{cursor:pointer}
 [data-k]:focus{outline:none}
 [data-k]:focus-visible .ring{stroke:var(--acc);stroke-width:3}
-svg text{font:12px Inter,sans-serif;fill:var(--sink,var(--ink));paint-order:stroke;stroke:var(--halo,var(--sky2));stroke-width:4px;stroke-linejoin:round}
+svg text{font:12px var(--ft);fill:var(--sink,var(--ink));paint-order:stroke;stroke:var(--halo,var(--sky2));stroke-width:4px;stroke-linejoin:round}
 svg text.big{font-weight:600;font-size:13px}
 svg text.lbl{font-weight:600;font-size:13px}
 .ns *{vector-effect:non-scaling-stroke}
 .ctl{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px);z-index:2}
-.ctl button,.ctl select{background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:38px;font:500 14px Inter,sans-serif}
+.ctl button,.ctl select{background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:38px;font:500 14px var(--ft)}
 .ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ctl .zb{width:38px;padding:0;font-size:18px;line-height:1}
 .ctl select{padding-right:10px}

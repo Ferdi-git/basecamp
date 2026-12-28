@@ -24,6 +24,8 @@ module.exports = (html, { read }) => {
   const out = html
     .replace(/<meta name="claude:search"[^>]*>\n?/, '')
     .replace('<title>Basecamp learning hub</title>', '<title>Basecamp</title>')
+    /* the web app's own lettering (web/look.css) */
+    .replace(/https:\/\/fonts\.googleapis\.com\/css2[^"]*/, 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap')
     .replace('</head>', head + '\n</head>');
   /* the version of this page, and the loader that swaps in a newer version downloaded by the apps (web/update.js) */
   const ver = crypto.createHash('sha256').update(out).digest('hex').slice(0, 10);

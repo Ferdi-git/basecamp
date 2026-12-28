@@ -12,7 +12,7 @@ The artifact stays the model and the backup; both builds come from the same `src
 ## How it works
 
 - `web/manifest.json` says how the web build differs from `src/manifest.json`: `web/shim.js` first, `web/app.js` last,
-  `settings/tab-guides.js` replaced by `web/tab-account.js`, `settings/sync.js` dropped, `web/web.css` added.
+  `settings/tab-guides.js` replaced by `web/tab-account.js`, `settings/sync.js` dropped, `web/web.css` and `web/look.css` added.
 - `web/shim.js` defines `window.claude.use('db' | 'user' | 'assets')` on top of Supabase's HTTP API (no SDK), so the
   shared code (Store, showcase) runs unchanged. The guide asks for `sample`, gets nothing, and stays off.
 - Sign-in: email + password (`/auth/v1/token?grant_type=password`), sign-up confirms the email by link, "Forgot password"
@@ -80,6 +80,13 @@ launcher entry is the alias `.MainActivity` (the real screen is `AppActivity`): 
 ## New tab extension (web/newtab.js, native/newtab/)
 `node native/newtab/build.js` makes `dist/newtab/`, a Chrome extension to load unpacked. It reads `basecamp:tab`, which the site
 leaves in localStorage, and shows the zone photo, the height and the next camp without any network.
+
+## The look (web/look.css)
+Loaded last, after `web.css`: lettering (`--fd`, `--ft`; the artifact keeps its own fonts in `css/base.css`), panel and ink colours
+(`--rock`, `--rock2`, `--chalk`, `--chalk2`, `--hair`), the altitude, the altimeter, the trail sign, sheets, windows and the sign-in
+page. Rules: what belongs to the mountain is written on the photo, without a box; a sheet is one surface with lines between its
+parts, no boxes in it; the trail sign (`.phnext`) is the only painted shape. White text on a photo needs the shade of `.phshade`:
+check it with `window.__BC_HOUR = 13`, the forest photo is the brightest. Change the look there rather than in `web.css`.
 
 ## Photo mountain (web/photo.js)
 The default look in full screen (Settings > Look > Mountain: Photo / Drawn, setting `ph`; `phm` picks the whole-mountain photo).

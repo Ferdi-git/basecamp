@@ -1,0 +1,177 @@
+/* ---------- The look of the web app: a climbing guidebook drawn over the photo ----------
+   Loaded last. A guidebook prints the route, the heights and the names straight on the photo of the wall, so what
+   belongs to the mountain has no box here: the altitude, the altimeter and the zone names are ink on the photo.
+   Glass is only for what sits on top of the mountain (the dock, the sheets, the windows), and a sheet is one surface:
+   its parts are separated by a line, never boxed again.
+   One thing stands out: the next camp, a painted trail sign in its skill's colour, pointing the way up.
+   Lettering: Barlow Condensed for heights, names and titles, Barlow for text (both drawn after road signs).
+   Panels: --rock (glass) and --rock2 (windows with forms). Ink: --chalk, --chalk2 (secondary), --hair (lines). */
+:root{--fd:'Barlow Condensed','Arial Narrow',sans-serif;--ft:Barlow,system-ui,-apple-system,Segoe UI,sans-serif;
+  --rock:rgba(16,24,32,.7);--rock2:rgba(16,24,32,.95);--chalk:#f6f8f8;--chalk2:rgba(236,242,245,.74);--hair:rgba(236,242,245,.17)}
+body.bivouac{--rock:rgba(32,24,20,.76);--rock2:rgba(28,22,19,.96)}
+h1,h2,h3{letter-spacing:0;font-weight:600}
+
+/* ---- glass ---- */
+body.ff .gl,body.ff .phcard.gl,body.ff.bivouac .gl,body.ff.bivouac .phcard.gl{background:var(--rock)!important;border:1px solid rgba(236,242,245,.16);box-shadow:0 8px 28px rgba(4,8,12,.28)}
+body.ff #ffsheet.gl,body.ff.bivouac #ffsheet.gl{background:color-mix(in srgb,var(--rock2) 92%,transparent)!important}
+.wv,.onb-card,body.ff #modal .sheet,#ptcoin{background:var(--rock2);border:1px solid rgba(236,242,245,.16);box-shadow:0 20px 60px rgba(4,8,12,.45)}
+body.ff #modal .sheet{--bg:#17222b;--panel:rgba(236,242,245,.08);--line:var(--hair);--ink:var(--chalk);--mut:var(--chalk2)}
+
+/* ---- the altitude: the biggest thing on the photo ---- */
+body.ff #ffmini{gap:0}
+body.ff #ffmini b,.ffalt b{font:600 88px/.86 var(--fd);letter-spacing:-.015em}
+body.ff #ffmini b small,.ffalt b small{font-size:.42em;font-weight:500;margin-left:.12em;letter-spacing:0}
+body.ff #ffmini span{font:500 16px/1.35 var(--ft);opacity:1;margin-top:8px}
+.ffalt{top:calc(74px + env(safe-area-inset-top));text-shadow:0 1px 24px rgba(4,8,12,.45)}
+.ffalt b{font-size:76px;display:block}
+.ffalt span,button.ffalt:hover span{background:none;padding:0;margin:7px 0 0 2px;font:500 15px/1.3 var(--ft);text-shadow:0 1px 8px rgba(4,8,12,.7)}
+button.ffalt:hover span{text-decoration:underline;text-underline-offset:3px}
+.ffcap{font:600 19px/1 var(--fd);padding-right:16px}
+.ffcap .ic,.ffrail .ic,.ffvl .ic{font-size:15px}
+.ffcap .ic{font-size:14px}
+@media(min-width:761px){
+  body.ff #ffmini b{font-size:148px}body.ff #ffmini span{font-size:19px}
+  .ffalt{left:26px;top:calc(78px + env(safe-area-inset-top))}.ffalt b{font-size:92px}
+}
+
+/* ---- the altimeter: a ruler drawn on the photo; names at its left, camps as small marks, friends at its right ---- */
+.phmeter{right:0;width:86px;border:0;border-radius:0;background:none;top:calc(104px + env(safe-area-inset-top));bottom:calc(212px + env(safe-area-inset-bottom))}
+.phmeter i{left:39px}
+.phmeter .seg{width:3px;margin-left:-1.5px;border-radius:0;background:rgba(255,255,255,.45);box-shadow:0 0 8px rgba(4,8,12,.35)}
+.phmeter .cp{width:7px;height:1.5px;margin-left:-9px;opacity:.75}
+.phmeter .me{width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #fff;box-shadow:0 2px 10px rgba(4,8,12,.5)}
+body.ff.photo .phmeter .zl,body.ff.photo .phmeter .zl.here{right:62px;background:none;padding:0;font:500 16px/1 var(--fd);letter-spacing:.01em;color:rgba(255,255,255,.88);text-shadow:0 1px 3px rgba(4,8,12,.75),0 0 14px rgba(4,8,12,.6)}
+body.ff.photo .phmeter .zl.here{font-weight:700;font-size:21px;color:#fff}
+.phmeter .phtop{position:absolute;right:36px;top:-17px;display:flex;align-items:center;gap:5px;font:600 15px/1 var(--fd);white-space:nowrap;text-shadow:0 1px 3px rgba(4,8,12,.75),0 0 14px rgba(4,8,12,.6)}
+.phmeter .phtop svg{width:16px;height:16px}
+.phmeter:hover .phtop{text-decoration:underline;text-underline-offset:3px}
+/* on a phone a sheet covers the sign: no corner of it shows around the sheet */
+@media(max-width:760px){body.ffsheet .phnext{opacity:0;transform:none;pointer-events:none}}
+.phfm{right:11px;width:25px;height:25px;margin-top:-12.5px;border-width:1.5px;font:700 14px/1 var(--fd)}
+@media(min-width:761px){.phmeter{top:calc(112px + env(safe-area-inset-top));bottom:120px;right:10px}.phfm{right:18px}}
+.phsvg text{font-family:var(--fd);font-weight:600;letter-spacing:.01em;stroke:rgba(8,14,20,.6)}
+
+/* white ink needs shade on a bright photo: it comes from the side of the ruler and the top, with the controls, and leaves with them */
+.phshade::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .9s;background:linear-gradient(to left,rgba(4,8,12,.7),rgba(4,8,12,.52) 120px,transparent 300px),linear-gradient(rgba(4,8,12,.3),transparent 240px)}
+body.ffon .phshade::after{opacity:1;transition-duration:.35s}
+/* the whole mountain on a phone: the altitude steps back from the summit, the card says the rest */
+@media(max-width:760px){body.photo:has(#photo[data-view=whole]) .ffalt b{font-size:54px}body.photo:has(#photo[data-view=whole]) .ffalt span{display:none}}
+
+/* ---- the next camp: a trail sign ---- */
+.phnext{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;padding:11px 40px 12px 18px;border-radius:7px 0 0 7px;background:var(--c);color:#10181f;
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%);transition:opacity .35s,transform .35s,filter .15s}
+.phnext p{font:500 14px/1.2 var(--ft);letter-spacing:0;text-transform:none;opacity:.82}
+.phnext b{font:600 27px/1.02 var(--fd);margin:1px 0 0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.phnext small{grid-column:2;grid-row:1/3;font:600 23px/1 var(--fd);opacity:1;white-space:nowrap}
+.phnext:hover{filter:brightness(1.07)}
+.phnext:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #10181f}
+@media(min-width:761px){.phnext{bottom:calc(104px + env(safe-area-inset-bottom))}}
+
+/* ---- visiting a friend: their card starts under the altitude; no empty route panel over it on a wide screen ---- */
+.ffvinfo{top:calc(178px + env(safe-area-inset-top))}
+@media(min-width:761px){.ffvinfo{top:calc(200px + env(safe-area-inset-top))}}
+@media(min-width:1100px) and (min-height:620px){body.ff.wide.visiting #ffsheet[data-k=route]{display:none!important}}
+.big .phmeter{bottom:calc(240px + env(safe-area-inset-bottom))}
+
+/* ---- the dock ---- */
+.ffdock button{font:500 12px/1.1 var(--ft);opacity:.86;gap:3px}
+.ffdock .ffplus,.ffdock .ffplus:hover{background:var(--acc);color:var(--on-acc,#10181f);border:0;box-shadow:0 6px 20px rgba(4,8,12,.4)}
+.ffdock button[aria-current=true]{font-weight:700}
+.ffdock .fftog[aria-pressed=false]{opacity:.6}
+.phcard b{font:600 21px/1.1 var(--fd)}.phcard small{font-size:13.5px}.phgo{font:600 14px var(--ft);padding:8px 16px}
+
+/* ---- sheets: one surface, lines between the parts ---- */
+#ffhead{padding:14px 14px 8px}
+#ffhead h2{font-size:27px;line-height:1.05}
+#ffbody{padding:0 14px 6px;--ink:var(--chalk);--mut:var(--chalk2);--line:var(--hair)}
+#ffbody .card,#ffbody .side,#ffbody .route,#ffbody .did{--panel:rgba(236,242,245,.09);--line:var(--hair);--ink:var(--chalk);--mut:var(--chalk2);padding:2px 0}
+.ffback,.fftabs button{font:600 14px var(--ft)}
+.fftabs button{background:none;padding:8px 14px}
+.fftabs button[aria-selected=true]{background:var(--chalk);color:#14202a}
+/* the overview */
+#ffbody .panel{background:none;border:0;border-top:1px solid var(--hair);border-radius:0;padding:14px 0 4px}
+#ffbody .panel h3{font-size:20px;margin-bottom:4px}
+#ffbody .ovgrid{gap:12px;margin-top:6px}
+#ffbody .ov{border:0;padding:8px 0;grid-template-columns:minmax(0,8.2em) minmax(0,1fr) 2.6em}
+#ffbody .ov .ck{text-align:right;font:600 18px/1 var(--fd);color:var(--chalk)}
+.ov .ic{font-size:12px}
+#ffbody .bar{height:5px;background:var(--hair)}
+.strip div{min-height:38px}
+#ffbody .strip:not(:has(i:not(.e))) div{min-height:0}
+/* the mountains */
+#ffbody .side{gap:0}
+#ffbody .side .sk,#ffbody .side .sk[aria-pressed=true]{background:none;border:0;border-top:1px solid var(--hair);border-radius:0;padding:12px 0;color:var(--chalk);--ink:var(--chalk);--mut:var(--chalk2);box-shadow:none}
+#ffbody .side .sk:first-child{border-top:0}
+#ffbody .side .sk b{font:500 22px/1.1 var(--fd)}
+#ffbody .side .sk b em{font:600 20px/1 var(--fd);color:var(--chalk)}
+#ffbody .side .sk[aria-pressed=true] b{font-weight:700}
+#ffbody .side .sk[aria-pressed=true] b::after{content:'You are here';font:500 13px/1 var(--ft);color:var(--chalk2);margin-left:10px;order:1;margin-right:auto}
+#ffbody .side .sk[aria-pressed=true] b em{order:2}
+#ffbody .side .sk .ic,.nrow .ic{font-family:var(--fd);font-size:15px}
+#ffbody .side .sk:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+/* the route */
+.stghd,.frw-sec h3,.sbody .sset,.onb-k,.moment .mk,.camp .mk,.ffvis small{letter-spacing:0;text-transform:none}
+#ffbody .stghd{font:600 19px/1.1 var(--fd);color:var(--chalk);margin:18px 0 6px}
+#ffbody .camp{padding:12px 0}
+#ffbody .camp .n{font:600 18.5px/1.15 var(--fd);letter-spacing:.005em}
+#ffbody .camp .d{font-size:14px;line-height:1.4;display:block;margin-top:2px}
+#ffbody .camp .m{font:500 16px/1 var(--fd)}
+#ffbody .camp.next,#ffbody .camp.msc{background:none}
+#ffbody .camp .chk{border-color:rgba(236,242,245,.42);background:none}
+#ffbody .camp.next .chk{border-color:var(--c)}
+#ffbody .camp .chk[aria-pressed=true]{background:var(--c);border-color:var(--c)}
+#ffbody .nx{color:var(--c);filter:brightness(1.15);font-size:13px}
+#ffbody .nx.lk{color:var(--chalk2);filter:none}
+#ffbody .camp .mk{font:600 13px/1.2 var(--ft)}
+.tn text{font:500 13px var(--fd)}
+/* a camp */
+#ffsheet[data-k=next] #card h3{font-size:31px;line-height:1.02;margin:0 0 6px;padding-right:0}
+#ffbody .card .dw{background:none;border-radius:0;padding:0;margin:0;font-size:15.5px;color:var(--chalk)}
+#ffbody .card .dw b{color:var(--chalk2);font-weight:500}
+.ccpic,.msp-big,.wit button,.wvbig img,.wvbig video{border-radius:12px}
+#card .cchold{border-radius:12px;font-weight:600}
+/* I just did */
+#ffbody .seg{border-color:var(--hair);background:none}
+#ffbody .seg button[aria-pressed=true]{background:var(--chalk);color:#14202a}
+#ffbody .ffseg button[aria-pressed=true]{color:#14202a}
+.didsk .ic{font-size:12px}
+/* your climb */
+.youh b{font:600 38px/1 var(--fd)}.ptboard figcaption b{font:600 16px/1.1 var(--fd)}
+.fr1 b{font:600 18.5px/1.15 var(--fd)}.fr1 small{font-size:13.5px}.fr1 .ic{font-size:14px}
+
+/* ---- windows: settings, wall, first skill, moments ---- */
+body.ff #modal .shead h2,.wvhead h2{font:600 29px/1.05 var(--fd);letter-spacing:0}
+body.ff #modal .sbody{padding:4px 20px 20px}
+body.ff #modal .sbody .field{background:none;border:0;border-top:1px solid var(--hair);border-radius:0;padding:16px 0;margin:0;gap:8px}
+body.ff #modal .sbody>.field:first-child,body.ff #modal .sbody .field .field{border-top:0}
+body.ff #modal .sbody .field>span{font:600 17px/1.2 var(--ft)}
+body.ff #modal .field small{font-size:13.5px;line-height:1.45}
+body.ff #modal .sbody .sset{font:600 23px/1.1 var(--fd);color:var(--chalk);margin:22px 0 6px}
+body.ff #modal .tabs{border:0}
+body.ff #modal .tabs button{font:600 14.5px var(--ft)}
+.phpick button{border-radius:10px}.icpick button{font-size:15px}
+.frcode{font-size:27px}
+.wempty h3{font-size:27px}.wvadd{font-weight:600;color:var(--on-acc,#10181f);box-shadow:none}
+.onb-card h2{font:600 31px/1.05 var(--fd);letter-spacing:0}.onb-k{font-size:14px}
+.moment h3{font-size:33px;line-height:1.05}.moment .mk{font-size:14px}
+.arrtx h2{font:600 clamp(64px,18vw,150px)/.9 var(--fd);letter-spacing:-.01em}
+#ptcoin h3{font:600 31px/1.05 var(--fd)}
+
+/* ---- a wide screen: the sheet is as tall as what it holds, and nothing to drag ---- */
+@media(min-width:761px){.ffgrab{display:none}}
+@media(min-width:1100px) and (min-height:620px){
+  body.ff.wide #ffsheet:not([hidden]){left:24px;top:198px;bottom:auto;max-height:calc(100dvh - 222px)}
+  body.ff.wide .ffalt{left:28px}
+}
+
+/* ---- sign in: the summit you are here for, and the form at its foot ---- */
+.signin{place-items:end center;padding:0;background:linear-gradient(rgba(8,14,20,.12) 30%,rgba(8,14,20,.82) 78%),#0f1920 url(photos/summit.jpg) center/cover}
+.sibox{width:min(440px,100%);background:none;border:0;border-radius:0;box-shadow:none;padding:24px 24px calc(30px + env(safe-area-inset-bottom));--ink:var(--chalk);--mut:rgba(246,248,248,.86);--panel:#17222b;--line:rgba(236,242,245,.36);color:var(--chalk)}
+.sibox .brand{font:600 66px/.9 var(--fd);letter-spacing:-.01em;margin:0 0 8px;gap:12px;text-shadow:0 1px 24px rgba(4,8,12,.4)}
+.sibox .brand svg{width:46px;height:46px}
+.sibox input{background:rgba(10,18,25,.66);border-color:var(--line);color:var(--chalk)}
+.sibox input::placeholder{color:rgba(246,248,248,.74)}
+.sibox .go{min-height:50px;font-size:16px}
+.sibox .link{font-size:14.5px;text-align:left}
+@media(min-width:761px){.signin{place-items:end start}.sibox{width:520px;padding:0 0 64px 64px}.sibox .brand{font-size:104px}.sibox .brand svg{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.phnext{transition:none}}
