@@ -88,6 +88,14 @@ page. Rules: what belongs to the mountain is written on the photo, without a box
 parts, no boxes in it; the trail sign (`.phnext`) is the only painted shape. White text on a photo needs the shade of `.phshade`:
 check it with `window.__BC_HOUR = 13`, the forest photo is the brightest. Change the look there rather than in `web.css`.
 
+## Motion and touch (web/motion.js, end of web/look.css)
+- A finger moves things directly: `sheetPull()` (pull the top of a panel down to close it, phones only) and the swipe between
+  mountains (`web/tour.js`). No easing while the finger is down; `spring()` finishes at the finger's speed and can be caught again.
+- Panels, windows, the wall and messages open and close with CSS transitions + `@starting-style`, never keyframes, so they can turn
+  around halfway. `[hidden]` is set at once; the element stays visible about 0.2 s while it leaves (tests: wait before `isHidden`).
+- `page.js` puts every `:hover` rule of the web build behind `@media (hover:hover) and (pointer:fine)`: write plain `:hover`.
+- Every control answers `:active`; keyboard shortcuts don't animate. Reduced motion: fades only.
+
 ## Photo mountain (web/photo.js)
 The default look in full screen (Settings > Look > Mountain: Photo / Drawn, setting `ph`; `phm` picks the whole-mountain photo).
 Zone view: `photos/<zone>.jpg` + altimeter; whole view: `PH_MTS[k].path` is a hand-traced ridge route in 1600-wide image

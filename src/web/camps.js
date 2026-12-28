@@ -99,6 +99,11 @@ $('card').addEventListener('pointerdown', e => {
   holdEnd();
   HOLD.b = b;
   HOLD.ok = false;
+  /* the fill always starts empty, so it shows the time that is left */
+  const fl = b.querySelector('.ccfill');
+  fl.style.transition = 'none';
+  void fl.offsetWidth;
+  fl.style.transition = '';
   b.classList.add('on');
   sndCtx(); /* a sound may only start from a touch: get it ready now */
   const c = $('card'),
@@ -113,6 +118,12 @@ $('card').addEventListener('pointerdown', e => {
 });
 for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, holdEnd);
 $('card').addEventListener('pointerleave', holdEnd);
+/* a finger that slides off the button cancels (touch sends no pointerleave) */
+document.addEventListener('pointermove', e => {
+  if (!HOLD.b) return;
+  const r = HOLD.b.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) holdEnd();
+});
 $('card').addEventListener('contextmenu', e => e.target.closest('.cchold') && e.preventDefault());
 /* a plain tap only says what to do; Enter or Space (a click with no pointer) clears at once */
 $('card').addEventListener(

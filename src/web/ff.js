@@ -147,7 +147,9 @@ function ffSheet(k) {
   }
   FF.sheet = k;
   const sh = $('ffsheet');
-  sh.dataset.k = k;
+  /* closing: it keeps what it shows and its size while it leaves (web/look.css) */
+  sh.style.height = k || sh.hidden ? '' : sh.offsetHeight + 'px';
+  if (k) sh.dataset.k = k;
   sh.hidden = !k;
   document.body.classList.toggle('ffsheet', !!k);
   /* the form first: showing the controls redraws, and a "did" sheet without its form closes */
@@ -165,7 +167,7 @@ function ffSheet(k) {
     findRender();
     setTimeout(() => FF.sheet === 'find' && $('find').querySelector('input').focus({ preventScroll: true }), 60);
   }
-  ffHead();
+  if (k) ffHead();
   ffRender();
   if (k) $('ffbody').scrollTop = 0;
 }

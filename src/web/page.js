@@ -12,7 +12,7 @@ module.exports = (html, { read }) => {
   const cfg = JSON.parse(read('web/config.json'));
   const pub = { url: String(cfg.url || process.env.BC_SUPABASE_URL || ''), key: String(cfg.key || process.env.BC_SUPABASE_KEY || '') };
   const head = `<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1e1425">
+<meta name="theme-color" content="#101820">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,7 @@ module.exports = (html, { read }) => {
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>window.BC_CFG=${JSON.stringify(pub).replace(/</g, '\\u003c')}</script>`;
-  const out = html
+  const out = hoverOnly(html)
     .replace(/<meta name="claude:search"[^>]*>\n?/, '')
     .replace('<title>Basecamp learning hub</title>', '<title>Basecamp</title>')
     /* the web app's own lettering (web/look.css) */
@@ -60,6 +60,21 @@ function csp(html, sbUrl) {
     'form-action': "'self'",
   };
   return `<meta http-equiv="Content-Security-Policy" content="${Object.entries(rules).map(([k, v]) => k + ' ' + v.trim()).join('; ')}">`;
+}
+
+/* a phone keeps :hover on what was tapped last: every hover rule only applies where a pointer can hover. The other
+   selectors of the same rule (:focus-visible and so on) stay as they were. */
+function hoverOnly(html) {
+  return html.replace(/<style>([\s\S]*?)<\/style>/, (m, css) => {
+    const out = css.replace(/([^{}]*:hover[^{}]*)\{([^{}]*)\}/g, (r, head, body) => {
+      const note = (/^(?:\s|\/\*[\s\S]*?\*\/)*/.exec(head) || [''])[0],
+        all = head.slice(note.length).split(/,(?![^(]*\))/).map(x => x.trim()),
+        hov = all.filter(x => x.includes(':hover')),
+        rest = all.filter(x => !x.includes(':hover'));
+      return `${note}${rest.length ? `${rest.join(',')}{${body}}\n` : ''}@media(hover:hover) and (pointer:fine){${hov.join(',')}{${body}}}`;
+    });
+    return `<style>${out}</style>`;
+  });
 }
 
 module.exports.files = (out, html) => {

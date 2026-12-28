@@ -33,6 +33,7 @@
   "web/desktop.js",
   "web/intra.js",
   "web/android.js",
+  "web/motion.js",
   "web/tour.js",
   "web/update.js",
   "web/settings-tabs.js",

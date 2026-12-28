@@ -217,8 +217,7 @@ body.ff.ffon #ffmini{opacity:0;transform:translateY(6px);transition-duration:.25
   .ffrail button[aria-pressed=true]{outline:2.5px solid #fff}
 }
 #ffsheet{display:none}
-body.ff #ffsheet:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));max-height:min(70dvh,640px);border-radius:28px;padding:8px 6px 10px;animation:ffup .28s cubic-bezier(.2,.9,.3,1)}
-@keyframes ffup{from{transform:translate(-50%,24px);opacity:0}}
+body.ff #ffsheet{display:flex;flex-direction:column;position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));max-height:min(70dvh,640px);border-radius:28px;padding:8px 6px 10px}
 #ffhead{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px 8px}
 #ffhead h2{margin:0;font-size:18px;color:#fff}
 .ffgrab{position:absolute;left:50%;top:0;transform:translateX(-50%);width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,#fff 50%,transparent)}
@@ -241,7 +240,7 @@ body.ff #ffsheet:not([hidden]){display:flex;flex-direction:column;position:fixed
 body.ff .toasts{bottom:calc(104px + env(safe-area-inset-bottom))}
 body.ff .moment{position:fixed;z-index:44}
 @media(max-width:760px){
-  body.ff #ffsheet:not([hidden]){bottom:calc(92px + env(safe-area-inset-bottom));border-radius:26px}
+  body.ff #ffsheet{bottom:calc(92px + env(safe-area-inset-bottom));border-radius:26px}
 }
 /* no showcase on milestones in the web app (Ferdi, 2026-12-09): pictures live on the wall (web/wall.js) */
 #card .show{display:none!important}
@@ -252,7 +251,7 @@ body.ff #ffsheet.gl{background:rgba(16,24,32,.58)!important}
 .ffdock button svg{display:block}
 
 /* ---------- The wall (web/wall.js): a glass panel of pictures, each linked to a skill ---------- */
-.wv{position:fixed;inset:12px;z-index:55;display:flex;flex-direction:column;border-radius:28px;padding:8px 8px 10px;color:#fff;background:rgba(16,24,32,.62);-webkit-backdrop-filter:blur(24px) saturate(1.6)!important;backdrop-filter:blur(24px) saturate(1.6)!important;border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 20px 60px rgba(4,8,12,.45);animation:ffup2 .25s cubic-bezier(.2,.9,.3,1)}
+.wv{position:fixed;inset:12px;z-index:55;display:flex;flex-direction:column;border-radius:28px;padding:8px 8px 10px;color:#fff;background:rgba(16,24,32,.62);-webkit-backdrop-filter:blur(24px) saturate(1.6)!important;backdrop-filter:blur(24px) saturate(1.6)!important;border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 20px 60px rgba(4,8,12,.45)}
 .wv[hidden]{display:none}
 @keyframes ffup2{from{transform:translateY(20px);opacity:0}}
 body.ff .wv{inset:calc(12px + env(safe-area-inset-top)) 12px calc(94px + env(safe-area-inset-bottom))}
@@ -358,7 +357,7 @@ body.ff #modal{background:rgba(4,8,12,.28);padding:10px;place-items:end center}
 @media(min-width:761px){body.ff #modal{place-items:center}}
 body.ff #modal .sheet{--bg:#15202a;--panel:color-mix(in srgb,#fff 9%,transparent);--line:color-mix(in srgb,#fff 16%,transparent);--ink:#fff;--mut:color-mix(in srgb,#fff 66%,transparent);color-scheme:dark;
   width:min(560px,100%);max-height:min(86dvh,760px);border-radius:28px;color:#fff;background:rgba(16,24,32,.86);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);
-  border:1px solid color-mix(in srgb,#fff 24%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent),0 20px 60px rgba(4,8,12,.45);animation:ffup2 .3s cubic-bezier(.2,.9,.3,1)}
+  border:1px solid color-mix(in srgb,#fff 24%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent),0 20px 60px rgba(4,8,12,.45)}
 body.ff #modal .sheet.wide{width:min(1040px,100%)}
 body.ff #modal .shead{border:0;padding:16px 18px 8px}
 body.ff #modal .shead h2{font:700 20px var(--fd);letter-spacing:-.01em}
@@ -637,16 +636,14 @@ body.ff.bivouac #ffsheet.gl{background:rgba(44,24,20,.82)!important}
 .trring{position:fixed;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #fff,0 0 0 200vmax rgba(6,11,16,.55)}
 .trbub{position:fixed;width:min(290px,calc(100vw - 24px));padding:16px 16px 12px;border-radius:22px;background:#fff;color:#14202a;box-shadow:0 14px 44px rgba(0,0,0,.4)}
 .trbub p{margin:0 0 12px;font:500 15.5px/1.45 var(--ft)}.trbub div{display:flex;align-items:center;gap:12px}.trbub small{margin-right:auto;opacity:.65}.trbub .link{color:#14202a}
-#photo.swl>*{animation:swl .38s ease-out}#photo.swr>*{animation:swr .38s ease-out}
-@keyframes swl{from{translate:42px 0;opacity:.2}}@keyframes swr{from{translate:-42px 0;opacity:.2}}
 #photo{touch-action:pan-y}
 @media(min-width:1100px) and (min-height:620px){
-  body.ff.wide #ffsheet:not([hidden]){left:20px;top:176px;bottom:24px;transform:none;width:400px;max-height:none;animation:none}
+  body.ff.wide #ffsheet{left:20px;top:176px;bottom:24px;transform:none;width:400px;max-height:none}
   body.ff.wide:not(.ffon) #ffsheet{display:none!important}
   body.ff.wide .ffalt{left:34px}
   body.ff.wide.ffsheet .phnext,body.ff.wide.ffsheet .phcard{margin-right:auto}
 }
-@media(prefers-reduced-motion:reduce){#arrive,#arrive img,.arrtx,.ptspin .ptc,#photo.swl>*,#photo.swr>*,.hearing .didmic,.hearing .ffdock .ffplus{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#arrive,#arrive img,.arrtx,.ptspin .ptc,.hearing .didmic,.hearing .ffdock .ffplus{animation:none!important}}
 .youp text,.youd text,.tree text{stroke:none;paint-order:normal}
 .big .ffalt{zoom:1.06}
 /* between friends (web/social.js) */
