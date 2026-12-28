@@ -210,7 +210,7 @@ function ffRender() {
   const inc = FR.list.filter(f => f.status === 'pending' && f.dir === 'in').length;
   $('ffui').innerHTML =
     `<div class="fftop">${cap}</div>` +
-    `<${vf ? 'div' : 'button data-ffsheet="you" aria-label="Your climb: profile, days and patches"'} class="ffalt"><b>${fmt(a)}<small>m</small></b><span>of ${fmt(T)} m · ${ZN[vZone(a)]}</span></${vf ? 'div' : 'button'}>` +
+    `<${vf ? 'div' : 'button data-ffsheet="you" aria-label="Your climb: profile, days and patches"'} class="ffalt"><b>${fmt(a)}<small>m</small></b><span>of ${fmt(T)} m, ${ZN[vZone(a)]}</span></${vf ? 'div' : 'button'}>` +
     rail +
     `<nav class="ffdock gl" aria-label="Basecamp">` +
     `<button data-ffd="mtn" aria-current="${sel === 'all' && !vf && !FF.sheet}">${ICONS.peak}<span>Mountain</span></button>` +
@@ -226,7 +226,7 @@ function ffRender() {
   /* at rest: the height, big enough for a screenshot, with the zone and how far up the climb is */
   const nm = vf ? `${esc(vf.name || 'Friend')}'s mountain` : one ? esc(one.name) : '';
   $('ffmini').innerHTML =
-    `<b>${fmt(a)}<small>m</small></b><span>${nm ? nm + ' · ' : ''}${ZN[vZone(a)]} · ${Math.round((a / T) * 100)}% of ${fmt(T)} m</span>` +
+    `<b>${fmt(a)}<small>m</small></b><span>${nm ? nm + ', ' : ''}${ZN[vZone(a)]}, ${Math.round((a / T) * 100)}% of ${fmt(T)} m</span>` +
     (seen ? '' : '<em>Tap the mountain</em>');
 }
 

@@ -126,7 +126,7 @@ function rpDraw(f) {
   for (const e of RP.ev.slice(1, i + 1)) dot(tr.at(e.a / T), e.ms ? 9 : 6, e.ms ? e.col : '#fff', e.ms ? 3 : 0);
   dot(me, 15, acc, 5);
   const txt = (s, px, py, size, weight, op) => {
-    x.font = `${weight} ${size * u}px Inter, system-ui, sans-serif`;
+    x.font = `${weight} ${size * u}px ${size > 30 ? "'Barlow Condensed'" : 'Barlow'}, system-ui, sans-serif`;
     x.fillStyle = `rgba(255,255,255,${op == null ? 1 : op})`;
     let t = s;
     while (t.length > 4 && x.measureText(t).width > W - 80 * u) t = t.slice(0, -2).trimEnd() + '…';

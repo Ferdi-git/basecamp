@@ -117,7 +117,7 @@ function phMeter(a, T, cs) {
   const y = v => `calc(14px + (100% - 28px) * ${(1 - clamp(v / T, 0, 1)).toFixed(4)})`,
     here = vZone(a),
     b = phBounds(T);
-  let o = `<button class="phmeter gl" data-phv="whole" aria-label="See the whole mountain">`;
+  let o = `<button class="phmeter" data-phv="whole" aria-label="See the whole mountain" title="See the whole mountain"><span class="phtop">${ICONS.peak}${fmt(T)} m</span>`;
   PH_ZONES.forEach((z, i) => {
     const a0 = b[i],
       a1 = i < 4 ? b[i + 1] : T;
@@ -175,7 +175,7 @@ function phWhole(a, T, cs, col) {
       dim = a < b[i];
     g += `<g class="phz${PH.sel === i ? ' sel' : ''}" data-phz="${i}" role="button" tabindex="0" aria-label="${esc(ZN[i])}">`;
     g += `<circle cx="${x}" cy="${y}" r="${(PH.sel === i ? 7 : 3.5) * k}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${22 * k}" fill="transparent"/>`;
-    g += `<text text-anchor="${lf ? 'end' : 'start'}" x="${x + (lf ? -16 : 16) * k}" y="${y + 4 * k}" font-size="${11.5 * k}" style="stroke-width:${4 * k}px" class="${dim ? 'dim' : ''}">${esc(ZN[i].toUpperCase())}${i ? ' · ' + fmt(Math.round(b[i])) + ' m' : ''}</text></g>`;
+    g += `<text text-anchor="${lf ? 'end' : 'start'}" x="${x + (lf ? -16 : 16) * k}" y="${y + 4 * k}" font-size="${15 * k}" style="stroke-width:${4 * k}px" class="${dim ? 'dim' : ''}">${esc(ZN[i])}${i ? ' ' + fmt(Math.round(b[i])) + ' m' : ''}</text></g>`;
   });
   g += `<path d="${phD(tr.pts)}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="${3 * k}" stroke-dasharray="${2 * k} ${8 * k}" stroke-linecap="round"/>`;
   g += `<path d="${phD([...tr.pts.slice(0, me[2]), me])}" fill="none" style="stroke:${col}" stroke-width="${4.5 * k}" stroke-linecap="round"/>`;
@@ -232,7 +232,7 @@ function phRender() {
     h += `<img class="phbg${locked ? ' lock' : ''}" src="${phBig(PH_ZONES[z])}" style="background-image:url(${phSrc(PH_ZONES[z])})" alt="${esc(ZN[z])}">${skyLayers(PH_ZONES[z], z)}<div class="phshade"></div>`;
     if (locked) h += `<div class="phlock"><b>${esc(ZN[z])}</b><span>From ${fmt(Math.round(b[z]))} m · ${fmt(Math.round(b[z] - a))} m to go</span></div>`;
     h += phMeter(a, T, cs);
-    if (nx) h += `<div class="phnext gl" data-phk="camp:${esc(nx.s.id)}:${esc(nx.c.id)}" role="button" tabindex="0"><p>Next camp${SK.length > 1 ? ' · ' + esc(nx.s.name) : ''}</p><b>${esc(nx.c.n)}</b><small>+${fmt(metres(nx.c))} m</small></div>`;
+    if (nx) h += `<div class="phnext" style="--c:${nx.s.col}" data-phk="camp:${esc(nx.s.id)}:${esc(nx.c.id)}" role="button" tabindex="0"><p>Next camp${SK.length > 1 ? ' in ' + esc(nx.s.name) : ''}</p><b>${esc(nx.c.n)}</b><small>+${fmt(metres(nx.c))} m</small></div>`;
   }
   box.innerHTML = h;
   box.dataset.view = PH.view;
